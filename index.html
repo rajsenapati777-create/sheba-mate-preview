@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShebaMate Premium</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6ff;color:#172747;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#062d83,#0878ed);color:white;text-align:center;padding:17px;position:relative}
+header h1{margin:0;font-size:29px;letter-spacing:.5px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:9px}.brandSheba{color:#ffffff}.brandMate{color:#ffb347}
+header small{letter-spacing:2px}
+main{max-width:1000px;margin:auto;padding:13px}
+h2{color:#0745a9;font-size:21px;margin:23px 0 12px}
+.banner{height:190px;border-radius:18px;overflow:hidden;position:relative;background:linear-gradient(120deg,#dceaff,#fff);box-shadow:0 5px 15px #c8d5eb}
+.banner img{width:100%;height:100%;object-fit:cover}
+.bannerText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:27px;font-weight:900;color:#0645a8;background:linear-gradient(90deg,#ffffffa8,#ffffff20)}
+.dots{text-align:center;padding:8px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:10px;background:#b7c5dd;margin:3px}
+.dot.active{width:22px;background:#0756ce}
+.ticker{background:#ffe600;color:#171717;padding:13px 0;overflow:hidden;white-space:nowrap;border-radius:9px;font-weight:900;margin:10px 0}
+.ticker span{display:inline-block;padding-left:100%;animation:move 18s linear infinite}
+@keyframes move{to{transform:translateX(-100%)}}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.categoryBanner{margin:14px 0;border-radius:16px;overflow:hidden;box-shadow:0 5px 16px #b9c9df;min-height:95px;height:95px;display:flex;align-items:stretch;background:linear-gradient(115deg,#102d59,#0757a8 58%,#e87524)}.categoryBanner[hidden]{display:none}.categoryBanner img{display:block;flex:0 0 42%;width:42%;height:95px;object-fit:cover}.categoryBannerCopy{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:8px 10px;text-align:center;color:#fff;position:relative;overflow:hidden}.categoryBannerText{display:block;font-size:clamp(13px,3.8vw,17px);line-height:1.25;font-weight:900;letter-spacing:.1px;text-shadow:0 2px 8px #001b42a8;animation:categoryTextIn .65s ease both}.categoryBannerText::after{content:"";display:block;width:30px;height:3px;border-radius:5px;background:#ffd166;margin:7px auto 0;box-shadow:0 0 10px #ffd166aa}@keyframes categoryTextIn{from{opacity:0;transform:translateY(10px);filter:brightness(1.8)}to{opacity:1;transform:translateY(0);filter:brightness(1)}}
+.cat{background:white;text-align:center;padding:13px 4px;border-radius:15px;box-shadow:0 3px 10px #d4deef;font-weight:bold}
+.cat b{display:block;font-size:27px;margin-bottom:5px}
+.services{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;border-radius:17px;overflow:hidden;box-shadow:0 4px 12px #d0d9e9}
+.card{cursor:pointer;transition:transform .15s ease}.card:active{transform:scale(.985)}
+/* Premium service cards only; category styles remain untouched */
+.serviceCardPremium{border:1px solid #edf0f5;border-radius:18px;box-shadow:0 7px 18px #17274712}
+.serviceCardPremium .servicePic{height:116px;position:relative;background:linear-gradient(135deg,#fff1df,#f5f6f8);color:#e87516}
+.serviceCardPremium .servicePic img{display:block}
+.serviceCardTag{position:absolute;left:9px;top:9px;padding:4px 8px;border-radius:20px;background:#111827d9;color:#fff;font-size:9px;font-weight:800;letter-spacing:1px}
+.serviceCardPremium .info{padding:11px 12px 12px}
+.serviceCardPremium .info h3{font-size:15px;line-height:1.3;min-height:38px;margin:0 0 8px;color:#172033}
+.serviceCardBottom{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.serviceStarting{font-size:10px;color:#778196;width:100%}
+.serviceCardPremium .price{background:transparent;color:#111827;padding:0;font-size:17px}
+.serviceCardArrow{margin-left:auto;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#fff0df;color:#e87516;font-size:17px;font-weight:900}
+.serviceDetail{position:fixed;inset:0;z-index:10000;background:#f5f6f8;display:none;overflow:auto;padding:0 0 18px;overscroll-behavior:contain}
+.serviceDetail.open{display:block}
+.serviceDetailInner{max-width:620px;min-height:100%;margin:0 auto;background:#fff;overflow:hidden;box-shadow:0 5px 22px #17274718;display:flex;flex-direction:column}
+.serviceDetailBody{padding:0 0 12px;flex:1}
+.serviceDetailClose{position:fixed;top:14px;right:max(14px,calc((100vw - 590px)/2));z-index:2;background:#111827d9;color:white;border:0;border-radius:22px;padding:9px 14px}
+.serviceDetailHero{height:245px;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff0dd,#e9edf2);font-size:70px;color:#e87516}
+.serviceDetailHero img{width:100%;height:100%;object-fit:cover}
+.serviceHeroBadge{position:absolute;left:17px;bottom:15px;padding:7px 11px;border-radius:20px;background:#111827d9;color:white;font-size:10px;font-weight:800;letter-spacing:1px}
+.serviceDetailMain{padding:19px 18px 12px}
+.serviceDetailEyebrow{font-size:10px;letter-spacing:1.5px;font-weight:900;color:#e87516;text-transform:uppercase;margin-bottom:6px}
+.serviceDetailMain h2{font-size:25px;line-height:1.2;color:#111827;margin:0 0 8px}
+.servicePriceIntro{font-size:12px;color:#737d8e;margin-bottom:18px}
+.servicePriceIntro strong{font-size:18px;color:#111827;margin-left:5px}
+.servicePricingType{font-size:11px;color:#7b8492;font-weight:700;margin-left:5px}
+.serviceOptionHeading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:15px 0 10px;font-weight:800;color:#202938;font-size:14px}
+.serviceOptionHeading small{font-size:10px;font-weight:600;color:#8a93a1;text-align:right}
+.serviceOptionGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.serviceOptionCard{border:1.5px solid #e5e8ee;border-radius:13px;padding:13px 11px;background:#fff;text-align:left;display:flex;flex-direction:column;gap:7px;color:#202938;min-height:70px}
+.serviceOptionCard span{font-size:12px;font-weight:700}
+.serviceOptionCard strong{font-size:17px;color:#111827}
+.serviceOptionCard.selected{border-color:#e87516;background:#fff7ed;box-shadow:0 0 0 2px #e8751618}
+.serviceOptionCard.selected strong{color:#d65d08}
+.serviceOptionNative{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.serviceDetailDescription{margin-top:20px;border-top:1px solid #edf0f3;padding-top:13px}
+.serviceDetailDescription details summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:#273244;cursor:pointer}
+.serviceDetailDescription details summary::-webkit-details-marker{display:none}
+.serviceDetailDescription details summary span{color:#e87516;font-size:19px}
+.serviceDetailDescription details[open] summary span{transform:rotate(45deg)}
+.serviceDetailDescription p{font-size:13px;line-height:1.6;color:#687386;margin:12px 0 3px}
+.serviceDetailFooter{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #edf0f3;box-shadow:0 -5px 18px #1727470d}
+.serviceSelectedPrice{min-width:94px;display:flex;flex-direction:column;gap:3px}
+.serviceSelectedPrice small{font-size:10px;color:#7a8492}
+.serviceSelectedPrice strong{font-size:20px;color:#111827}
+.serviceDetailFooter .primary{flex:1;width:auto;background:linear-gradient(100deg,#e87516,#f39a32);border-radius:12px;padding:14px;font-size:14px}
+.serviceDetailFooter .primary span{margin-left:8px}
+@media(max-width:380px){.serviceDetailHero{height:215px}.serviceOptionGrid{gap:7px}.serviceOptionCard{padding:11px 9px}}
+.servicePic{height:125px;background:#e8effb;display:flex;align-items:center;justify-content:center;font-size:53px}
+.servicePic img{width:100%;height:100%;object-fit:cover}
+.info{padding:11px}
+.info h3{font-size:16px;margin:0 0 7px}
+.description{font-size:13px;line-height:1.45;color:#52627c;min-height:38px;margin:0 0 10px}
+.price{background:#fff0a0;border-radius:20px;padding:7px 10px;font-weight:bold}
+.add{float:right;border:0;background:#0757ce;color:white;border-radius:50%;width:34px;height:34px;font-size:22px}
+.ad{margin-top:23px;border-radius:17px;overflow:hidden;background:linear-gradient(110deg,#ffdc00,#0753bd);color:white;text-align:center;font-size:22px;font-weight:900;min-height:115px;display:flex;align-items:center;justify-content:center}
+.ad img{width:100%;max-height:190px;object-fit:cover;display:block}
+.appAd{margin:20px 0;background:linear-gradient(120deg,#062d83,#0878ed);color:white;padding:22px 12px;border-radius:18px;text-align:center}
+.appAd img{width:100%;max-height:170px;object-fit:cover;border-radius:12px}
+.appAd h2{color:white;margin:7px}
+.booking,.orders{background:white;padding:16px;border-radius:17px;margin-top:20px;box-shadow:0 3px 12px #d0d9e9}
+input,textarea,select{width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:10px;margin:6px 0 12px;font-size:15px}
+.dateTimeWrap{position:relative;width:100%}.dateTimeWrap input{display:block;width:100%;box-sizing:border-box}.dateTimePlaceholder{position:absolute;left:24px;top:calc(50% - 3px);transform:translateY(-50%);color:#777;font-size:15px;pointer-events:none}.dateTimeWrap.has-value .dateTimePlaceholder{display:none}
+button{cursor:pointer}
+.primary{background:#0755c9;color:white;border:0;border-radius:10px;padding:13px;width:100%;font-weight:bold}
+.support{width:100%;background:#08a64b;color:white;padding:14px;border:0;border-radius:30px;margin:17px 0;font-weight:bold;font-size:16px}
+.nav{position:sticky;bottom:0;background:white;display:flex;justify-content:space-around;padding:12px 2px;box-shadow:0 -3px 12px #cbd5e6;z-index:4}
+.nav span{text-align:center;font-size:12px;color:#16458d;font-weight:bold;cursor:pointer}
+.orderCard{border:1px solid #d6dfed;border-radius:12px;padding:12px;margin:10px 0}
+.status{display:inline-block;background:#fff0a0;padding:5px 9px;border-radius:15px;font-size:12px;font-weight:bold;margin-top:7px}
+.note{font-size:12px;color:#68778e;line-height:1.45}
+.bookingSuccessBox{margin:14px 0;padding:14px;border:1px solid #a8dfbf;border-left:5px solid #159653;border-radius:12px;background:#effbf3;color:#174d31}.bookingSuccessTitle{margin:0 0 10px;color:#087a43;font-size:17px;font-weight:800;line-height:1.4}.bookingSuccessId{display:block;margin:8px 0 12px;padding:11px 12px;border-radius:9px;background:#eaf2ff;border:1px solid #b9d2ff;color:#064bb5;font-size:18px;font-weight:900;letter-spacing:.4px;overflow-wrap:anywhere;user-select:all}
+/* ShebaMate welcome screen — separate from the existing homepage */
+#welcomeScreen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(145deg,#fffdf0 0%,#fff8dc 50%,#fffbed 100%);color:#173b70;text-align:center;overflow:hidden;transition:opacity .55s ease,visibility .55s ease}
+#welcomeScreen.leaving{opacity:0;visibility:hidden;pointer-events:none}
+.welcomeGlow{position:absolute;width:270px;height:270px;border-radius:50%;background:#f4c84b38;filter:blur(12px);top:8%;right:-90px;animation:welcomeFloat 5s ease-in-out infinite alternate}
+.welcomeGlow.two{width:220px;height:220px;top:auto;right:auto;bottom:-90px;left:-60px;background:#e9a92b30;animation-delay:1s}
+.welcomeContent{position:relative;z-index:1;width:min(100%,430px);animation:welcomeRise .9s ease both}
+.welcomeMark{width:150px;height:104px;margin:0 auto 22px;border:0;border-radius:18px;background:transparent;box-shadow:none;display:grid;place-items:center;animation:welcomePulse 2.8s ease-in-out infinite}.welcomeMark svg{width:100px;height:100px;overflow:visible}.headerIconWrap{width:38px;height:38px;display:inline-grid;place-items:center;flex:none}.headerIconWrap svg{width:38px;height:38px}.headerBrandTitle>span:last-child{display:inline-block}
+.welcomeName{font-size:clamp(37px,10vw,49px);font-weight:900;letter-spacing:.4px;margin:0;text-shadow:0 2px 10px #173b7020}#welcomeScreen .welcomeName .brandSheba{color:#000000!important}#welcomeScreen .welcomeName .brandMate{color:#e87516!important}header#logo .headerBrandTitle .brandSheba{color:#000000!important}header#logo .headerBrandTitle .brandMate{color:#e87516!important}
+.welcomeTag{font-size:12px;letter-spacing:3px;font-weight:700;color:#8b6a19;margin:9px 0 25px}
+.welcomeLine{font-size:17px;line-height:1.6;color:#5f542f;margin:0 auto 30px;max-width:330px}
+#welcomeStart{border:0;border-radius:30px;padding:15px 34px;min-width:190px;background:linear-gradient(100deg,#0754bd,#087ee8);color:#ffffff;font-size:16px;font-weight:900;box-shadow:0 9px 25px #0754bd40;cursor:pointer;transition:transform .2s ease}
+#welcomeStart:active{transform:scale(.96)}
+.welcomeFoot{font-size:11px;color:#8b6a19;margin-top:22px;letter-spacing:1px}
+@keyframes welcomeRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes welcomePulse{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes welcomeFloat{to{transform:translate(-25px,30px) scale(1.12)}}
+@media(min-width:650px){.services{grid-template-columns:repeat(4,1fr)}.categories{grid-template-columns:repeat(6,1fr)}.banner{height:280px}}
+</style>
+</head>
+<body>
+<div id="welcomeScreen" role="dialog" aria-label="Welcome to ShebaMate">
+<div class="welcomeGlow"></div><div class="welcomeGlow two"></div>
+<div class="welcomeContent">
+<div class="welcomeMark" aria-hidden="true"><svg class="shebaHouseIcon" viewBox="0 0 88 72" role="img" aria-label="ShebaMate S M monogram with simple traditional broom" xmlns="http://www.w3.org/2000/svg">
+<path d="M31 12C25 7 15 7 9 12C2 18 6 26 16 29L25 32C35 35 35 43 27 49C19 55 9 52 4 46" fill="none" stroke="#FF9933" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36 51V15L49 34L62 15V51" fill="none" stroke="#000000" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M80 8 58 49" fill="none" stroke="#8b542f" stroke-width="4.2" stroke-linecap="round"/>
+<path d="M56 44Q63 45 69 51L62 66Q52 65 46 58Z" fill="#d9a441" stroke="#8b542f" stroke-width="1.7" stroke-linejoin="round"/>
+<path d="M55 48 49 59M60 49 54 63M65 51 59 65M68 53 64 63" fill="none" stroke="#fff1d2" stroke-width="1.4" stroke-linecap="round"/>
+</svg></div>
+<h1 class="welcomeName"><span class="brandSheba">Sheba</span><span class="brandMate">Mate</span></h1>
+<div class="welcomeTag">YOUR HOME SERVICE PARTNER</div>
+<p class="welcomeLine">Your home deserves the best care.<br>Trusted services, right at your doorstep.</p>
+<button id="welcomeStart" type="button" onclick="document.getElementById('welcomeScreen').style.display='none'">Get Started&nbsp; →</button>
+<div class="welcomeFoot">QUALITY CARE · EVERYDAY COMFORT</div>
+</div>
+</div>
+<header id="logo">
+<h1 class="headerBrandTitle"><span class="headerIconWrap"><svg class="shebaHouseIcon" viewBox="0 0 88 72" role="img" aria-label="ShebaMate S M monogram with simple traditional broom" xmlns="http://www.w3.org/2000/svg">
+<path d="M31 12C25 7 15 7 9 12C2 18 6 26 16 29L25 32C35 35 35 43 27 49C19 55 9 52 4 46" fill="none" stroke="#FF9933" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36 51V15L49 34L62 15V51" fill="none" stroke="#000000" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M80 8 58 49" fill="none" stroke="#8b542f" stroke-width="4.2" stroke-linecap="round"/>
+<path d="M56 44Q63 45 69 51L62 66Q52 65 46 58Z" fill="#d9a441" stroke="#8b542f" stroke-width="1.7" stroke-linejoin="round"/>
+<path d="M55 48 49 59M60 49 54 63M65 51 59 65M68 53 64 63" fill="none" stroke="#fff1d2" stroke-width="1.4" stroke-linecap="round"/>
+</svg></span><span><span class="brandSheba">Sheba</span><span class="brandMate">Mate</span></span></h1>
+<small>YOUR HOME SERVICE PARTNER</small>
+</header>
+<main>
+<div class="banner" id="topBanner"></div>
+<div class="dots" id="dots"></div>
+<div class="ticker"><span id="tickerText">✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨</span></div>
+<h2>Our Categories</h2>
+<div class="categories" id="categoryButtons">
+<button type="button" class="cat" onclick="filterCategory('home')"><b>🏠</b>Home</button>
+<button type="button" class="cat" onclick="filterCategory('festival')"><b>🎉</b>Festival</button>
+<button type="button" class="cat" onclick="filterCategory('cleaning')"><b>🧹</b>Cleaning</button>
+<button type="button" class="cat" onclick="filterCategory('painter')"><b>🎨</b>Painter</button>
+<button type="button" class="cat" onclick="filterCategory('vehicle')"><b>🚘</b>Vehicle</button>
+<button type="button" class="cat" onclick="filterCategory('other')"><b>🌴</b>Other</button>
+</div>
+<div class="categoryBanner" id="categoryBanner" hidden></div>
+<h2 id="servicesHeading">Our Services</h2>
+<div class="services" id="services"></div>
+<div id="serviceDetail" class="serviceDetail" role="dialog" aria-modal="true" aria-label="Service details"><div class="serviceDetailInner"><div class="serviceDetailBody"><button type="button" class="serviceDetailClose" onclick="closeServiceDetails()">✕ Close</button><div id="serviceDetailContent"></div></div></div></div>
+<div class="ad" id="adBanner">📢 Special Offers – Book Your Service Today!</div>
+<button class="support" onclick="support()">🟢 WhatsApp Support</button>
+<section class="booking" id="booking">
+<h2>📅 Book Your Service</h2>
+<form id="bookingForm">
+<input id="customer" placeholder="Your Name" required>
+<input id="phone" type="tel" placeholder="Mobile Number" required>
+<select id="serviceChoice" required><option value="">Select Service</option></select>
+<div class="dateTimeWrap"><span class="dateTimePlaceholder">Select Date</span><input id="date" type="date" required aria-label="Select Date"></div>
+<div class="dateTimeWrap"><span class="dateTimePlaceholder">Select Time</span><input id="time" type="time" required aria-label="Select Time"></div>
+<textarea id="address" placeholder="Your Address" required></textarea>
+<textarea id="extra" placeholder="Additional Information"></textarea>
+<button class="primary">Submit Booking</button>
+</form>
+<p id="bookingMessage"></p>
+</section>
+<section class="orders" id="myOrders" hidden>
+<h2>📋 My Orders</h2>
+<p>Enter the Booking Reference ID received after submitting your booking.</p>
+<input id="ordersReference" type="text" placeholder="Booking Reference ID" autocomplete="off">
+<button class="primary" onclick="showMyOrders()">Track My Order</button>
+<div id="myOrdersList"></div>
+<p class="note">For privacy, track an order using its unique Booking Reference ID. Only order status is shown here.</p>
+</section>
+<section class="appAd" id="appBanner">
+<h2>📱 ShebaMate App</h2>
+<p>Your Home, Our Care</p>
+<div>Trusted Home Services at Your Fingertips</div>
+</section>
+</main>
+<div class="nav">
+<span onclick="goTo('logo')">🏠<br>Home</span>
+<span onclick="goTo('services')">▦<br>Services</span>
+<span onclick="goTo('booking')">📅<br>Bookings</span>
+<span onclick="goTo('myOrders')">📋<br>My Orders</span>
+<span onclick="support()">🟢<br>Support</span>
+</div>
+
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getFirestore, collection, onSnapshot, addDoc, serverTimestamp, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyBNjnh1VTQWG5NzRbHZgFBqhdS1jT7QtGA",
+  authDomain: "shebamate.firebaseapp.com",
+  projectId: "shebamate",
+  storageBucket: "shebamate.firebasestorage.app",
+  messagingSenderId: "595277610970",
+  appId: "1:595277610970:web:832ed9736a2c5a7bc50ae3",
+  measurementId: "G-4V90X7CR3E"
+};
+try {
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  window.shebaMateFirebase = { app, db, addDoc, collection, serverTimestamp, doc, getDoc };
+  window.shebaMateFirebaseStatus = "connecting";
+  onSnapshot(collection(db, "banners"), (bannerSnapshot) => {
+    const top = bannerSnapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+      .filter(b => b.position === "top" && b.image)
+      .sort((x, y) => (Number(x.order) || 0) - (Number(y.order) || 0)).slice(0, 4);
+    if (top.length) banners = top.map(b => ({ title: "", image: b.image }));
+    const bottom = bannerSnapshot.docs.find(d => d.id === "bottom");
+    if (bottom && bottom.data().image) adImage = bottom.data().image;
+    const category = bannerSnapshot.docs.find(d => d.id === "category");
+    categoryBannerImage = category?.data().image || "";
+    const savedMessages = category?.data().messages;
+    categoryBannerMessages = Array.isArray(savedMessages) && savedMessages.some(message => typeof message === "string" && message.trim())
+      ? savedMessages.filter(message => typeof message === "string" && message.trim()).slice(0, 4)
+      : defaultCategoryBannerMessages.slice();
+    categoryBannerTextIndex = 0;
+    renderBanners();
+    renderAds();
+    renderCategoryBanner();
+  }, (error) => console.error("ShebaMate banner listener failed", error));
+
+  onSnapshot(collection(db, "categories"), (categorySnapshot) => {
+    const categories = categorySnapshot.docs.map(d => ({ key: d.id, name: d.data().name || d.id, enabled: d.data().enabled !== false, order: Number(d.data().order) || 0 })).filter(category => category.enabled).sort((x, y) => x.order - y.order);
+    window.dispatchEvent(new CustomEvent("shebaMateCategoriesLoaded", { detail: categories }));
+  }, (error) => console.error("ShebaMate categories listener failed", error));
+
+  onSnapshot(collection(db, "services"), (servicesSnapshot) => {
+    const liveServices = servicesSnapshot.docs
+      .map((serviceDoc) => ({ id: serviceDoc.id, ...serviceDoc.data() }))
+      .filter((service) => service.enabled !== false)
+      .map((service) => ({
+        id: service.id,
+        name: service.name || "Service",
+        category: service.category || "",
+        categoryKey: service.categoryKey || "",
+        price: Number(service.price) || 0,
+        pricingType: service.pricingType || "Fixed Price",
+        icon: service.icon || "🧹",
+        image: service.image || "",
+        description: service.description || "Service details will be confirmed during booking.",
+        options: Array.isArray(service.options) ? service.options.slice(0, 3).filter(option => option && String(option.name || "").trim() && Number.isFinite(Number(option.price)) && Number(option.price) >= 0).map(option => ({ name: String(option.name).trim(), price: Number(option.price) })) : []
+      }));
+    window.shebaMateFirebaseStatus = "connected";
+    window.shebaMateFirebaseCounts = { services: servicesSnapshot.size };
+    window.dispatchEvent(new CustomEvent("shebaMateServicesLoaded", { detail: liveServices }));
+    console.info("ShebaMate Firestore services updated", window.shebaMateFirebaseCounts);
+  }, (error) => {
+    window.shebaMateFirebaseStatus = "error";
+    window.shebaMateFirebaseError = error?.code || error?.message || "Firebase services listener failed";
+    console.error("ShebaMate Firestore services listener failed", error);
+  });
+} catch (error) {
+  window.shebaMateFirebaseStatus = "error";
+  window.shebaMateFirebaseError = error?.code || error?.message || "Firebase connection failed";
+  console.error("ShebaMate Firebase connection failed", error);
+}
+</script>
+<script>
+// Show the welcome screen first; the original homepage remains unchanged underneath.
+(function(){
+ const screen=document.getElementById("welcomeScreen");
+ let entered=false;
+ function enterHome(){
+  if(entered)return;
+  entered=true;
+  screen.classList.add("leaving");
+  window.setTimeout(()=>{screen.style.display="none";},600);
+ }
+ document.getElementById("welcomeStart").addEventListener("click",enterHome);
+ window.setTimeout(enterHome,7000);
+})();
+const defaultServices=[
+{name:"Home Cleaning",price:250,icon:"🏠",description:"Professional home cleaning service. Details can be confirmed during booking."},
+{name:"Bathroom Cleaning",price:250,icon:"🛁",description:"Bathroom cleaning service to help keep your bathroom fresh and clean."},
+{name:"Kitchen Cleaning",price:250,icon:"🍽️",description:"Kitchen cleaning service for a cleaner cooking space."},
+{name:"Water Tank Cleaning",price:250,icon:"💧",description:"Water tank cleaning service. Tank size and work details can be confirmed."},
+{name:"Painter Service",price:599,icon:"🎨",description:"Painting service. Final work scope and price can be confirmed before service."},
+{name:"Coconut Climber",price:99,icon:"🌴",description:"Coconut tree climbing service. Availability depends on service location."},
+{name:"Bike Wash",price:100,icon:"🏍️",description:"Bike washing service."},
+{name:"Car Wash",price:200,icon:"🚘",description:"Car washing service."},
+{name:"Toilet Cleaning",price:250,icon:"🚽",description:"Toilet cleaning service for a cleaner and fresher space."}
+];
+function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
+let services=load("sm2_services",defaultServices);
+window.addEventListener("shebaMateServicesLoaded", (event) => {
+  if (!Array.isArray(event.detail) || !event.detail.length) return;
+  services = event.detail;
+  renderServices();
+  renderBanners();
+  // Refresh saved-order photos when Firebase service photos finish loading.
+  renderSavedBookingIds();
+});
+services=services.map(s=>({...s,description:s.description||"Service details will be confirmed during booking."}));
+let banners=load("sm2_banners",[
+{title:"Book Your Home Service Today!",image:""},
+{title:"Trusted Service • Affordable Price",image:""},
+{title:"Professional Service at Your Doorstep",image:""},
+{title:"Quality Service at Your Doorstep",image:""}
+]).slice(0,4);
+let adImage=localStorage.getItem("sm2_ad")||"";
+let categoryBannerImage="";
+const defaultCategoryBannerMessages=["Home care, made easy","Trusted service at your doorstep","Book your service today","Quality care for every home"];
+let categoryBannerMessages=defaultCategoryBannerMessages.slice();
+let appImage=localStorage.getItem("sm2_appad")||"";
+let supportNumber=localStorage.getItem("sm2_support")||"918910952519";
+let ticker=localStorage.getItem("sm2_ticker")||"✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨";
+let current=0;
+function escapeHTML(s){
+return String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function renderBanners(){
+if(!banners.length)banners=[{title:"Welcome to ShebaMate",image:""}];
+banners=banners.slice(0,4);
+current=current%banners.length;
+let b=banners[current];
+document.getElementById("topBanner").innerHTML=b.image?
+`<img src="${b.image}" alt="Banner">`:
+`<div class="bannerText">${escapeHTML(b.title)}</div>`;
+document.getElementById("dots").innerHTML=banners.map((x,i)=>
+`<span class="dot ${i===current?'active':''}"></span>`).join("");
+}
+function nextBanner(){current=(current+1)%banners.length;renderBanners()}
+setInterval(nextBanner,4000);
+renderBanners();
+let activeCategory = "";
+let categories = [
+ {key:"home",name:"Home",order:1},{key:"festival",name:"Festival",order:2},
+ {key:"cleaning",name:"Cleaning",order:3},{key:"painter",name:"Painter",order:4},
+ {key:"vehicle",name:"Vehicle",order:5},{key:"other",name:"Other",order:6}
+];
+window.addEventListener("shebaMateCategoriesLoaded", event => {
+ if (!Array.isArray(event.detail) || !event.detail.length) return;
+ categories = event.detail;
+ renderCategoryButtons();
+ const active = categories.find(category => category.key === activeCategory);
+ document.getElementById("servicesHeading").textContent = active ? active.name + " Services" : "Our Services";
+});
+function normalizeCategoryValue(value){
+  return String(value || "").trim().toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^\\u0980-\\u09FFa-z0-9]+/gi, " ")
+    .trim();
+}
+function getFilteredServices(){
+  if (!activeCategory) return services.map((service, index) => ({ service, index }));
+  const selected = categories.find(category => category.key === activeCategory);
+  if (!selected) return [];
+  const selectedName = normalizeCategoryValue(selected.name);
+  const selectedKey = normalizeCategoryValue(selected.key);
+  return services.map((service, index) => ({ service, index })).filter(({ service }) => {
+    if (service.categoryKey) return service.categoryKey === activeCategory;
+    const legacyCategory = normalizeCategoryValue(service.category);
+    return !!legacyCategory && (legacyCategory === selectedName || legacyCategory === selectedKey);
+  });
+}
+ function renderCategoryButtons(){
+  const container=document.getElementById("categoryButtons");
+  if(!container)return;
+  const icons={home:"🏠",festival:"🎉",cleaning:"🧹",painter:"🎨",vehicle:"🚘",other:"🌴"};
+  container.innerHTML=categories.map(category=>'<button type="button" class="cat" data-category-key="'+escapeHTML(category.key)+'" aria-pressed="'+(activeCategory===category.key)+'"><b>'+(icons[category.key]||"▦")+'</b>'+escapeHTML(category.name)+'</button>').join("");
+ }
+ function filterCategory(category){
+ activeCategory=activeCategory===category?"":category;
+ const selected=categories.find(item=>item.key===activeCategory);
+ document.getElementById("servicesHeading").textContent=selected?selected.name+" Services":"Our Services";
+ renderCategoryButtons();
+ renderServices();
+ document.getElementById("services").scrollIntoView({behavior:"smooth",block:"start"});
+}
+window.filterCategory=filterCategory;
+document.getElementById("categoryButtons").addEventListener("click",event=>{
+  const button=event.target.closest("[data-category-key]");
+  if(button) filterCategory(button.dataset.categoryKey);
+ });
+ renderCategoryButtons();
+function renderServices(){
+ const container=document.getElementById("services");
+ const visible=getFilteredServices();
+ if(activeCategory&&!visible.length){
+  container.innerHTML='<p class="empty">No services in this category yet.</p>';
+ }else{
+  container.innerHTML=visible.map(({service:s,index:i})=>`
+    <div class="card serviceCardPremium" role="button" tabindex="0" data-service-index="${i}">
+     <div class="servicePic">${s.image?`<img src="${s.image}" alt="">`:escapeHTML(s.icon||"🧹")}<span class="serviceCardTag">SERVICE</span></div>
+     <div class="info"><h3>${escapeHTML(s.name)}</h3>
+     <div class="serviceCardBottom"><span class="serviceStarting">Starting at</span><strong class="price">₹${Number(s.price)||0}</strong><span class="serviceCardArrow" aria-hidden="true">↗</span></div></div>
+    </div>`).join("");
+ }
+ document.getElementById("serviceChoice").innerHTML=
+ '<option value="">Select Service</option>'+services.map((s,i)=>{
+   const basePrice=Number(s.price)||0;
+   const baseValue=s.name+" - ₹"+basePrice;
+   return '<option value="'+escapeHTML(baseValue)+'">'+escapeHTML(baseValue)+'</option>'+
+     (s.options||[]).map(option=>{
+       const value=s.name+" - "+option.name+" - ₹"+option.price;
+       return '<option value="'+escapeHTML(value)+'">'+escapeHTML(value)+'</option>';
+     }).join("");
+ }).join("");
+}
+let currentDetailServiceIndex=-1;
+let currentDetailOptionIndex=-1;
+function updateDetailOption(){
+ const s=services[currentDetailServiceIndex];
+ if(!s)return;
+ const select=document.getElementById("serviceOptionSelect");
+ currentDetailOptionIndex=select?Number(select.value):-1;
+ const option=currentDetailOptionIndex>=0?(s.options||[])[currentDetailOptionIndex]:null;
+ document.getElementById("detailPrice").textContent=option?String(option.price):String(Number(s.price)||0);
+ document.querySelectorAll(".serviceOptionCard").forEach((card,index)=>card.classList.toggle("selected",index===currentDetailOptionIndex+1));
+}
+function chooseService(index, optionIndex){
+ const service=services[index];
+ if(!service)return;
+ const selectedIndex=Number.isInteger(optionIndex)?optionIndex:-1;
+ const option=selectedIndex>=0?(service.options||[])[selectedIndex]:null;
+ const price=option?option.price:(Number(service.price)||0);
+ const value=option?service.name+" - "+option.name+" - ₹"+price:service.name+" - ₹"+price;
+ const select=document.getElementById("serviceChoice");
+ select.value=value;
+ document.getElementById("booking").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function openServiceDetails(index){
+ const s=services[index];
+ if(!s)return;
+ currentDetailServiceIndex=index;
+ currentDetailOptionIndex=-1;
+ const optionCards='<button type="button" class="serviceOptionCard selected" onclick="document.getElementById(\'serviceOptionSelect\').value=-1;updateDetailOption()"><span>Standard</span><strong>₹'+(Number(s.price)||0)+'</strong></button>'+
+  (s.options||[]).map((option,i)=>'<button type="button" class="serviceOptionCard" onclick="document.getElementById(\'serviceOptionSelect\').value='+i+';updateDetailOption()"><span>'+escapeHTML(option.name)+'</span><strong>₹'+option.price+'</strong></button>').join("");
+ const optionsMarkup=(s.options||[]).length?
+  '<div class="serviceOptionHeading"><span>Choose your service option</span><small>Price updates automatically</small></div><div class="serviceOptionGrid">'+optionCards+'</div><select id="serviceOptionSelect" class="serviceOptionNative" aria-hidden="true" tabindex="-1"><option value="-1">Standard</option>'+
+  s.options.map((option,i)=>'<option value="'+i+'">'+escapeHTML(option.name)+'</option>').join("")+'</select>':
+  '<div class="serviceOptionHeading"><span>Service price</span><small>Standard service</small></div>';
+ const content=document.getElementById("serviceDetailContent");
+ content.innerHTML=`
+  <div class="serviceDetailHero">${s.image?`<img src="${s.image}" alt="${escapeHTML(s.name)}">`:escapeHTML(s.icon||"🧹")}<span class="serviceHeroBadge">SHEBAMATE SERVICE</span></div>
+  <div class="serviceDetailMain">
+   <div class="serviceDetailEyebrow">${escapeHTML(s.category||"HOME SERVICE")}</div>
+   <h2>${escapeHTML(s.name)}</h2>
+   <div class="servicePriceIntro">Starting price <strong>₹${Number(s.price)||0}</strong>${s.pricingType&&s.pricingType!=="Fixed Price"?'<span class="servicePricingType"> · '+escapeHTML(s.pricingType)+'</span>':""}</div>
+   ${optionsMarkup}
+   <div class="serviceDetailDescription"><details><summary>About this service <span>＋</span></summary><p>${escapeHTML(s.description||"Service details will be confirmed during booking.")}</p></details></div>
+  </div>
+  <div class="serviceDetailFooter"><div class="serviceSelectedPrice"><small>Selected price</small><strong>₹<span id="detailPrice">${Number(s.price)||0}</span></strong></div><button type="button" class="primary" onclick="chooseService(${index},currentDetailOptionIndex);closeServiceDetails()">Book Now <span>→</span></button></div>`;
+ const detailScreen=document.getElementById("serviceDetail");
+ detailScreen.classList.add("open");
+ detailScreen.style.display="block";
+ detailScreen.scrollTop=0;
+ document.body.style.overflow="hidden";
+}
+window.updateDetailOption=updateDetailOption;
+function closeServiceDetails(){
+ const detailScreen=document.getElementById("serviceDetail");
+ detailScreen.classList.remove("open");
+ detailScreen.style.display="none";
+ document.body.style.overflow="";
+}
+window.openServiceDetails=openServiceDetails;
+window.closeServiceDetails=closeServiceDetails;
+const servicesContainer=document.getElementById("services");
+servicesContainer.addEventListener("click",event=>{
+ const addButton=event.target.closest(".add");
+ if(addButton)return;
+ const card=event.target.closest("[data-service-index]");
+ if(card) openServiceDetails(Number(card.dataset.serviceIndex));
+});
+servicesContainer.addEventListener("keydown",event=>{
+ if(event.key!=="Enter"&&event.key!==" ")return;
+ const card=event.target.closest("[data-service-index]");
+ if(card){event.preventDefault();openServiceDetails(Number(card.dataset.serviceIndex));}
+});
+renderServices();
+let categoryBannerTextIndex=0;
+function renderCategoryBanner(){
+ const container=document.getElementById("categoryBanner");
+ if(!container)return;
+ container.hidden=!categoryBannerImage;
+ container.innerHTML=categoryBannerImage?`<img src="${categoryBannerImage}" alt="Category banner"><div class="categoryBannerCopy"><span class="categoryBannerText"></span></div>`:"";
+ const text=container.querySelector(".categoryBannerText");
+ if(text) text.textContent=categoryBannerMessages[categoryBannerTextIndex] || "";
+}
+setInterval(()=>{
+ const text=document.querySelector("#categoryBanner .categoryBannerText");
+ if(!text)return;
+ categoryBannerTextIndex=(categoryBannerTextIndex+1)%categoryBannerMessages.length;
+ const next=document.createElement("span");
+ next.className="categoryBannerText";
+ next.textContent=categoryBannerMessages[categoryBannerTextIndex];
+ text.replaceWith(next);
+},2800);
+function renderAds(){
+document.getElementById("adBanner").innerHTML=adImage?
+`<img src="${adImage}" alt="Advertisement">`:
+"📢 Special Offers – Book Your Service Today!";
+document.getElementById("appBanner").innerHTML=
+(appImage?`<img src="${appImage}" alt="App promotion">`:"")+
+"<h2>📱 <span class=\"brandSheba\">Sheba</span><span class=\"brandMate\">Mate</span> App</h2><p>Your Home, Our Care</p><div>Trusted Home Services at Your Fingertips</div>";
+}
+renderAds();
+renderCategoryBanner();
+document.getElementById("tickerText").textContent=ticker;
+// Show date/time hints inside their fields until a value is selected.
+document.querySelectorAll(".dateTimeWrap input").forEach(field=>{const wrap=field.closest(".dateTimeWrap");const sync=()=>wrap.classList.toggle("has-value",!!field.value);field.addEventListener("input",sync);field.addEventListener("change",sync);sync();});
+function goTo(id){const orders=document.getElementById("myOrders");if(id==="myOrders"){orders.hidden=false;}else{orders.hidden=true;}document.getElementById(id).scrollIntoView({behavior:"smooth"})}
+function support(){window.open("https://wa.me/"+supportNumber,"_blank")}
+// Remember customer contact details on this device so repeat bookings are quicker.
+const customerProfileKey="sm2_customer_profile";
+function loadCustomerProfile(){
+ try{
+  const profile=JSON.parse(localStorage.getItem(customerProfileKey)||"{}");
+  if(profile.name)document.getElementById("customer").value=profile.name;
+  if(profile.phone)document.getElementById("phone").value=profile.phone;
+  if(profile.address)document.getElementById("address").value=profile.address;
+ }catch(error){console.warn("Could not load saved customer details.",error);}
+}
+function saveCustomerProfile(){
+ try{
+  localStorage.setItem(customerProfileKey,JSON.stringify({
+   name:document.getElementById("customer").value.trim(),
+   phone:document.getElementById("phone").value.trim(),
+   address:document.getElementById("address").value.trim()
+  }));
+ }catch(error){console.warn("Could not save customer details on this device.",error);}
+}
+["customer","phone","address"].forEach(id=>{
+ const field=document.getElementById(id);
+ field.addEventListener("input",saveCustomerProfile);
+ field.addEventListener("change",saveCustomerProfile);
+});
+loadCustomerProfile();
+document.getElementById("bookingForm").addEventListener("submit", async function(e){
+e.preventDefault();
+const message=document.getElementById("bookingMessage");
+const button=this.querySelector("button");
+if(!window.shebaMateFirebase?.db){message.textContent="Booking could not be sent. Please check your connection.";return;}
+button.disabled=true; message.textContent="Sending your booking...";
+try{
+ const booking={name:document.getElementById("customer").value.trim(),phone:document.getElementById("phone").value.trim(),service:document.getElementById("serviceChoice").value,date:document.getElementById("date").value,time:document.getElementById("time").value,address:document.getElementById("address").value.trim(),extra:document.getElementById("extra").value.trim(),status:"Pending",createdAt:window.shebaMateFirebase.serverTimestamp()};
+ // Persist customer details at submission time as a reliable fallback to input events.
+ try{localStorage.setItem(customerProfileKey,JSON.stringify({name:booking.name,phone:booking.phone,address:booking.address}));}catch(profileError){console.warn("Could not save customer details.",profileError);}
+ const saved=await window.shebaMateFirebase.addDoc(window.shebaMateFirebase.collection(window.shebaMateFirebase.db,"bookings"),booking);
+ message.replaceChildren();
+ message.className="bookingSuccessBox";
+ message.style.cssText="display:block;margin:14px 0;padding:14px;border:1px solid #a8dfbf;border-left:5px solid #159653;border-radius:12px;background:#effbf3;color:#174d31;";
+ const successText=document.createElement("p");
+ successText.className="bookingSuccessTitle";
+ successText.style.cssText="margin:0 0 10px;color:#087a43;font-size:17px;font-weight:800;line-height:1.4;";
+ successText.textContent="✓ Booking submitted successfully!";
+ const referenceLabel=document.createElement("p");
+ referenceLabel.textContent="Your Booking ID:";
+ referenceLabel.style.cssText="margin:0;color:#174d31;font-weight:700;";
+ const reference=document.createElement("strong");
+ reference.className="bookingSuccessId";
+ reference.style.cssText="display:block;margin:8px 0 12px;padding:11px 12px;border-radius:9px;background:#eaf2ff;border:1px solid #b9d2ff;color:#064bb5;font-size:18px;font-weight:900;letter-spacing:.4px;overflow-wrap:anywhere;user-select:all;";
+ reference.textContent=saved.id;
+ const copyButton=document.createElement("button");
+ copyButton.type="button";
+ copyButton.className="primary";
+ copyButton.textContent="Copy Booking ID";
+ copyButton.addEventListener("click",async()=>{
+   try{
+     await navigator.clipboard.writeText(saved.id);
+     copyButton.textContent="Copied ✓";
+   }catch(copyError){
+     window.prompt("Copy your Booking ID:",saved.id);
+   }
+ });
+ message.append(successText,referenceLabel,reference,copyButton);
+ try {
+   const localOrders=load("sm2_orders",[]);
+   localOrders.push({id:saved.id,service:booking.service,serviceName:booking.service.split(" - ")[0].trim(),date:booking.date,time:booking.time,status:"Pending",savedAt:new Date().toISOString()});
+   localStorage.setItem("sm2_orders",JSON.stringify(localOrders));
+   renderSavedBookingIds();
+ } catch(cacheError) {
+   console.warn("Booking saved to Firebase, but local order history could not be cached.",cacheError);
+ }
+ this.reset();
+ loadCustomerProfile();
+}catch(error){
+ console.error("Booking submission failed",error);
+ const reason=error?.code || error?.message || String(error) || "Unknown error";
+ message.textContent="Booking failed: "+reason;
+}
+finally{button.disabled=false;}
+});
+function renderSavedBookingIds(){
+ const list=document.getElementById("myOrdersList");
+ list.innerHTML="";
+ const localOrders=load("sm2_orders",[]);
+ if(!Array.isArray(localOrders)||!localOrders.length){
+  list.textContent="No saved bookings on this device yet.";
+  return;
+ }
+ const heading=document.createElement("h3");
+ heading.textContent="Your Saved Booking IDs";
+ list.appendChild(heading);
+ localOrders.slice().reverse().forEach(order=>{
+  if(!order||!order.id)return;
+  const card=document.createElement("div");card.className="orderCard";
+  const bookedValue=String(order.serviceName || order.service || "").trim().replace(/\\s+/g," ").toLowerCase();
+  const matchedService=services
+   .slice()
+   .sort((a,b)=>String(b.name||"").length-String(a.name||"").length)
+   .find(service=>{
+    const serviceName=String(service.name||"").trim().replace(/\\s+/g," ").toLowerCase();
+    return serviceName && (bookedValue===serviceName || bookedValue.startsWith(serviceName+" - "));
+   });
+  if(matchedService?.image){
+   const photo=document.createElement("img");
+   photo.src=matchedService.image;
+   photo.alt=(matchedService.name||"Booked service")+" photo";
+   photo.loading="lazy";
+   photo.style.cssText="display:block;width:100%;max-width:180px;height:112px;object-fit:cover;border-radius:10px;margin:0 0 10px;";
+   card.appendChild(photo);
+  }
+  const idLine=document.createElement("p");
+  idLine.textContent="Booking ID: "+order.id;
+  const copy=document.createElement("button");copy.type="button";copy.className="primary";copy.textContent="Copy Booking ID";
+  copy.addEventListener("click",async()=>{
+   try{await navigator.clipboard.writeText(order.id);copy.textContent="Copied ✓";}
+   catch(error){window.prompt("Copy your Booking ID:",order.id);}
+  });
+  card.append(idLine,copy);
+  if(order.service){const service=document.createElement("p");service.textContent="Service: "+order.service;card.appendChild(service);}
+  if(order.date){const date=document.createElement("p");date.textContent="Date: "+order.date;card.appendChild(date);}
+  list.appendChild(card);
+ });
+}
+async function showMyOrders(){
+const reference=document.getElementById("ordersReference").value.trim();
+const list=document.getElementById("myOrdersList");
+list.innerHTML="";
+renderSavedBookingIds();
+if(!reference){return;}
+if(!window.shebaMateFirebase?.db || !window.shebaMateFirebase.getDoc || !window.shebaMateFirebase.doc){
+ list.textContent="Order tracking is unavailable. Please refresh and try again.";return;
+}
+list.textContent="Checking your order...";
+try{
+ const trackingRef=window.shebaMateFirebase.doc(window.shebaMateFirebase.db,"orderTracking",reference);
+ const tracking=await window.shebaMateFirebase.getDoc(trackingRef);
+ if(!tracking.exists()){
+  list.textContent="Tracking is not available yet. Please ask the service team to update your booking status, then try again.";
+  return;
+ }
+ const data=tracking.data();
+ const card=document.createElement("div");card.className="orderCard";
+ const title=document.createElement("b");title.textContent="ShebaMate Order Status";card.appendChild(title);
+ const refLine=document.createElement("p");refLine.textContent="Reference: "+reference;card.appendChild(refLine);
+ const status=document.createElement("span");status.className="status";status.textContent="Status: "+(data.status||"Pending");card.appendChild(status);
+ if(data.updatedAt?.toDate){
+  const updated=document.createElement("p");updated.textContent="Last updated: "+data.updatedAt.toDate().toLocaleString();card.appendChild(updated);
+ }
+ list.appendChild(card);
+}catch(error){
+ console.error("Order tracking lookup failed",error);
+ list.textContent=error?.code==="permission-denied"?"Order tracking permission was denied. Please contact ShebaMate support.":"Could not check order status. Please try again.";
+}
+}
+renderSavedBookingIds();
+</script>
+</body>
+</html>
