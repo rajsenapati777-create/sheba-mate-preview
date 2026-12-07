@@ -114,7 +114,7 @@ button{cursor:pointer}
 #welcomeStart:active{transform:scale(.96)}
 .welcomeFoot{font-size:11px;color:#8b6a19;margin-top:22px;letter-spacing:1px}
 @keyframes welcomeRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
-#homeBootScreen{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(145deg,#fffdf0 0%,#fff8dc 50%,#fffbed 100%);color:#173b70;text-align:center;opacity:1;visibility:visible;transition:opacity .25s ease,visibility .25s ease}#homeBootScreen.ready{opacity:0;visibility:hidden;pointer-events:none}.homeBootCard{font-weight:800;font-size:16px}.homeBootSpinner{width:32px;height:32px;margin:0 auto 16px;border:3px solid #e9dcae;border-top-color:#e87516;border-radius:50%;animation:homeBootSpin .8s linear infinite}@keyframes homeBootSpin{to{transform:rotate(360deg)}}
+#homeBootScreen{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(145deg,#fffdf0 0%,#fff8dc 50%,#fffbed 100%);color:#173b70;text-align:center;opacity:1;visibility:visible;transition:opacity .25s ease,visibility .25s ease}#homeBootScreen.ready{opacity:0;visibility:hidden;pointer-events:none}.homeBootCard{font-weight:800;font-size:16px}.homeBootSpinner{width:32px;height:32px;margin:0 auto 16px;border:3px solid #e9dcae;border-top-color:#e87516;border-radius:50%;animation:homeBootSpin .8s linear infinite}@keyframes homeBootSpin{to{transform:rotate(360deg)}}
 @keyframes welcomePulse{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
 @keyframes welcomeFloat{to{transform:translate(-25px,30px) scale(1.12)}}
 @media(min-width:650px){.services{grid-template-columns:repeat(4,1fr)}.categories{grid-template-columns:repeat(6,1fr)}.banner{height:280px}}
@@ -314,7 +314,7 @@ const defaultServices=[
 {name:"Toilet Cleaning",price:250,icon:"🚽",description:"Toilet cleaning service for a cleaner and fresher space."}
 ];
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
-let services=load("sm2_services",defaultServices);
+let services=[];
 window.addEventListener("shebaMateServicesLoaded", (event) => {
   if (!Array.isArray(event.detail) || !event.detail.length) return;
   services = event.detail;
@@ -324,19 +324,19 @@ window.addEventListener("shebaMateServicesLoaded", (event) => {
   renderSavedBookingIds();
 });
 services=services.map(s=>({...s,description:s.description||"Service details will be confirmed during booking."}));
-let banners=load("sm2_banners",[
+let banners=[
 {title:"Book Your Home Service Today!",image:""},
 {title:"Trusted Service • Affordable Price",image:""},
 {title:"Professional Service at Your Doorstep",image:""},
 {title:"Quality Service at Your Doorstep",image:""}
-]).slice(0,4);
-let adImage=localStorage.getItem("sm2_ad")||"";
+];
+let adImage="";
 let categoryBannerImage="";
 const defaultCategoryBannerMessages=["Home care, made easy","Trusted service at your doorstep","Book your service today","Quality care for every home"];
 let categoryBannerMessages=defaultCategoryBannerMessages.slice();
-let appImage=localStorage.getItem("sm2_appad")||"";
-let supportNumber=localStorage.getItem("sm2_support")||"918910952519";
-let ticker=localStorage.getItem("sm2_ticker")||"✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨";
+let appImage="";
+let supportNumber="918910952519";
+let ticker="✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨";
 let current=0;
 function escapeHTML(s){
 return String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
