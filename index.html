@@ -398,7 +398,7 @@ function renderServices(){
  }else{
   container.innerHTML=visible.map(({service:s,index:i})=>`
     <div class="card serviceCardPremium" role="button" tabindex="0" data-service-index="${i}">
-     <div class="servicePic">${s.image?`<img src="${s.image}" alt="">`:escapeHTML(s.icon||"🧹")}<span class="serviceCardTag">SERVICE</span></div>
+     <div class="servicePic">${s.image?`<img src="${s.image}" alt="">`:escapeHTML(s.icon||"🧹")}</div>
      <div class="info"><h3>${escapeHTML(s.name)}</h3>
      <div class="serviceCardBottom"><span class="serviceStarting">Starting at</span><strong class="price">₹${Number(s.price)||0}</strong><span class="serviceCardArrow" aria-hidden="true">↗</span></div></div>
     </div>`).join("");
@@ -449,7 +449,7 @@ function openServiceDetails(index){
   '<div class="serviceOptionHeading"><span>Service price</span><small>Standard service</small></div>';
  const content=document.getElementById("serviceDetailContent");
  content.innerHTML=`
-  <div class="serviceDetailHero">${s.image?`<img src="${s.image}" alt="${escapeHTML(s.name)}">`:escapeHTML(s.icon||"🧹")}<span class="serviceHeroBadge">SHEBAMATE SERVICE</span></div>
+  <div class="serviceDetailHero">${s.image?`<img src="${s.image}" alt="${escapeHTML(s.name)}">`:escapeHTML(s.icon||"🧹")}</div>
   <div class="serviceDetailMain">
    <div class="serviceDetailEyebrow">${escapeHTML(s.category||"HOME SERVICE")}</div>
    <h2>${escapeHTML(s.name)}</h2>
