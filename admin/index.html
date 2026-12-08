@@ -1,101 +1,842 @@
-<!doctype html>
-<html lang="bn">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#092e70">
-<title>ShebaMate Preview · Poster Admin</title>
+<title>ShebaMate Admin Panel</title>
 <style>
-:root{font-family:Arial,sans-serif;color:#17243b;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(120deg,#08275e,#0876d9);color:#fff;padding:20px max(16px,calc((100% - 980px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}header h1{font-size:22px;margin:0}header p{margin:5px 0 0;color:#dbeafe;font-size:12px}main{max-width:980px;margin:22px auto;padding:0 14px}.panel{background:#fff;border:1px solid #e5eaf2;border-radius:16px;padding:18px;margin:0 0 16px;box-shadow:0 5px 18px #102b5010}h2{font-size:18px;margin:0 0 14px;color:#0b3c83}label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px;color:#40516b}input,select,textarea{width:100%;border:1px solid #ccd6e4;border-radius:10px;padding:12px;font:inherit;font-size:14px;background:#fff}textarea{min-height:76px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer;background:#0757c9;color:#fff}.btn.secondary{background:#e9eff8;color:#17365f}.btn.danger{background:#fff0f0;color:#a32121}.btn:disabled{opacity:.55;cursor:wait}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.muted{color:#68778d;font-size:12px;line-height:1.5}.status{font-size:13px;margin-top:10px;min-height:18px;color:#0c6b3c}.error{color:#b42318}.hidden{display:none!important}.poster{display:grid;grid-template-columns:110px 1fr;gap:13px;padding:12px 0;border-top:1px solid #edf0f5}.poster img{width:110px;height:145px;object-fit:cover;border-radius:10px;background:#edf1f7}.poster h3{margin:2px 0 7px;font-size:15px}.poster p{margin:4px 0;color:#65748a;font-size:12px;line-height:1.4}.tag{display:inline-block;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:800;background:#e8f1ff;color:#0752ae}.tag.off{background:#f1f2f4;color:#657080}.toprow{display:flex;justify-content:space-between;gap:12px;align-items:center}.preview{width:100%;max-width:190px;height:220px;object-fit:cover;border-radius:12px;background:#edf1f7;margin-top:10px}@media(max-width:600px){.grid{grid-template-columns:1fr}.poster{grid-template-columns:86px 1fr}.poster img{width:86px;height:120px}header{align-items:flex-start;flex-direction:column}}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fa;font-family:Arial,sans-serif;color:#20283a}
+header{background:#172b50;color:white;padding:22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h2{margin:0 0 6px}
+header p{margin:0;color:#cbd6e9;font-size:13px}
+nav{display:flex;overflow:auto;background:white;padding:10px;gap:8px}
+nav a{padding:10px 13px;background:#eef2fa;border-radius:9px;color:#253b62;text-decoration:none;white-space:nowrap;font-size:13px}
+main{padding:15px;max-width:850px;margin:auto}
+section{background:white;padding:18px;margin:14px 0;border-radius:14px;box-shadow:0 3px 14px #172b5010}
+h3{margin-top:0;color:#20385f}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #d8deea;border-radius:8px;font-size:14px}
+button{background:#244b83;color:white;border:0;padding:11px 16px;border-radius:8px;margin:4px 0;cursor:pointer}
+small{color:#68758b}
+.item{padding:12px;background:#f5f7fb;border-radius:9px;margin:8px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#eef3fb;padding:15px;border-radius:10px}
+.stat b{font-size:22px;display:block;margin-top:7px}
+#loginScreen{max-width:420px;margin:12vh auto;padding:24px;background:white;border-radius:16px;box-shadow:0 8px 30px #172b5018}
+#loginScreen h2{margin-top:0;color:#20385f}
+#loginMessage{color:#b42318;min-height:20px;font-size:13px}
+#logoutButton{background:#fff;color:#20385f}
+@media(max-width:520px){header{align-items:flex-start}header h2{font-size:20px}.grid{grid-template-columns:1fr}}
+.booking-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.booking-field{background:#fff;border:1px solid #e3e8f1;border-radius:8px;padding:9px;min-width:0}.booking-field strong{display:block;color:#68758b;font-size:12px;margin-bottom:5px}.booking-field span{display:block;color:#20283a;font-size:14px;overflow-wrap:anywhere;line-height:1.45}.booking-field.wide{grid-column:1/-1}
+@media(max-width:520px){.booking-details{grid-template-columns:1fr}.booking-field.wide{grid-column:auto}}
 </style>
 </head>
 <body>
-<header><div><h1>ShebaMate · Poster Management</h1><p>Preview Admin Panel · Promotional Posters</p></div><button id="logout" class="btn secondary hidden">Sign Out</button></header>
+<section id="loginScreen">
+<h2>ShebaMate Admin Login</h2>
+<p>Sign in with your authorised administrator account.</p>
+<form id="loginForm">
+<label>Admin Email</label>
+<input id="adminEmail" type="email" autocomplete="username" placeholder="Admin email" required>
+<label>Password</label>
+<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password" required>
+<button id="loginButton" type="submit">Sign In</button>
+<p id="loginMessage" role="alert"></p>
+</form>
+<small>Customer App login is not required. This login is only for the separate Admin Panel.</small>
+</section>
+
+<div id="adminApp" hidden>
+<header>
+<div><h2>ShebaMate Admin</h2><p>Management Dashboard</p></div>
+<button id="logoutButton" type="button">Sign Out</button>
+</header>
+<nav>
+<a href="#dashboard">Dashboard</a>
+<a href="#services">Services</a>
+<a href="#categoryManagement">Categories</a>
+<a href="#bookings">Bookings</a>
+<a href="#locations">Locations</a>
+<a href="#banners">Banners</a>
+<a href="#posters">Promotional Posters</a>
+<a href="#whatsapp">WhatsApp</a>
+<a href="#orders">Customer Orders</a>
+<a href="#settings">Settings</a>
+</nav>
 <main>
-<section id="login" class="panel">
-<h2>Admin Sign In</h2>
-<p class="muted">শুধুমাত্র অনুমোদিত ShebaMate Admin account দিয়ে প্রবেশ করা যাবে।</p>
-<label for="email">Admin Email</label><input id="email" type="email" autocomplete="username" placeholder="Admin email">
-<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
-<div class="actions"><button id="loginBtn" class="btn">Sign In</button></div><p id="loginMsg" class="status" role="status"></p>
-</section>
-<div id="app" class="hidden">
-<section class="panel">
-<div class="toprow"><div><h2 id="formTitle">Add Promotional Poster</h2><p class="muted">পোস্টারের ছবি URL, লেখা, কোন সার্ভিস খুলবে, এবং ক্রম নির্ধারণ করুন।</p></div></div>
-<input id="posterId" type="hidden">
-<label for="posterTitle">Poster Title</label><input id="posterTitle" maxlength="80" placeholder="যেমন: Home Deep Cleaning">
+<section id="dashboard">
+<h3>Dashboard</h3>
 <div class="grid">
-<div><label for="posterEyebrow">Small Label</label><input id="posterEyebrow" maxlength="35" placeholder="SPECIAL OFFER"></div>
-<div><label for="posterOrder">Display Order</label><input id="posterOrder" type="number" min="1" max="99" value="1"></div>
+<div class="stat">Total Bookings<b id="dashboardTotalBookings">Loading…</b></div>
+<div class="stat">Active Services<b id="dashboardActiveServices">Loading…</b></div>
+<div class="stat">Pending Orders<b id="dashboardPendingOrders">Loading…</b></div>
+<div class="stat">Service Areas<b id="dashboardServiceAreas">Not configured</b></div>
 </div>
-<label for="posterMessage">Short Description</label><textarea id="posterMessage" maxlength="180" placeholder="পোস্টারের নিচে ছোট বর্ণনা"></textarea>
-<label for="posterImage">Poster Image URL</label><input id="posterImage" type="url" placeholder="https://...">
-<p class="muted">এই Preview-তে Firebase Storage চালু নেই। তাই আপাতত ছবি আগে কোনো image hosting-এ রেখে তার direct image URL দিতে হবে; Firebase Storage-এ paid upgrade ছাড়াই সরাসরি upload করার প্রতিশ্রুতি দিচ্ছি না।</p>
-<img id="imagePreview" class="preview hidden" alt="Poster preview">
-<label for="linkedService">When poster is tapped, open this service</label><select id="linkedService"><option value="">Loading services…</option></select>
-<label><input id="posterEnabled" type="checkbox" checked style="width:auto;margin-right:7px"> Show this poster on Preview homepage</label>
-<div class="actions"><button id="savePoster" class="btn">Save Poster</button><button id="cancelEdit" class="btn secondary hidden" type="button">Cancel Edit</button></div>
-<p id="formMsg" class="status" role="status"></p>
+<p><small id="dashboardLiveMessage" role="status">Connecting to live Firestore data…</small></p>
 </section>
-<section class="panel"><div class="toprow"><h2>Saved Posters</h2><button id="refresh" class="btn secondary" type="button">Refresh</button></div><p class="muted">Show/Hide, Edit, Delete এবং Display Order এখান থেকে নিয়ন্ত্রণ করুন।</p><div id="posterList"><p class="muted">Sign in to load posters.</p></div><p id="listMsg" class="status" role="status"></p></section>
+<section id="services">
+<h3>Services & Pricing</h3>
+<label>Service Category</label><select id="serviceCategory" required><option value="">Select a category</option></select>
+<label>Service Name</label><input id="serviceName" placeholder="Enter service name">
+<label>Description</label><textarea id="serviceDescription" placeholder="Description visible to customers"></textarea>
+<label>Price (₹)</label><input id="servicePrice" type="number" min="0" placeholder="Enter price">
+<label>Pricing Type</label>
+<select id="servicePricingType"><option>Fixed Price</option><option>Monthly</option><option>Per Minute</option><option>Per Hour</option><option>Percentage</option></select>
+<label>Price-changing Options (maximum 3)</label>
+<div class="grid">
+  <div><small>Option 1 name</small><input id="serviceOptionName1" maxlength="50" placeholder="e.g. 500 Litres"></div>
+  <div><small>Option 1 price (₹)</small><input id="serviceOptionPrice1" type="number" min="0" placeholder="e.g. 350"></div>
+  <div><small>Option 2 name</small><input id="serviceOptionName2" maxlength="50" placeholder="e.g. 1000 Litres"></div>
+  <div><small>Option 2 price (₹)</small><input id="serviceOptionPrice2" type="number" min="0" placeholder="e.g. 500"></div>
+  <div><small>Option 3 name</small><input id="serviceOptionName3" maxlength="50" placeholder="e.g. 2000 Litres"></div>
+  <div><small>Option 3 price (₹)</small><input id="serviceOptionPrice3" type="number" min="0" placeholder="e.g. 750"></div>
 </div>
+<p><small>Each option price is the final price for that option. Leave both fields empty if you do not need that option.</small></p>
+<label>Service Photo (phone gallery)</label><input id="serviceImage" type="file" accept="image/*">
+<button id="addServiceButton" type="button">Add Service</button><button id="cancelServiceEditButton" type="button" hidden>Cancel Edit</button>
+<button id="loadDefaultServicesButton" type="button">Load Previous Default Services</button>
+<p><small>Use this once only when the Firestore services collection is empty. Existing services will never be overwritten.</small></p>
+<p id="serviceMessage" role="status"></p>
+<div id="serviceRecords"></div>
+</section>
+<section id="categoryManagement">
+<h3>Category Name Management</h3>
+<p>Add, rename, enable, disable or remove categories. Categories assigned to services cannot be removed until those services are reassigned.</p>
+<div id="categoryRecords"><small>Loading categories...</small></div>
+<label for="newCategoryName">Add New Category</label>
+<input id="newCategoryName" maxlength="30" placeholder="Enter new category name">
+<button id="addCategoryButton" type="button">Add Category</button>
+<p id="categoryMessage" role="status"></p>
+</section>
+<section id="bookings">
+<h3>Bookings & Orders</h3>
+<div id="bookingRecords"><small>Loading customer bookings...</small></div>
+</section>
+<section id="locations">
+<h3>Service Location Management</h3>
+<label>Area Name</label><input placeholder="Enter service area">
+<button type="button">Add Area</button>
+<div class="item">Add · Edit · Enable/Disable · Remove service areas</div>
+<p><small>Customers will be informed when service is unavailable in their area.</small></p>
+</section>
+<section id="banners">
+<h3>Banner Management</h3>
+<p>Top rotating banners — 4 images</p>
+<div class="item">Banner 1 <input id="topBanner1" type="file" accept="image/*"></div>
+<div class="item">Banner 2 <input id="topBanner2" type="file" accept="image/*"></div>
+<div class="item">Banner 3 <input id="topBanner3" type="file" accept="image/*"></div>
+<div class="item">Banner 4 <input id="topBanner4" type="file" accept="image/*"></div>
+<p>Bottom Banner</p>
+<input id="bottomBanner" type="file" accept="image/*">
+<p>Banner below Categories</p>
+<input id="categoryBanner" type="file" accept="image/*">
+ <p>Animated text (up to 4 messages)</p>
+ <input id="categoryBannerText1" maxlength="90" value="Home care, made easy" placeholder="Message 1">
+ <input id="categoryBannerText2" maxlength="90" value="Trusted service at your doorstep" placeholder="Message 2">
+ <input id="categoryBannerText3" maxlength="90" value="Book your service today" placeholder="Message 3">
+ <input id="categoryBannerText4" maxlength="90" value="Quality care for every home" placeholder="Message 4">
+ <button id="saveCategoryBannerTextButton" type="button">Save Animated Text</button>
+ <p id="categoryBannerTextMessage" role="status"></p>
+ <button id="saveBannersButton" type="button">Save Banners</button>
+<p id="bannerMessage" role="status"></p>
+<small>Choose images from your phone gallery. Images are compressed and saved in Firestore (not Firebase Storage); each image is limited to fit Firestore's document size limit.</small>
+</section>
+<section id="posters">
+<h3>Promotional Poster Management</h3>
+<p><small>এখান থেকে Homepage-এর প্রথম ১০টি service card-এর পরে দেখানো লম্বা promotional poster নিয়ন্ত্রণ করুন। প্রতিটি poster-এ কোন service খুলবে সেটিও বেছে দিন।</small></p>
+<label>Poster Title</label><input id="promoPosterTitle" maxlength="80" placeholder="যেমন: Home Deep Cleaning">
+<label>Small Label</label><input id="promoPosterEyebrow" maxlength="35" placeholder="SPECIAL OFFER">
+<label>Short Description</label><textarea id="promoPosterMessage" maxlength="180" placeholder="ছোট বর্ণনা"></textarea>
+<label>Poster Image (phone gallery)</label><input id="promoPosterImage" type="file" accept="image/*">
+<label>Linked Service</label><select id="promoPosterService"><option value="">Select service</option></select>
+<label>Display Order</label><input id="promoPosterOrder" type="number" min="1" max="99" value="1">
+<label><input id="promoPosterEnabled" type="checkbox" checked style="width:auto;margin-right:7px"> Show on customer homepage</label>
+<input id="promoPosterEditingId" type="hidden">
+<button id="savePromoPosterButton" type="button">Save Poster</button>
+<button id="cancelPromoPosterEditButton" type="button" hidden>Cancel Edit</button>
+<p id="promoPosterMessage" role="status"></p>
+<div id="promoPosterRecords"><small>Loading promotional posters...</small></div>
+</section>
+<section id="whatsapp">
+<h3>WhatsApp Settings</h3>
+<label>WhatsApp Number</label>
+<input placeholder="Country code + mobile number">
+<button type="button">Save WhatsApp Settings</button>
+</section>
+<section id="orders">
+<h3>Customer Orders</h3>
+<div class="item">Customers can view only their own orders, booking date, price and status after secure login.</div>
+</section>
+<section id="settings">
+<h3>Admin Settings</h3>
+<p>Signed in as the authorised administrator.</p>
+</section>
+<p><small>Admin sign-in uses Firebase Authentication. Services, banners and customer bookings are read and managed through Firestore. Firestore security rules must allow public booking creation and authorised admin reads/updates.</small></p>
 </main>
+</div>
+
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import {getFirestore,collection,getDocs,addDoc,doc,updateDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyBNjnh1VTQWG5NzRbHZgFBqhdS1jT7QtGA",authDomain:"shebamate.firebaseapp.com",projectId:"shebamate",storageBucket:"shebamate.firebasestorage.app",messagingSenderId:"595277610970",appId:"1:595277610970:web:832ed9736a2c5a7bc50ae3",measurementId:"G-4V90X7CR3E"};
-const ADMIN_EMAIL="rajsenapati777@gmail.com";
-const ADMIN_UID="RBoq3WhdjaUkkOiXu5AaRhHLIU33";
-const app=initializeApp(firebaseConfig);const auth=getAuth(app);const db=getFirestore(app);
-const $=id=>document.getElementById(id);
-let services=[];let currentUser=null;let posters=[];
-const say=(id,msg,error=false)=>{$(id).textContent=msg;$(id).classList.toggle("error",error)};
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function authorised(user){return !!user&&user.uid===ADMIN_UID&&(user.email||"").toLowerCase()===ADMIN_EMAIL;}
-async function loadServices(){
- const snap=await getDocs(collection(db,"services"));
- services=snap.docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.enabled!==false).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
- $("linkedService").innerHTML='<option value="">Select a service</option>'+services.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name||"Service")+'</option>').join("");
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {
+  getFirestore, collection, getDocs, onSnapshot, addDoc, doc, updateDoc, deleteDoc, serverTimestamp, setDoc
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBNjnh1VTQWG5NzRbHZgFBqhdS1jT7QtGA",
+  authDomain: "shebamate.firebaseapp.com",
+  projectId: "shebamate",
+  storageBucket: "shebamate.firebasestorage.app",
+  messagingSenderId: "595277610970",
+  appId: "1:595277610970:web:832ed9736a2c5a7bc50ae3",
+  measurementId: "G-4V90X7CR3E"
+};
+
+const ADMIN_EMAIL = "rajsenapati777@gmail.com";
+const ADMIN_UID = "RBoq3WhdjaUkkOiXu5AaRhHLIU33";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const loginScreen = document.getElementById("loginScreen");
+const adminApp = document.getElementById("adminApp");
+const loginMessage = document.getElementById("loginMessage");
+const loginButton = document.getElementById("loginButton");
+
+let dashboardListenersStarted = false;
+
+function startDashboardLiveCounts() {
+  if (dashboardListenersStarted) return;
+  dashboardListenersStarted = true;
+  const totalBookings = document.getElementById("dashboardTotalBookings");
+  const activeServices = document.getElementById("dashboardActiveServices");
+  const pendingOrders = document.getElementById("dashboardPendingOrders");
+  const liveMessage = document.getElementById("dashboardLiveMessage");
+
+  onSnapshot(collection(db, "bookings"), (snapshot) => {
+    totalBookings.textContent = String(snapshot.size);
+    const pendingCount = snapshot.docs.filter((bookingDoc) => {
+      const booking = bookingDoc.data();
+      return (booking.status || "Pending") === "Pending";
+    }).length;
+    pendingOrders.textContent = String(pendingCount);
+    liveMessage.textContent = "Live counts updated from Firestore.";
+  }, (error) => {
+    totalBookings.textContent = "—";
+    pendingOrders.textContent = "—";
+    liveMessage.textContent = "Booking counts unavailable: " + (error.code || error.message || "read error");
+  });
+
+  onSnapshot(collection(db, "services"), (snapshot) => {
+    const activeCount = snapshot.docs.filter((serviceDoc) =>
+      serviceDoc.data().enabled !== false
+    ).length;
+    activeServices.textContent = String(activeCount);
+  }, (error) => {
+    activeServices.textContent = "—";
+    liveMessage.textContent = "Service count unavailable: " + (error.code || error.message || "read error");
+  });
 }
-async function loadPosters(){
- $("posterList").textContent="Loading…";say("listMsg","");
- try{
-  const snap=await getDocs(collection(db,"promoPosters"));
-  posters=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0));
-  renderPosters();
- }catch(e){$("posterList").textContent="Could not load posters.";say("listMsg","Firestore access denied or unavailable: "+(e.code||e.message),true);}
+
+function showAdmin(user) {
+  const authorised = user && user.uid === ADMIN_UID &&
+    user.email && user.email.toLowerCase() === ADMIN_EMAIL;
+  loginScreen.hidden = !!authorised;
+  adminApp.hidden = !authorised;
+  if (authorised) {
+    startDashboardLiveCounts();
+    loadAdminServices();
+    loadAdminBookings();
+    loadAdminCategories();
+    loadPromoPosterServices().then(loadPromoPosters).catch(error => { promoPosterMessage.textContent = "Poster setup failed: " + (error.code || error.message); });
+  }
+  if (user && !authorised) signOut(auth);
 }
-function renderPosters(){
- if(!posters.length){$("posterList").innerHTML='<p class="muted">এখনো কোনো promotional poster যোগ করা হয়নি।</p>';return;}
- $("posterList").innerHTML=posters.map(p=>'<article class="poster"><img src="'+esc(p.imageUrl||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><div class="toprow"><h3>'+esc(p.title||"Untitled Poster")+'</h3><span class="tag '+(p.enabled===false?"off":"")+'">'+(p.enabled===false?"Hidden":"Visible")+'</span></div><p>'+esc(p.message||"")+'</p><p>Service: '+esc(services.find(s=>s.id===p.serviceId)?.name||p.serviceName||"Not linked")+' · Order: '+(Number(p.order)||1)+'</p><div class="actions"><button class="btn secondary" data-edit="'+esc(p.id)+'">Edit</button><button class="btn secondary" data-toggle="'+esc(p.id)+'">'+(p.enabled===false?"Show":"Hide")+'</button><button class="btn danger" data-delete="'+esc(p.id)+'">Delete</button></div></div></article>').join("");
+
+onAuthStateChanged(auth, showAdmin);
+
+const serviceRecords = document.getElementById("serviceRecords");
+const serviceMessage = document.getElementById("serviceMessage");
+const addServiceButton = document.getElementById("addServiceButton");
+const cancelServiceEditButton = document.getElementById("cancelServiceEditButton");
+let editingServiceId = null;
+
+const defaultCategories = [
+  { key: "home", name: "Home", order: 1 },
+  { key: "festival", name: "Festival", order: 2 },
+  { key: "cleaning", name: "Cleaning", order: 3 },
+  { key: "painter", name: "Painter", order: 4 },
+  { key: "vehicle", name: "Vehicle", order: 5 },
+  { key: "other", name: "Other", order: 6 }
+];
+const categoryRecords = document.getElementById("categoryRecords");
+const categoryMessage = document.getElementById("categoryMessage");
+const serviceCategorySelect = document.getElementById("serviceCategory");
+let adminCategories = [];
+
+function renderServiceCategoryOptions() {
+  const current = serviceCategorySelect.value;
+  serviceCategorySelect.innerHTML = '<option value="">Select a category</option>';
+  adminCategories.filter(category => category.enabled !== false).forEach(category => {
+    const option = document.createElement("option");
+    option.value = category.key;
+    option.textContent = category.name;
+    serviceCategorySelect.appendChild(option);
+  });
+  if (adminCategories.some(category => category.key === current)) serviceCategorySelect.value = current;
 }
-function resetForm(){["posterId","posterTitle","posterEyebrow","posterMessage","posterImage"].forEach(id=>$(id).value="");$("posterOrder").value=String(posters.length+1);$("linkedService").value="";$("posterEnabled").checked=true;$("imagePreview").classList.add("hidden");$("formTitle").textContent="Add Promotional Poster";$("savePoster").textContent="Save Poster";$("cancelEdit").classList.add("hidden");say("formMsg","");}
-function editPoster(id){const p=posters.find(x=>x.id===id);if(!p)return;$("posterId").value=p.id;$("posterTitle").value=p.title||"";$("posterEyebrow").value=p.eyebrow||"";$("posterOrder").value=Number(p.order)||1;$("posterMessage").value=p.message||"";$("posterImage").value=p.imageUrl||"";$("linkedService").value=p.serviceId||"";$("posterEnabled").checked=p.enabled!==false;$("formTitle").textContent="Edit Promotional Poster";$("savePoster").textContent="Update Poster";$("cancelEdit").classList.remove("hidden");showImagePreview();window.scrollTo({top:0,behavior:"smooth"});}
-function showImagePreview(){const url=$("posterImage").value.trim();if(url){$("imagePreview").src=url;$("imagePreview").classList.remove("hidden");}else $("imagePreview").classList.add("hidden");}
-$("posterImage").addEventListener("input",showImagePreview);
-$("savePoster").addEventListener("click",async()=>{
- if(!currentUser||!authorised(currentUser))return;
- const title=$("posterTitle").value.trim(),imageUrl=$("posterImage").value.trim(),serviceId=$("linkedService").value;
- if(!title||!imageUrl||!serviceId){say("formMsg","Poster title, image URL এবং linked service—তিনটিই দিতে হবে।",true);return;}
- try{new URL(imageUrl);if(!/^https?:$/.test(new URL(imageUrl).protocol))throw new Error("URL must use http or https");}catch(e){say("formMsg","একটি সঠিক image URL দিন।",true);return;}
- const service=services.find(s=>s.id===serviceId);if(!service){say("formMsg","Selected service পাওয়া যায়নি।",true);return;}
- const data={title,eyebrow:$("posterEyebrow").value.trim()||"SHEBAMATE SERVICE",message:$("posterMessage").value.trim(),imageUrl,serviceId,serviceName:service.name||"",order:Math.max(1,Number($("posterOrder").value)||1),enabled:$("posterEnabled").checked,updatedAt:serverTimestamp()};
- $("savePoster").disabled=true;say("formMsg","Saving…");
- try{const id=$("posterId").value;if(id)await updateDoc(doc(db,"promoPosters",id),data);else await addDoc(collection(db,"promoPosters"),{...data,createdAt:serverTimestamp()});say("formMsg","Saved successfully ✓");resetForm();await loadPosters();}
- catch(e){say("formMsg","Save failed: "+(e.code||e.message),true);}
- finally{$("savePoster").disabled=false;}
+
+function renderAdminCategoryRecords() {
+  categoryRecords.innerHTML = "";
+  adminCategories.forEach(category => {
+    const row = document.createElement("div");
+    row.className = "item";
+    const label = document.createElement("label");
+    label.textContent = category.name + " category name";
+    const input = document.createElement("input");
+    input.type = "text"; input.maxLength = 30; input.value = category.name;
+    input.setAttribute("aria-label", category.name + " category name");
+    const save = document.createElement("button");
+    save.type = "button"; save.textContent = "Save Name";
+    save.addEventListener("click", async () => {
+      const name = input.value.trim();
+      if (!name) { categoryMessage.textContent = "Category name cannot be empty."; return; }
+      save.disabled = true;
+      try {
+        await setDoc(doc(db, "categories", category.key), { name, order: category.order, enabled: category.enabled !== false, updatedAt: serverTimestamp() }, { merge: true });
+        category.name = name;
+        renderServiceCategoryOptions();
+        categoryMessage.textContent = name + " saved. Customer App will update automatically.";
+      } catch (error) { categoryMessage.textContent = "Category save failed: " + (error.code || error.message || "unknown error"); }
+      finally { save.disabled = false; }
+    });
+    const toggle = document.createElement("button");
+    toggle.type = "button"; toggle.textContent = category.enabled === false ? "Enable" : "Disable";
+    toggle.addEventListener("click", async () => {
+      try {
+        await updateDoc(doc(db, "categories", category.key), { enabled: category.enabled === false, updatedAt: serverTimestamp() });
+        category.enabled = category.enabled === false; renderAdminCategoryRecords(); renderServiceCategoryOptions();
+        categoryMessage.textContent = "Category status updated.";
+      } catch (error) { categoryMessage.textContent = "Category update failed: " + (error.code || error.message); }
+    });
+    const remove = document.createElement("button");
+    remove.type = "button"; remove.textContent = "Remove";
+    remove.addEventListener("click", async () => {
+      if (!confirm("Permanently remove this category?")) return;
+      try {
+        const services = await getDocs(collection(db, "services"));
+        if (services.docs.some(d => (d.data().categoryKey || "") === category.key)) throw new Error("Reassign services in this category before removing it.");
+        await deleteDoc(doc(db, "categories", category.key));
+        adminCategories = adminCategories.filter(c => c.key !== category.key);
+        renderAdminCategoryRecords(); renderServiceCategoryOptions(); categoryMessage.textContent = "Category removed.";
+      } catch (error) { categoryMessage.textContent = "Category removal failed: " + (error.code || error.message); }
+    });
+    row.append(label, input, save, toggle, remove); categoryRecords.appendChild(row);
+  });
+}
+
+async function loadAdminCategories() {
+  categoryRecords.textContent = "Loading categories...";
+  categoryMessage.textContent = "";
+  try {
+    let snapshot = await getDocs(collection(db, "categories"));
+    if (snapshot.empty) {
+      for (const category of defaultCategories) {
+        await setDoc(doc(db, "categories", category.key), { name: category.name, order: category.order, enabled: true });
+      }
+      snapshot = await getDocs(collection(db, "categories"));
+    }
+    adminCategories = snapshot.docs.map(item => ({
+      key: item.id, name: item.data().name || item.id,
+      order: Number(item.data().order) || 0, enabled: item.data().enabled !== false
+    })).sort((x, y) => x.order - y.order);
+    renderAdminCategoryRecords();
+    renderServiceCategoryOptions();
+    categoryMessage.textContent = adminCategories.length + " categories loaded. You can rename or add categories.";
+  } catch (error) {
+    categoryRecords.textContent = "Could not load categories: " + (error.code || error.message || "unknown error");
+    categoryMessage.textContent = "Check Firestore rules: authorised admin must be allowed to read/write categories.";
+  }
+}
+
+document.getElementById("addCategoryButton").addEventListener("click", async () => {
+  const input = document.getElementById("newCategoryName");
+  const name = input.value.trim();
+  if (!name) { categoryMessage.textContent = "Enter a category name."; return; }
+  if (adminCategories.some(category => category.name.toLowerCase() === name.toLowerCase())) {
+    categoryMessage.textContent = "This category already exists."; return;
+  }
+  const keyBase = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "category";
+  const key = keyBase + "-" + Date.now();
+  const order = Math.max(0, ...adminCategories.map(category => category.order)) + 1;
+  const button = document.getElementById("addCategoryButton");
+  button.disabled = true;
+  try {
+    await setDoc(doc(db, "categories", key), { name, order, enabled: true, createdAt: serverTimestamp() });
+    adminCategories.push({ key, name, order, enabled: true });
+    renderAdminCategoryRecords();
+    renderServiceCategoryOptions();
+    input.value = "";
+    categoryMessage.textContent = name + " added. It is now available in Service Category.";
+  } catch (error) {
+    categoryMessage.textContent = "Category add failed: " + (error.code || error.message || "unknown error");
+  } finally { button.disabled = false; }
 });
-$("posterList").addEventListener("click",async e=>{
- const edit=e.target.closest("[data-edit]"),toggle=e.target.closest("[data-toggle]"),del=e.target.closest("[data-delete]");
- if(edit){editPoster(edit.dataset.edit);return;}
- if(toggle){const p=posters.find(x=>x.id===toggle.dataset.toggle);if(!p)return;try{await updateDoc(doc(db,"promoPosters",p.id),{enabled:p.enabled===false,updatedAt:serverTimestamp()});await loadPosters();}catch(err){say("listMsg","Update failed: "+(err.code||err.message),true);}return;}
- if(del){const p=posters.find(x=>x.id===del.dataset.delete);if(!p||!confirm('Delete poster "'+(p.title||"")+'" permanently?'))return;try{await deleteDoc(doc(db,"promoPosters",p.id));await loadPosters();say("listMsg","Poster deleted.");}catch(err){say("listMsg","Delete failed: "+(err.code||err.message),true);}}
+
+const recentlyUpdatedBookingStatuses = new Map();
+let bookingServiceImageCache = null;
+async function getBookingServiceImages() {
+  const snapshot = await getDocs(collection(db, "services"));
+  bookingServiceImageCache = new Map();
+  snapshot.forEach(serviceDoc => {
+    const service = serviceDoc.data();
+    const key = String(service.name || "").trim().replace(/\\s+/g, " ").toLowerCase();
+    if (key && service.image) bookingServiceImageCache.set(key, service.image);
+  });
+  return bookingServiceImageCache;
+}
+function findBookingServiceImage(serviceImages, serviceValue) {
+  const booked = String(serviceValue || "").trim().replace(/\\s+/g, " ").toLowerCase();
+  if (!booked) return "";
+  if (serviceImages.has(booked)) return serviceImages.get(booked);
+  const match = [...serviceImages.entries()]
+    .sort((a, b) => b[0].length - a[0].length)
+    .find(([name]) => booked === name || booked.startsWith(name + " - "));
+  return match ? match[1] : "";
+}
+
+function loadAdminBookings() {
+  const container = document.getElementById("bookingRecords");
+  container.textContent = "Loading customer bookings...";
+  onSnapshot(collection(db, "bookings"), async (snapshot) => {
+    container.innerHTML = "";
+    let serviceImages = new Map();
+    try { serviceImages = await getBookingServiceImages(); }
+    catch (error) { console.warn("Could not load service photos for bookings.", error); }
+    if (snapshot.empty) {
+      container.textContent = "No customer bookings received yet.";
+      return;
+    }
+    const docs = snapshot.docs.slice().sort((x, y) =>
+      (y.data().createdAt?.seconds || 0) - (x.data().createdAt?.seconds || 0)
+    );
+    docs.forEach((bookingDoc) => {
+      const item = bookingDoc.data();
+      const row = document.createElement("div");
+      row.className = "item";
+      const servicePhoto = findBookingServiceImage(serviceImages, item.service);
+      if (servicePhoto) {
+        const image = document.createElement("img");
+        image.src = servicePhoto;
+        image.alt = (item.service || "Booked service") + " photo";
+        image.loading = "lazy";
+        image.style.cssText = "display:block;width:100%;max-width:180px;height:112px;object-fit:cover;border-radius:10px;margin:0 0 10px;";
+        row.appendChild(image);
+      }
+      const details = document.createElement("div");
+      details.className = "booking-details";
+      const bookingFields = [
+        ["Booking ID", bookingDoc.id, true],
+        ["Customer Name", item.name, false],
+        ["Phone", item.phone, false],
+        ["Service", item.service, false],
+        ["Date & Time", [item.date, item.time].filter(Boolean).join(" · "), false],
+        ["Address", item.address, true],
+        ["Additional Note", item.extra, true]
+      ];
+      bookingFields.forEach(([label, value, wide]) => {
+        if (!value) return;
+        const field = document.createElement("div");
+        field.className = "booking-field" + (wide ? " wide" : "");
+        const heading = document.createElement("strong");
+        heading.textContent = label;
+        const content = document.createElement("span");
+        content.textContent = value;
+        field.append(heading, content);
+        details.appendChild(field);
+      });
+      const status = document.createElement("select");
+      ["Pending", "Accepted", "In Progress", "Completed", "Cancelled"].forEach((value) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        status.appendChild(option);
+      });
+      status.value = item.status || "Pending";
+      const save = document.createElement("button");
+      save.type = "button";
+      save.textContent = recentlyUpdatedBookingStatuses.get(bookingDoc.id) === status.value ? "Updated ✓" : "Update Status";
+      status.addEventListener("change", () => {
+        if (recentlyUpdatedBookingStatuses.get(bookingDoc.id) !== status.value) {
+          save.textContent = "Update Status";
+        } else {
+          save.textContent = "Updated ✓";
+        }
+      });
+      save.addEventListener("click", async () => {
+        const selectedStatus = status.value;
+        save.disabled = true;
+        save.textContent = "Saving...";
+        recentlyUpdatedBookingStatuses.set(bookingDoc.id, selectedStatus);
+        try {
+          await updateDoc(doc(db, "bookings", bookingDoc.id), {
+            status: selectedStatus, updatedAt: serverTimestamp()
+          });
+          await setDoc(doc(db, "orderTracking", bookingDoc.id), {
+            status: selectedStatus, updatedAt: serverTimestamp()
+          });
+          save.textContent = "Updated ✓";
+        } catch (error) {
+          recentlyUpdatedBookingStatuses.delete(bookingDoc.id);
+          save.textContent = "Retry";
+          serviceMessage.textContent = "Booking update failed: " + (error.code || error.message || "unknown error");
+        } finally {
+          save.disabled = false;
+        }
+      });
+      row.append(details, status, save);
+      container.appendChild(row);
+    });
+  }, (error) => {
+    container.textContent = "Could not load bookings: " + (error.code || error.message || "unknown error");
+  });
+}
+
+function resetServiceForm() {
+  editingServiceId = null;
+  ["serviceName","serviceDescription","servicePrice","serviceImage"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("serviceCategory").value = "";
+  document.getElementById("servicePricingType").value = "Fixed Price";
+  for (let i = 1; i <= 3; i++) { document.getElementById("serviceOptionName" + i).value = ""; document.getElementById("serviceOptionPrice" + i).value = ""; }
+  addServiceButton.textContent = "Add Service"; cancelServiceEditButton.hidden = true;
+}
+cancelServiceEditButton.addEventListener("click", resetServiceForm);
+async function loadAdminServices() {
+  serviceMessage.textContent = "Loading services...";
+  try {
+    const snapshot = await getDocs(collection(db, "services")); serviceRecords.innerHTML = "";
+    if (snapshot.empty) serviceRecords.textContent = "No services found. Add your first service above.";
+    snapshot.forEach(serviceDoc => {
+      const item = serviceDoc.data(), row = document.createElement("div"); row.className = "item";
+      if (item.image) { const img = document.createElement("img"); img.src = item.image; img.alt = item.name || "Service photo"; img.style.cssText = "width:100%;max-width:180px;height:110px;object-fit:cover;border-radius:8px"; row.appendChild(img); }
+      const title = document.createElement("strong"); title.textContent = item.name || "Unnamed service";
+      const details = document.createElement("p"); details.textContent = (item.category || item.categoryKey || "") + " · ₹" + (Number(item.price) || 0) + " · " + (item.pricingType || "Fixed Price") + " · " + (item.enabled === false ? "Disabled" : "Enabled");
+      const edit = document.createElement("button"); edit.type = "button"; edit.textContent = "Edit";
+      edit.addEventListener("click", () => { editingServiceId = serviceDoc.id; document.getElementById("serviceName").value = item.name || ""; document.getElementById("serviceCategory").value = item.categoryKey || ""; document.getElementById("serviceDescription").value = item.description || ""; document.getElementById("servicePrice").value = Number(item.price) || 0; document.getElementById("servicePricingType").value = item.pricingType || "Fixed Price"; for (let i = 1; i <= 3; i++) { const option = (Array.isArray(item.options) ? item.options : [])[i - 1] || {}; document.getElementById("serviceOptionName" + i).value = option.name || ""; document.getElementById("serviceOptionPrice" + i).value = option.price ?? ""; } document.getElementById("serviceImage").value = ""; addServiceButton.textContent = "Save Changes"; cancelServiceEditButton.hidden = false; serviceMessage.textContent = "Editing service. Choose a photo only to replace the current one."; document.getElementById("services").scrollIntoView({behavior:"smooth"}); });
+      const toggle = document.createElement("button"); toggle.type = "button"; toggle.textContent = item.enabled === false ? "Enable" : "Disable";
+      toggle.addEventListener("click", async () => { try { await updateDoc(doc(db, "services", serviceDoc.id), { enabled: item.enabled === false, updatedAt: serverTimestamp() }); await loadAdminServices(); } catch (error) { serviceMessage.textContent = error.code || error.message; } });
+      const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Remove";
+      remove.addEventListener("click", async () => { if (!confirm("Permanently remove this service?")) return; try { await deleteDoc(doc(db, "services", serviceDoc.id)); if (editingServiceId === serviceDoc.id) resetServiceForm(); await loadAdminServices(); } catch (error) { serviceMessage.textContent = error.code || error.message; } });
+      row.append(title, details, edit, toggle, remove); serviceRecords.appendChild(row);
+    });
+    serviceMessage.textContent = snapshot.size + " service(s) loaded from Firestore.";
+  } catch (error) { serviceMessage.textContent = "Firestore read failed: " + (error.code || error.message || "unknown error"); }
+}
+const loadDefaultServicesButton = document.getElementById("loadDefaultServicesButton");
+const previousDefaultServices = [
+  { name: "Home Cleaning", categoryKey: "home", description: "Home cleaning service.", price: 250 },
+  { name: "Bathroom Cleaning", categoryKey: "cleaning", description: "Bathroom cleaning service.", price: 250 },
+  { name: "Kitchen Cleaning", categoryKey: "cleaning", description: "Kitchen cleaning service.", price: 250 },
+  { name: "Water Tank Cleaning", categoryKey: "cleaning", description: "Water tank cleaning service.", price: 250 },
+  { name: "Toilet Cleaning", categoryKey: "cleaning", description: "Toilet cleaning service.", price: 250 },
+  { name: "Painter", categoryKey: "painter", description: "Painting service.", price: 599 },
+  { name: "Coconut Climber", categoryKey: "other", description: "Coconut tree climbing service.", price: 99 },
+  { name: "Bike Wash", categoryKey: "vehicle", description: "Bike washing service.", price: 100 },
+  { name: "Car Wash", categoryKey: "vehicle", description: "Car wash service. Vacuum cleaning is not included.", price: 200 }
+];
+loadDefaultServicesButton.addEventListener("click", async () => {
+  if (!confirm("Load the 9 previously listed default services? This works only when Firestore has no services. You can edit them later.")) return;
+  loadDefaultServicesButton.disabled = true;
+  serviceMessage.textContent = "Checking Firestore before adding default services...";
+  try {
+    const existing = await getDocs(collection(db, "services"));
+    if (!existing.empty) {
+      serviceMessage.textContent = "Services already exist. Nothing was added or changed.";
+      return;
+    }
+    for (const item of previousDefaultServices) {
+      const category = adminCategories.find(c => c.key === item.categoryKey);
+      if (!category || category.enabled === false) throw new Error("Enable the " + item.categoryKey + " category before loading default services.");
+      await addDoc(collection(db, "services"), {
+        ...item, category: category.name, pricingType: "Fixed Price",
+        enabled: true, icon: "🧹", image: "", createdAt: serverTimestamp()
+      });
+    }
+    await loadAdminServices();
+    serviceMessage.textContent = "9 default services added successfully. You can now edit their names, prices, descriptions and photos here.";
+  } catch (error) {
+    serviceMessage.textContent = "Default services could not be fully added: " + (error.code || error.message || "unknown error") + ". Check the list before retrying to avoid duplicates.";
+  } finally {
+    loadDefaultServicesButton.disabled = false;
+  }
 });
-$("cancelEdit").addEventListener("click",resetForm);$("refresh").addEventListener("click",loadPosters);
-$("loginBtn").addEventListener("click",async()=>{const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(email!==ADMIN_EMAIL){say("loginMsg","This account is not authorised for Admin Panel access.",true);return;}$("loginBtn").disabled=true;try{const result=await signInWithEmailAndPassword(auth,email,password);if(!authorised(result.user)){await signOut(auth);throw new Error("This account is not authorised for Admin Panel access.");}$("password").value="";}catch(e){say("loginMsg",e.code==="auth/invalid-credential"?"Incorrect email or password.":(e.message||"Sign in failed."),true);}finally{$("loginBtn").disabled=false;}});
-$("logout").addEventListener("click",()=>signOut(auth));
-onAuthStateChanged(auth,async user=>{currentUser=user;if(authorised(user)){$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");try{await loadServices();await loadPosters();}catch(e){say("listMsg","Could not connect to Firestore: "+(e.code||e.message),true);}}else{$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");if(user)await signOut(auth);}});
+
+addServiceButton.addEventListener("click", async () => {
+  const name = document.getElementById("serviceName").value.trim(), categoryKey = document.getElementById("serviceCategory").value;
+  const category = adminCategories.find(item => item.key === categoryKey)?.name || "", description = document.getElementById("serviceDescription").value.trim();
+  const priceInput = document.getElementById("servicePrice"), price = Number(priceInput.value), pricingType = document.getElementById("servicePricingType").value;
+  const photoFile = document.getElementById("serviceImage").files?.[0];
+  if (!categoryKey || !name || priceInput.value === "" || !Number.isFinite(price) || price < 0) { serviceMessage.textContent = "Select a category, enter a service name and a valid price."; return; }
+  const options = [];
+  for (let i = 1; i <= 3; i++) {
+    const optionName = document.getElementById("serviceOptionName" + i).value.trim();
+    const optionPriceText = document.getElementById("serviceOptionPrice" + i).value;
+    if (!optionName && optionPriceText === "") continue;
+    const optionPrice = Number(optionPriceText);
+    if (!optionName || optionPriceText === "" || !Number.isFinite(optionPrice) || optionPrice < 0) {
+      serviceMessage.textContent = "For each price option, enter both its name and a valid price."; return;
+    }
+    options.push({ name: optionName, price: optionPrice });
+  }
+  addServiceButton.disabled = true; serviceMessage.textContent = "Saving service...";
+  try {
+    let old = null;
+    if (editingServiceId) { const snap = await getDocs(collection(db, "services")); old = snap.docs.find(d => d.id === editingServiceId)?.data() || null; if (!old) throw new Error("Service no longer exists. Refresh the page."); }
+    const image = photoFile ? await compressBannerImage(photoFile) : (old?.image || "");
+    const data = { name, category, categoryKey, description, price, pricingType, options, image, enabled: old?.enabled !== false, updatedAt: serverTimestamp() };
+    if (editingServiceId) await updateDoc(doc(db, "services", editingServiceId), data); else await addDoc(collection(db, "services"), { ...data, icon: "🧹", createdAt: serverTimestamp() });
+    resetServiceForm(); await loadAdminServices(); serviceMessage.textContent = "Service saved successfully.";
+  } catch (error) { serviceMessage.textContent = "Firestore save failed: " + (error.code || error.message || "unknown error"); }
+  finally { addServiceButton.disabled = false; }
+});
+
+
+/* Promotional poster controls for the Preview homepage */
+const promoPosterMessage = document.getElementById("promoPosterMessage");
+const promoPosterRecords = document.getElementById("promoPosterRecords");
+let promoPosterServices = [];
+let promoPosterItems = [];
+async function loadPromoPosterServices() {
+  const snapshot = await getDocs(collection(db, "services"));
+  promoPosterServices = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+    .filter(item => item.enabled !== false)
+    .sort((a,b) => String(a.name || "").localeCompare(String(b.name || "")));
+  const select = document.getElementById("promoPosterService");
+  const current = select.value;
+  select.innerHTML = '<option value="">Select service</option>';
+  promoPosterServices.forEach(service => {
+    const option = document.createElement("option");
+    option.value = service.id; option.textContent = service.name || "Service";
+    select.appendChild(option);
+  });
+  if (promoPosterServices.some(service => service.id === current)) select.value = current;
+}
+async function loadPromoPosters() {
+  promoPosterRecords.textContent = "Loading posters...";
+  try {
+    const snapshot = await getDocs(collection(db, "promoPosters"));
+    promoPosterItems = snapshot.docs.map(d => ({ id:d.id, ...d.data() }))
+      .sort((a,b) => (Number(a.order)||0) - (Number(b.order)||0));
+    renderPromoPosterRecords();
+  } catch (error) {
+    promoPosterRecords.textContent = "Poster load failed: " + (error.code || error.message || "unknown error");
+  }
+}
+function renderPromoPosterRecords() {
+  promoPosterRecords.innerHTML = "";
+  if (!promoPosterItems.length) {
+    promoPosterRecords.textContent = "No promotional posters added yet.";
+    return;
+  }
+  promoPosterItems.forEach(poster => {
+    const row = document.createElement("div"); row.className = "item";
+    row.style.display = "grid"; row.style.gridTemplateColumns = "100px 1fr"; row.style.gap = "12px";
+    const image = document.createElement("img");
+    image.src = poster.imageUrl || ""; image.alt = poster.title || "Promotional poster";
+    image.style.cssText = "width:100px;height:135px;object-fit:cover;border-radius:8px;background:#eef2fa";
+    const details = document.createElement("div");
+    const title = document.createElement("strong"); title.textContent = poster.title || "Untitled poster";
+    const info = document.createElement("p");
+    const service = promoPosterServices.find(item => item.id === poster.serviceId);
+    info.textContent = (service?.name || poster.serviceName || "Service not found") +
+      " · Order " + (Number(poster.order)||1) + " · " + (poster.enabled === false ? "Hidden" : "Visible");
+    const actions = document.createElement("div");
+    const edit = document.createElement("button"); edit.type="button"; edit.textContent="Edit";
+    edit.addEventListener("click",()=>editPromoPoster(poster.id));
+    const toggle = document.createElement("button"); toggle.type="button";
+    toggle.textContent = poster.enabled === false ? "Show" : "Hide";
+    toggle.addEventListener("click",()=>togglePromoPoster(poster.id));
+    const remove = document.createElement("button"); remove.type="button"; remove.textContent="Delete";
+    remove.addEventListener("click",()=>deletePromoPoster(poster.id));
+    actions.append(edit,toggle,remove); details.append(title,info,actions); row.append(image,details); promoPosterRecords.appendChild(row);
+  });
+}
+function resetPromoPosterForm() {
+  ["promoPosterTitle","promoPosterEyebrow","promoPosterMessage","promoPosterEditingId"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("promoPosterImage").value="";
+  document.getElementById("promoPosterService").value="";
+  document.getElementById("promoPosterOrder").value=String(promoPosterItems.length+1);
+  document.getElementById("promoPosterEnabled").checked=true;
+  document.getElementById("savePromoPosterButton").textContent="Save Poster";
+  document.getElementById("cancelPromoPosterEditButton").hidden=true;
+}
+function editPromoPoster(id) {
+  const poster=promoPosterItems.find(item=>item.id===id); if(!poster)return;
+  document.getElementById("promoPosterEditingId").value=id;
+  document.getElementById("promoPosterTitle").value=poster.title||"";
+  document.getElementById("promoPosterEyebrow").value=poster.eyebrow||"";
+  document.getElementById("promoPosterMessage").value=poster.message||"";
+  document.getElementById("promoPosterService").value=poster.serviceId||"";
+  document.getElementById("promoPosterOrder").value=Number(poster.order)||1;
+  document.getElementById("promoPosterEnabled").checked=poster.enabled!==false;
+  document.getElementById("savePromoPosterButton").textContent="Update Poster";
+  document.getElementById("cancelPromoPosterEditButton").hidden=false;
+  promoPosterMessage.textContent="ছবি পরিবর্তন করতে নতুন ছবি নির্বাচন করুন; না হলে আগের ছবি থাকবে।";
+  document.getElementById("posters").scrollIntoView({behavior:"smooth"});
+}
+async function togglePromoPoster(id) {
+  const poster=promoPosterItems.find(item=>item.id===id); if(!poster)return;
+  try {
+    await updateDoc(doc(db,"promoPosters",id),{enabled:poster.enabled===false,updatedAt:serverTimestamp()});
+    await loadPromoPosters();
+  } catch(error) { promoPosterMessage.textContent="Visibility update failed: "+(error.code||error.message); }
+}
+async function deletePromoPoster(id) {
+  const poster=promoPosterItems.find(item=>item.id===id); if(!poster)return;
+  if(!confirm('Delete poster "'+(poster.title||"")+'" permanently?'))return;
+  try { await deleteDoc(doc(db,"promoPosters",id)); await loadPromoPosters(); promoPosterMessage.textContent="Poster deleted."; }
+  catch(error) { promoPosterMessage.textContent="Delete failed: "+(error.code||error.message); }
+}
+document.getElementById("savePromoPosterButton").addEventListener("click",async()=>{
+  const button=document.getElementById("savePromoPosterButton");
+  const title=document.getElementById("promoPosterTitle").value.trim();
+  const serviceId=document.getElementById("promoPosterService").value;
+  const file=document.getElementById("promoPosterImage").files[0];
+  const editingId=document.getElementById("promoPosterEditingId").value;
+  const existing=promoPosterItems.find(item=>item.id===editingId);
+  if(!title||!serviceId||(!file&&!existing?.imageUrl)){promoPosterMessage.textContent="Title, image and linked service are required.";return;}
+  const service=promoPosterServices.find(item=>item.id===serviceId);
+  if(!service){promoPosterMessage.textContent="Please select a valid service.";return;}
+  button.disabled=true; promoPosterMessage.textContent="Compressing and saving poster...";
+  try {
+    const imageUrl=file?await compressBannerImage(file):existing.imageUrl;
+    const data={title,eyebrow:document.getElementById("promoPosterEyebrow").value.trim()||"SHEBAMATE SERVICE",
+      message:document.getElementById("promoPosterMessage").value.trim(),imageUrl,serviceId,
+      serviceName:service.name||"",order:Math.max(1,Number(document.getElementById("promoPosterOrder").value)||1),
+      enabled:document.getElementById("promoPosterEnabled").checked,updatedAt:serverTimestamp()};
+    if(editingId) await updateDoc(doc(db,"promoPosters",editingId),data);
+    else await addDoc(collection(db,"promoPosters"),{...data,createdAt:serverTimestamp()});
+    promoPosterMessage.textContent="Poster saved successfully.";
+    resetPromoPosterForm(); await loadPromoPosters();
+  } catch(error) { promoPosterMessage.textContent="Poster save failed: "+(error.code||error.message||"unknown error"); }
+  finally { button.disabled=false; }
+});
+document.getElementById("cancelPromoPosterEditButton").addEventListener("click",resetPromoPosterForm);
+
+const bannerMessage = document.getElementById("bannerMessage");
+const saveBannersButton = document.getElementById("saveBannersButton");
+
+async function compressBannerImage(file) {
+  if (!file || !file.type.startsWith("image/")) throw new Error("Please choose a valid image.");
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  let scale = Math.min(1, 1280 / bitmap.width, 900 / bitmap.height);
+  let dataUrl = "";
+  for (let resize = 0; resize < 5; resize++) {
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    for (let quality = 0.78; quality >= 0.42; quality -= 0.09) {
+      dataUrl = canvas.toDataURL("image/jpeg", quality);
+      if (dataUrl.length <= 820000) {
+        bitmap.close();
+        return dataUrl;
+      }
+    }
+    scale *= 0.78;
+  }
+  bitmap.close();
+  throw new Error("This image is too large even after compression. Please choose a smaller image.");
+}
+
+document.getElementById("saveCategoryBannerTextButton").addEventListener("click", async () => {
+  const button = document.getElementById("saveCategoryBannerTextButton");
+  const message = document.getElementById("categoryBannerTextMessage");
+  const messages = [1, 2, 3, 4].map(i => document.getElementById("categoryBannerText" + i).value.trim()).filter(Boolean);
+  if (!messages.length) { message.textContent = "Enter at least one message."; return; }
+  button.disabled = true;
+  message.textContent = "Saving animated text...";
+  try {
+    await setDoc(doc(db, "banners", "category"), { position: "category", messages, updatedAt: serverTimestamp() }, { merge: true });
+    message.textContent = "Animated text saved successfully.";
+  } catch (error) {
+    message.textContent = "Animated text save failed: " + (error.code || error.message || "unknown error");
+  } finally { button.disabled = false; }
+});
+
+saveBannersButton.addEventListener("click", async () => {
+  saveBannersButton.disabled = true;
+  bannerMessage.textContent = "Compressing and saving selected banners...";
+  try {
+    const tasks = [];
+    for (let i = 1; i <= 4; i++) {
+      const input = document.getElementById("topBanner" + i);
+      const file = input.files && input.files[0];
+      if (file) tasks.push((async () => {
+        const image = await compressBannerImage(file);
+        await setDoc(doc(db, "banners", "top-" + i), {
+          position: "top", order: i, image, updatedAt: serverTimestamp()
+        });
+      })());
+    }
+    const bottomFile = document.getElementById("bottomBanner").files[0];
+    if (bottomFile) tasks.push((async () => {
+      const image = await compressBannerImage(bottomFile);
+      await setDoc(doc(db, "banners", "bottom"), {
+        position: "bottom", image, updatedAt: serverTimestamp()
+      });
+    })());
+    const categoryFile = document.getElementById("categoryBanner").files[0];
+    if (categoryFile) tasks.push((async () => {
+      const image = await compressBannerImage(categoryFile);
+      await setDoc(doc(db, "banners", "category"), {
+        position: "category", image, updatedAt: serverTimestamp()
+      });
+    })());
+    if (!tasks.length) {
+      bannerMessage.textContent = "Choose at least one banner image first.";
+      return;
+    }
+    await Promise.all(tasks);
+    bannerMessage.textContent = "Selected banners saved to Firestore successfully.";
+  } catch (error) {
+    bannerMessage.textContent = "Banner save failed: " + (error.code || error.message || "unknown error");
+  } finally {
+    saveBannersButton.disabled = false;
+  }
+});
+
+document.getElementById("loginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  loginMessage.textContent = "";
+  loginButton.disabled = true;
+  loginButton.textContent = "Signing in...";
+  const email = document.getElementById("adminEmail").value.trim().toLowerCase();
+  const password = document.getElementById("adminPassword").value;
+  try {
+    if (email !== ADMIN_EMAIL) throw new Error("This account is not authorised for Admin Panel access.");
+    const result = await signInWithEmailAndPassword(auth, email, password);
+    if (result.user.uid !== ADMIN_UID) {
+      await signOut(auth);
+      throw new Error("This account is not authorised for Admin Panel access.");
+    }
+    document.getElementById("adminPassword").value = "";
+  } catch (error) {
+    loginMessage.textContent = error.code === "auth/invalid-credential"
+      ? "Incorrect email or password. Please try again."
+      : (error.message || "Sign in failed. Please try again.");
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = "Sign In";
+  }
+});
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  await signOut(auth);
+});
 </script>
 </body>
 </html>
