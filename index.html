@@ -453,7 +453,7 @@ function renderServices(){
   container.innerHTML=visible.map(({service:s,index:i},position)=>{
     const card=`
     <div class="card serviceCardPremium" role="button" tabindex="0" data-service-index="${i}">
-     <div class="servicePic">${s.image?`<img src="${s.image}" alt="">`:escapeHTML(s.icon||"🧹")}</div>
+     <div class="servicePic">${s.image?`<img src="${s.image}" alt="" loading="lazy" decoding="async" fetchpriority="low">`:escapeHTML(s.icon||"🧹")}</div>
      <div class="info"><h3>${escapeHTML(s.name)}</h3>
      <div class="serviceCardBottom"><span class="serviceStarting">Starting at</span><strong class="price">₹${Number(s.price)||0}</strong><span class="serviceCardArrow" aria-hidden="true">↗</span></div></div>
     </div>`;
