@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#092e70">
+<title>ShebaMate Preview · Poster Admin</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#17243b;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(120deg,#08275e,#0876d9);color:#fff;padding:20px max(16px,calc((100% - 980px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}header h1{font-size:22px;margin:0}header p{margin:5px 0 0;color:#dbeafe;font-size:12px}main{max-width:980px;margin:22px auto;padding:0 14px}.panel{background:#fff;border:1px solid #e5eaf2;border-radius:16px;padding:18px;margin:0 0 16px;box-shadow:0 5px 18px #102b5010}h2{font-size:18px;margin:0 0 14px;color:#0b3c83}label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px;color:#40516b}input,select,textarea{width:100%;border:1px solid #ccd6e4;border-radius:10px;padding:12px;font:inherit;font-size:14px;background:#fff}textarea{min-height:76px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer;background:#0757c9;color:#fff}.btn.secondary{background:#e9eff8;color:#17365f}.btn.danger{background:#fff0f0;color:#a32121}.btn:disabled{opacity:.55;cursor:wait}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.muted{color:#68778d;font-size:12px;line-height:1.5}.status{font-size:13px;margin-top:10px;min-height:18px;color:#0c6b3c}.error{color:#b42318}.hidden{display:none!important}.poster{display:grid;grid-template-columns:110px 1fr;gap:13px;padding:12px 0;border-top:1px solid #edf0f5}.poster img{width:110px;height:145px;object-fit:cover;border-radius:10px;background:#edf1f7}.poster h3{margin:2px 0 7px;font-size:15px}.poster p{margin:4px 0;color:#65748a;font-size:12px;line-height:1.4}.tag{display:inline-block;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:800;background:#e8f1ff;color:#0752ae}.tag.off{background:#f1f2f4;color:#657080}.toprow{display:flex;justify-content:space-between;gap:12px;align-items:center}.preview{width:100%;max-width:190px;height:220px;object-fit:cover;border-radius:12px;background:#edf1f7;margin-top:10px}@media(max-width:600px){.grid{grid-template-columns:1fr}.poster{grid-template-columns:86px 1fr}.poster img{width:86px;height:120px}header{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div><h1>ShebaMate · Poster Management</h1><p>Preview Admin Panel · Promotional Posters</p></div><button id="logout" class="btn secondary hidden">Sign Out</button></header>
+<main>
+<section id="login" class="panel">
+<h2>Admin Sign In</h2>
+<p class="muted">শুধুমাত্র অনুমোদিত ShebaMate Admin account দিয়ে প্রবেশ করা যাবে।</p>
+<label for="email">Admin Email</label><input id="email" type="email" autocomplete="username" placeholder="Admin email">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<div class="actions"><button id="loginBtn" class="btn">Sign In</button></div><p id="loginMsg" class="status" role="status"></p>
+</section>
+<div id="app" class="hidden">
+<section class="panel">
+<div class="toprow"><div><h2 id="formTitle">Add Promotional Poster</h2><p class="muted">পোস্টারের ছবি URL, লেখা, কোন সার্ভিস খুলবে, এবং ক্রম নির্ধারণ করুন।</p></div></div>
+<input id="posterId" type="hidden">
+<label for="posterTitle">Poster Title</label><input id="posterTitle" maxlength="80" placeholder="যেমন: Home Deep Cleaning">
+<div class="grid">
+<div><label for="posterEyebrow">Small Label</label><input id="posterEyebrow" maxlength="35" placeholder="SPECIAL OFFER"></div>
+<div><label for="posterOrder">Display Order</label><input id="posterOrder" type="number" min="1" max="99" value="1"></div>
+</div>
+<label for="posterMessage">Short Description</label><textarea id="posterMessage" maxlength="180" placeholder="পোস্টারের নিচে ছোট বর্ণনা"></textarea>
+<label for="posterImage">Poster Image URL</label><input id="posterImage" type="url" placeholder="https://...">
+<p class="muted">এই Preview-তে Firebase Storage চালু নেই। তাই আপাতত ছবি আগে কোনো image hosting-এ রেখে তার direct image URL দিতে হবে; Firebase Storage-এ paid upgrade ছাড়াই সরাসরি upload করার প্রতিশ্রুতি দিচ্ছি না।</p>
+<img id="imagePreview" class="preview hidden" alt="Poster preview">
+<label for="linkedService">When poster is tapped, open this service</label><select id="linkedService"><option value="">Loading services…</option></select>
+<label><input id="posterEnabled" type="checkbox" checked style="width:auto;margin-right:7px"> Show this poster on Preview homepage</label>
+<div class="actions"><button id="savePoster" class="btn">Save Poster</button><button id="cancelEdit" class="btn secondary hidden" type="button">Cancel Edit</button></div>
+<p id="formMsg" class="status" role="status"></p>
+</section>
+<section class="panel"><div class="toprow"><h2>Saved Posters</h2><button id="refresh" class="btn secondary" type="button">Refresh</button></div><p class="muted">Show/Hide, Edit, Delete এবং Display Order এখান থেকে নিয়ন্ত্রণ করুন।</p><div id="posterList"><p class="muted">Sign in to load posters.</p></div><p id="listMsg" class="status" role="status"></p></section>
+</div>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {getFirestore,collection,getDocs,addDoc,doc,updateDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyBNjnh1VTQWG5NzRbHZgFBqhdS1jT7QtGA",authDomain:"shebamate.firebaseapp.com",projectId:"shebamate",storageBucket:"shebamate.firebasestorage.app",messagingSenderId:"595277610970",appId:"1:595277610970:web:832ed9736a2c5a7bc50ae3",measurementId:"G-4V90X7CR3E"};
+const ADMIN_EMAIL="rajsenapati777@gmail.com";
+const ADMIN_UID="RBoq3WhdjaUkkOiXu5AaRhHLIU33";
+const app=initializeApp(firebaseConfig);const auth=getAuth(app);const db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let services=[];let currentUser=null;let posters=[];
+const say=(id,msg,error=false)=>{$(id).textContent=msg;$(id).classList.toggle("error",error)};
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function authorised(user){return !!user&&user.uid===ADMIN_UID&&(user.email||"").toLowerCase()===ADMIN_EMAIL;}
+async function loadServices(){
+ const snap=await getDocs(collection(db,"services"));
+ services=snap.docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.enabled!==false).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
+ $("linkedService").innerHTML='<option value="">Select a service</option>'+services.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name||"Service")+'</option>').join("");
+}
+async function loadPosters(){
+ $("posterList").textContent="Loading…";say("listMsg","");
+ try{
+  const snap=await getDocs(collection(db,"promoPosters"));
+  posters=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0));
+  renderPosters();
+ }catch(e){$("posterList").textContent="Could not load posters.";say("listMsg","Firestore access denied or unavailable: "+(e.code||e.message),true);}
+}
+function renderPosters(){
+ if(!posters.length){$("posterList").innerHTML='<p class="muted">এখনো কোনো promotional poster যোগ করা হয়নি।</p>';return;}
+ $("posterList").innerHTML=posters.map(p=>'<article class="poster"><img src="'+esc(p.imageUrl||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><div class="toprow"><h3>'+esc(p.title||"Untitled Poster")+'</h3><span class="tag '+(p.enabled===false?"off":"")+'">'+(p.enabled===false?"Hidden":"Visible")+'</span></div><p>'+esc(p.message||"")+'</p><p>Service: '+esc(services.find(s=>s.id===p.serviceId)?.name||p.serviceName||"Not linked")+' · Order: '+(Number(p.order)||1)+'</p><div class="actions"><button class="btn secondary" data-edit="'+esc(p.id)+'">Edit</button><button class="btn secondary" data-toggle="'+esc(p.id)+'">'+(p.enabled===false?"Show":"Hide")+'</button><button class="btn danger" data-delete="'+esc(p.id)+'">Delete</button></div></div></article>').join("");
+}
+function resetForm(){["posterId","posterTitle","posterEyebrow","posterMessage","posterImage"].forEach(id=>$(id).value="");$("posterOrder").value=String(posters.length+1);$("linkedService").value="";$("posterEnabled").checked=true;$("imagePreview").classList.add("hidden");$("formTitle").textContent="Add Promotional Poster";$("savePoster").textContent="Save Poster";$("cancelEdit").classList.add("hidden");say("formMsg","");}
+function editPoster(id){const p=posters.find(x=>x.id===id);if(!p)return;$("posterId").value=p.id;$("posterTitle").value=p.title||"";$("posterEyebrow").value=p.eyebrow||"";$("posterOrder").value=Number(p.order)||1;$("posterMessage").value=p.message||"";$("posterImage").value=p.imageUrl||"";$("linkedService").value=p.serviceId||"";$("posterEnabled").checked=p.enabled!==false;$("formTitle").textContent="Edit Promotional Poster";$("savePoster").textContent="Update Poster";$("cancelEdit").classList.remove("hidden");showImagePreview();window.scrollTo({top:0,behavior:"smooth"});}
+function showImagePreview(){const url=$("posterImage").value.trim();if(url){$("imagePreview").src=url;$("imagePreview").classList.remove("hidden");}else $("imagePreview").classList.add("hidden");}
+$("posterImage").addEventListener("input",showImagePreview);
+$("savePoster").addEventListener("click",async()=>{
+ if(!currentUser||!authorised(currentUser))return;
+ const title=$("posterTitle").value.trim(),imageUrl=$("posterImage").value.trim(),serviceId=$("linkedService").value;
+ if(!title||!imageUrl||!serviceId){say("formMsg","Poster title, image URL এবং linked service—তিনটিই দিতে হবে।",true);return;}
+ try{new URL(imageUrl);if(!/^https?:$/.test(new URL(imageUrl).protocol))throw new Error("URL must use http or https");}catch(e){say("formMsg","একটি সঠিক image URL দিন।",true);return;}
+ const service=services.find(s=>s.id===serviceId);if(!service){say("formMsg","Selected service পাওয়া যায়নি।",true);return;}
+ const data={title,eyebrow:$("posterEyebrow").value.trim()||"SHEBAMATE SERVICE",message:$("posterMessage").value.trim(),imageUrl,serviceId,serviceName:service.name||"",order:Math.max(1,Number($("posterOrder").value)||1),enabled:$("posterEnabled").checked,updatedAt:serverTimestamp()};
+ $("savePoster").disabled=true;say("formMsg","Saving…");
+ try{const id=$("posterId").value;if(id)await updateDoc(doc(db,"promoPosters",id),data);else await addDoc(collection(db,"promoPosters"),{...data,createdAt:serverTimestamp()});say("formMsg","Saved successfully ✓");resetForm();await loadPosters();}
+ catch(e){say("formMsg","Save failed: "+(e.code||e.message),true);}
+ finally{$("savePoster").disabled=false;}
+});
+$("posterList").addEventListener("click",async e=>{
+ const edit=e.target.closest("[data-edit]"),toggle=e.target.closest("[data-toggle]"),del=e.target.closest("[data-delete]");
+ if(edit){editPoster(edit.dataset.edit);return;}
+ if(toggle){const p=posters.find(x=>x.id===toggle.dataset.toggle);if(!p)return;try{await updateDoc(doc(db,"promoPosters",p.id),{enabled:p.enabled===false,updatedAt:serverTimestamp()});await loadPosters();}catch(err){say("listMsg","Update failed: "+(err.code||err.message),true);}return;}
+ if(del){const p=posters.find(x=>x.id===del.dataset.delete);if(!p||!confirm('Delete poster "'+(p.title||"")+'" permanently?'))return;try{await deleteDoc(doc(db,"promoPosters",p.id));await loadPosters();say("listMsg","Poster deleted.");}catch(err){say("listMsg","Delete failed: "+(err.code||err.message),true);}}
+});
+$("cancelEdit").addEventListener("click",resetForm);$("refresh").addEventListener("click",loadPosters);
+$("loginBtn").addEventListener("click",async()=>{const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(email!==ADMIN_EMAIL){say("loginMsg","This account is not authorised for Admin Panel access.",true);return;}$("loginBtn").disabled=true;try{const result=await signInWithEmailAndPassword(auth,email,password);if(!authorised(result.user)){await signOut(auth);throw new Error("This account is not authorised for Admin Panel access.");}$("password").value="";}catch(e){say("loginMsg",e.code==="auth/invalid-credential"?"Incorrect email or password.":(e.message||"Sign in failed."),true);}finally{$("loginBtn").disabled=false;}});
+$("logout").addEventListener("click",()=>signOut(auth));
+onAuthStateChanged(auth,async user=>{currentUser=user;if(authorised(user)){$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");try{await loadServices();await loadPosters();}catch(e){say("listMsg","Could not connect to Firestore: "+(e.code||e.message),true);}}else{$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");if(user)await signOut(auth);}});
+</script>
+</body>
+</html>
