@@ -143,10 +143,10 @@ small{color:#68758b}
 </section>
 <section id="posters">
 <h3>Promotional Poster Management</h3>
-<p><small>এখান থেকে Homepage-এর প্রথম ১০টি service card-এর পরে দেখানো লম্বা promotional poster নিয়ন্ত্রণ করুন। প্রতিটি poster-এ কোন service খুলবে সেটিও বেছে দিন।</small></p>
-<label>Poster Title</label><input id="promoPosterTitle" maxlength="80" placeholder="যেমন: Home Deep Cleaning">
+<p><small>Manage the promotional posters displayed after the first 10 service cards on the homepage. Select which service should open when each poster is tapped.</small></p>
+<label>Poster Title</label><input id="promoPosterTitle" maxlength="80" placeholder="e.g. Home Deep Cleaning">
 <label>Small Label</label><input id="promoPosterEyebrow" maxlength="35" placeholder="SPECIAL OFFER">
-<label>Short Description</label><textarea id="promoPosterMessage" maxlength="180" placeholder="ছোট বর্ণনা"></textarea>
+<label>Short Description</label><textarea id="promoPosterMessage" maxlength="180" placeholder="Short description"></textarea>
 <label>Poster Image (phone gallery)</label><input id="promoPosterImage" type="file" accept="image/*">
 <label>Linked Service</label><select id="promoPosterService"><option value="">Select service</option></select>
 <label>Display Order</label><input id="promoPosterOrder" type="number" min="1" max="99" value="1">
@@ -682,7 +682,7 @@ function editPromoPoster(id) {
   document.getElementById("promoPosterEnabled").checked=poster.enabled!==false;
   document.getElementById("savePromoPosterButton").textContent="Update Poster";
   document.getElementById("cancelPromoPosterEditButton").hidden=false;
-  promoPosterMessage.textContent="ছবি পরিবর্তন করতে নতুন ছবি নির্বাচন করুন; না হলে আগের ছবি থাকবে।";
+  promoPosterMessage.textContent="To change the image, select a new image. Otherwise, the existing image will be kept.";
   document.getElementById("posters").scrollIntoView({behavior:"smooth"});
 }
 async function togglePromoPoster(id) {
