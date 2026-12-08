@@ -321,7 +321,7 @@ const defaultServices=[
 {name:"Toilet Cleaning",price:250,icon:"🚽",description:"Toilet cleaning service for a cleaner and fresher space."}
 ];
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
-let services=[];
+let services=defaultServices.map(service=>({...service,description:service.description||"Service details will be confirmed during booking."}));
 window.addEventListener("shebaMateServicesLoaded", (event) => {
   if (!Array.isArray(event.detail) || !event.detail.length) return;
   services = event.detail;
