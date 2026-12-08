@@ -120,6 +120,24 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
+<div id="welcomeScreen" role="dialog" aria-label="Welcome to ShebaMate">
+<div class="welcomeGlow"></div><div class="welcomeGlow two"></div>
+<div class="welcomeContent">
+<div class="welcomeMark" aria-hidden="true"><svg class="shebaHouseIcon" viewBox="0 0 88 72" role="img" aria-label="ShebaMate S M monogram with simple traditional broom" xmlns="http://www.w3.org/2000/svg">
+<path d="M31 12C25 7 15 7 9 12C2 18 6 26 16 29L25 32C35 35 35 43 27 49C19 55 9 52 4 46" fill="none" stroke="#FF9933" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36 51V15L49 34L62 15V51" fill="none" stroke="#000000" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M80 8 58 49" fill="none" stroke="#8b542f" stroke-width="4.2" stroke-linecap="round"/>
+<path d="M56 44Q63 45 69 51L62 66Q52 65 46 58Z" fill="#d9a441" stroke="#8b542f" stroke-width="1.7" stroke-linejoin="round"/>
+<path d="M55 48 49 59M60 49 54 63M65 51 59 65M68 53 64 63" fill="none" stroke="#fff1d2" stroke-width="1.4" stroke-linecap="round"/>
+</svg></div>
+<h1 class="welcomeName"><span class="brandSheba">Sheba</span><span class="brandMate">Mate</span></h1>
+<div class="welcomeTag">YOUR HOME SERVICE PARTNER</div>
+<p class="welcomeLine">Your home deserves the best care.<br>Trusted services, right at your doorstep.</p>
+<button id="welcomeStart" type="button" onclick="document.getElementById('welcomeScreen').style.display='none'">Get Started&nbsp; →</button>
+<div class="welcomeFoot">QUALITY CARE · EVERYDAY COMFORT</div>
+</div>
+</div>
+Preparing your latest ShebaMate experience…</div></div>
 <header id="logo">
 <h1 class="headerBrandTitle"><span class="headerIconWrap"><svg class="shebaHouseIcon" viewBox="0 0 88 72" role="img" aria-label="ShebaMate S M monogram with simple traditional broom" xmlns="http://www.w3.org/2000/svg">
 <path d="M31 12C25 7 15 7 9 12C2 18 6 26 16 29L25 32C35 35 35 43 27 49C19 55 9 52 4 46" fill="none" stroke="#FF9933" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -256,6 +274,18 @@ try {
   window.shebaMateFirebaseError = error?.code || error?.message || "Firebase connection failed";
   console.error("ShebaMate Firebase connection failed", error);
 }
+</script>
+<script>
+// Keep the welcome page until the customer taps Get Started; homepage and Firebase load behind it.
+(function(){
+ const screen=document.getElementById("welcomeScreen");
+ const startButton=document.getElementById("welcomeStart");
+ if(!screen || !startButton) return;
+ startButton.addEventListener("click",()=>{
+  screen.classList.add("leaving");
+  window.setTimeout(()=>{screen.style.display="none";},560);
+ });
+})();
 </script>
 <script>
 // Home Page opens immediately. Firebase data listeners continue loading in the background.
