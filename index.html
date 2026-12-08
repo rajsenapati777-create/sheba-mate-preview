@@ -84,6 +84,26 @@ h2{color:#0745a9;font-size:21px;margin:23px 0 12px}
 .price{background:#fff0a0;border-radius:20px;padding:7px 10px;font-weight:bold}
 .add{float:right;border:0;background:#0757ce;color:white;border-radius:50%;width:34px;height:34px;font-size:22px}
 .ad{margin-top:23px;border-radius:17px;overflow:hidden;background:linear-gradient(110deg,#ffdc00,#0753bd);color:white;text-align:center;font-size:22px;font-weight:900;min-height:115px;display:flex;align-items:center;justify-content:center}
+.promoPosterSection{grid-column:1/-1;width:100%;margin:12px 0 8px;padding:0}
+.promoPosterHeading{margin:0 0 12px;color:#0745a9;font-size:20px;font-weight:900}
+.promoPosterHint{margin:-5px 0 13px;color:#71809a;font-size:12px}
+.promoPosterViewport{width:100%;overflow-x:auto;display:flex;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;gap:0;border-radius:22px;scrollbar-width:none}
+.promoPosterViewport::-webkit-scrollbar{display:none}
+.promoPosterSlide{flex:0 0 100%;min-width:100%;scroll-snap-align:center;display:flex;justify-content:center}
+.promoPosterButton{position:relative;display:block;width:min(100%,430px);height:min(125vw,540px);min-height:390px;max-height:540px;padding:0;border:0;border-radius:22px;overflow:hidden;text-align:left;color:#fff;background:linear-gradient(145deg,#092b63,#0878c9 55%,#f18a2b);box-shadow:0 12px 28px #102b502b}
+.promoPosterPhoto,.promoPosterFallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.promoPosterFallback{display:grid;place-items:center;font-size:112px;background:radial-gradient(circle at 75% 22%,#ffffff40,transparent 30%),linear-gradient(145deg,#082b63,#0878c9 58%,#e87524)}
+.promoPosterShade{position:absolute;inset:0;background:linear-gradient(180deg,#071a3510 15%,#071a3555 48%,#06162fee 100%)}
+.promoPosterCopy{position:absolute;inset:auto 0 0;padding:28px 24px 30px}
+.promoPosterEyebrow{display:inline-block;padding:7px 12px;border:1px solid #ffffff88;border-radius:30px;background:#ffffff20;font-size:10px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase}
+.promoPosterCopy h3{margin:15px 0 8px;color:#fff;font-size:clamp(28px,7vw,40px);line-height:1.05;font-weight:900;text-shadow:0 3px 12px #0007}
+.promoPosterCopy p{margin:0 0 19px;color:#fff;font-size:14px;line-height:1.45;font-weight:600;max-width:290px}
+.promoPosterCta{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:30px;background:#fff;color:#102d59;font-size:13px;font-weight:900;box-shadow:0 5px 16px #0003}
+.promoPosterDots{display:flex;justify-content:center;gap:8px;padding:13px 0 2px}
+.promoPosterDot{width:8px;height:8px;padding:0;border:0;border-radius:20px;background:#bdc9d9;transition:all .2s}
+.promoPosterDot.active{width:24px;background:#0757ce}
+@media(min-width:650px){.promoPosterButton{height:540px}}
+
 .ad img{width:100%;max-height:190px;object-fit:cover;display:block}
 .appAd{margin:20px 0;background:linear-gradient(120deg,#062d83,#0878ed);color:white;padding:22px 12px;border-radius:18px;text-align:center}
 .appAd img{width:100%;max-height:170px;object-fit:cover;border-radius:12px}
@@ -393,18 +413,52 @@ document.getElementById("categoryButtons").addEventListener("click",event=>{
   if(button) filterCategory(button.dataset.categoryKey);
  });
  renderCategoryButtons();
+function getPromoPosterTargets(){
+ const types=[
+  {key:"home",title:"Home Service",eyebrow:"HOME CARE",icon:"🏠",message:"Give your home the care it deserves."},
+  {key:"cleaning",title:"Cleaning Service",eyebrow:"FRESH & CLEAN",icon:"🧹",message:"A cleaner space. A happier home."},
+  {key:"painter",title:"Painter Service",eyebrow:"COLOR YOUR HOME",icon:"🎨",message:"Refresh your walls with expert care."},
+  {key:"vehicle",title:"Vehicle Service",eyebrow:"VEHICLE CARE",icon:"🚘",message:"Keep your ride looking its best."},
+  {key:"festival",title:"Festival Service",eyebrow:"SPECIAL OCCASIONS",icon:"🎉",message:"Get ready for every celebration."},
+  {key:"other",title:"Other Services",eyebrow:"MORE FOR YOU",icon:"✨",message:"Discover more helpful services."}
+ ];
+ return types.map(type=>{
+  const category=categories.find(item=>item.key===type.key);
+  const categoryName=normalizeCategoryValue(category?.name||type.key);
+  const index=services.findIndex(service=>{
+   const key=String(service.categoryKey||"").trim().toLowerCase();
+   if(key)return key===type.key;
+   const cat=normalizeCategoryValue(service.category||"");
+   if(cat)return cat===categoryName||cat===type.key;
+   const name=normalizeCategoryValue(service.name||"");
+   const patterns={home:/home/,cleaning:/clean|wash|sweep/,painter:/paint/,vehicle:/vehicle|bike|car|auto/,festival:/festival|decoration|event/,other:/other/};
+   return patterns[type.key].test(name);
+  });
+  return index<0?null:{...type,serviceIndex:index,service:services[index]};
+ }).filter(Boolean);
+}
+function renderPromoPosterCarousel(){
+ const posters=getPromoPosterTargets();
+ if(posters.length<2)return "";
+ const slides=posters.map(p=>'<div class="promoPosterSlide"><button type="button" class="promoPosterButton" data-promo-service="'+p.serviceIndex+'" aria-label="Open '+escapeHTML(p.title)+' details">'+(p.service.image?'<img class="promoPosterPhoto" src="'+escapeHTML(p.service.image)+'" alt="">':'<div class="promoPosterFallback" aria-hidden="true">'+p.icon+'</div>')+'<span class="promoPosterShade"></span><span class="promoPosterCopy"><span class="promoPosterEyebrow">'+escapeHTML(p.eyebrow)+'</span><h3>'+escapeHTML(p.title)+'</h3><p>'+escapeHTML(p.message)+'</p><span class="promoPosterCta">Explore Service <b>→</b></span></span></button></div>').join("");
+ const dots=posters.map((p,i)=>'<button type="button" class="promoPosterDot'+(i===0?' active':'')+'" data-promo-dot="'+i+'" aria-label="Show poster '+(i+1)+'"></button>').join("");
+ return '<section class="promoPosterSection" aria-label="Explore our services"><h2 class="promoPosterHeading">Explore Our Services</h2><p class="promoPosterHint">Swipe to see more offers</p><div class="promoPosterViewport" id="promoPosterViewport">'+slides+'</div><div class="promoPosterDots" id="promoPosterDots">'+dots+'</div></section>';
+}
 function renderServices(){
  const container=document.getElementById("services");
  const visible=getFilteredServices();
  if(activeCategory&&!visible.length){
   container.innerHTML='<p class="empty">No services in this category yet.</p>';
  }else{
-  container.innerHTML=visible.map(({service:s,index:i})=>`
+  container.innerHTML=visible.map(({service:s,index:i},position)=>{
+    const card=`
     <div class="card serviceCardPremium" role="button" tabindex="0" data-service-index="${i}">
      <div class="servicePic">${s.image?`<img src="${s.image}" alt="">`:escapeHTML(s.icon||"🧹")}</div>
      <div class="info"><h3>${escapeHTML(s.name)}</h3>
      <div class="serviceCardBottom"><span class="serviceStarting">Starting at</span><strong class="price">₹${Number(s.price)||0}</strong><span class="serviceCardArrow" aria-hidden="true">↗</span></div></div>
-    </div>`).join("");
+    </div>`;
+    return card+(!activeCategory&&position===9?renderPromoPosterCarousel():"");
+  }).join("");
  }
  document.getElementById("serviceChoice").innerHTML=
  '<option value="">Select Service</option>'+services.map((s,i)=>{
@@ -476,6 +530,19 @@ function closeServiceDetails(){
 }
 window.openServiceDetails=openServiceDetails;
 window.closeServiceDetails=closeServiceDetails;
+document.getElementById("services").addEventListener("click",event=>{
+ const poster=event.target.closest("[data-promo-service]");
+ if(poster){openServiceDetails(Number(poster.dataset.promoService));return;}
+ const dot=event.target.closest("[data-promo-dot]");
+ if(dot){const viewport=document.getElementById("promoPosterViewport");if(viewport)viewport.scrollTo({left:viewport.clientWidth*Number(dot.dataset.promoDot),behavior:"smooth"});}
+});
+const promoHost=document.getElementById("services");
+promoHost.addEventListener("scroll",()=>{
+ const viewport=document.getElementById("promoPosterViewport"),dots=document.querySelectorAll(".promoPosterDot");
+ if(!viewport||!dots.length)return;
+ const active=Math.round(viewport.scrollLeft/Math.max(1,viewport.clientWidth));
+ dots.forEach((dot,index)=>dot.classList.toggle("active",index===active));
+},{passive:true});
 const servicesContainer=document.getElementById("services");
 servicesContainer.addEventListener("click",event=>{
  const addButton=event.target.closest(".add");
