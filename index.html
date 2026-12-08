@@ -114,7 +114,6 @@ button{cursor:pointer}
 #welcomeStart:active{transform:scale(.96)}
 .welcomeFoot{font-size:11px;color:#8b6a19;margin-top:22px;letter-spacing:1px}
 @keyframes welcomeRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
-#homeBootScreen{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(145deg,#fffdf0 0%,#fff8dc 50%,#fffbed 100%);color:#173b70;text-align:center;opacity:1;visibility:visible;transition:opacity .25s ease,visibility .25s ease}#homeBootScreen.ready{opacity:0;visibility:hidden;pointer-events:none}.homeBootCard{font-weight:800;font-size:16px}.homeBootSpinner{width:32px;height:32px;margin:0 auto 16px;border:3px solid #e9dcae;border-top-color:#e87516;border-radius:50%;animation:homeBootSpin .8s linear infinite}@keyframes homeBootSpin{to{transform:rotate(360deg)}}
 @keyframes welcomePulse{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
 @keyframes welcomeFloat{to{transform:translate(-25px,30px) scale(1.12)}}
 @media(min-width:650px){.services{grid-template-columns:repeat(4,1fr)}.categories{grid-template-columns:repeat(6,1fr)}.banner{height:280px}}
@@ -138,7 +137,6 @@ button{cursor:pointer}
 <div class="welcomeFoot">QUALITY CARE · EVERYDAY COMFORT</div>
 </div>
 </div>
-<div id="homeBootScreen" aria-live="polite"><div class="homeBootCard"><div class="homeBootSpinner"></div>Preparing your latest ShebaMate experience…</div></div>
 <header id="logo">
 <h1 class="headerBrandTitle"><span class="headerIconWrap"><svg class="shebaHouseIcon" viewBox="0 0 88 72" role="img" aria-label="ShebaMate S M monogram with simple traditional broom" xmlns="http://www.w3.org/2000/svg">
 <path d="M31 12C25 7 15 7 9 12C2 18 6 26 16 29L25 32C35 35 35 43 27 49C19 55 9 52 4 46" fill="none" stroke="#FF9933" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -207,13 +205,6 @@ button{cursor:pointer}
 <script type="module">
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getFirestore, collection, onSnapshot, addDoc, serverTimestamp, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-const initialServerData = { banners: false, categories: false, services: false };
-function markInitialServerData(key) {
-  initialServerData[key] = true;
-  if (Object.values(initialServerData).every(Boolean)) {
-    document.getElementById("homeBootScreen")?.classList.add("ready");
-  }
-}
 const firebaseConfig = {
   apiKey: "AIzaSyBNjnh1VTQWG5NzRbHZgFBqhdS1jT7QtGA",
   authDomain: "shebamate.firebaseapp.com",
@@ -229,7 +220,6 @@ try {
   window.shebaMateFirebase = { app, db, addDoc, collection, serverTimestamp, doc, getDoc };
   window.shebaMateFirebaseStatus = "connecting";
   onSnapshot(collection(db, "banners"), { includeMetadataChanges: true }, (bannerSnapshot) => {
-    if (!bannerSnapshot.metadata.fromCache) markInitialServerData("banners");
     const top = bannerSnapshot.docs.map(d => ({ id: d.id, ...d.data() }))
       .filter(b => b.position === "top" && b.image)
       .sort((x, y) => (Number(x.order) || 0) - (Number(y.order) || 0)).slice(0, 4);
@@ -249,13 +239,11 @@ try {
   }, (error) => console.error("ShebaMate banner listener failed", error));
 
   onSnapshot(collection(db, "categories"), { includeMetadataChanges: true }, (categorySnapshot) => {
-    if (!categorySnapshot.metadata.fromCache) markInitialServerData("categories");
     const categories = categorySnapshot.docs.map(d => ({ key: d.id, name: d.data().name || d.id, enabled: d.data().enabled !== false, order: Number(d.data().order) || 0 })).filter(category => category.enabled).sort((x, y) => x.order - y.order);
     window.dispatchEvent(new CustomEvent("shebaMateCategoriesLoaded", { detail: categories }));
   }, (error) => console.error("ShebaMate categories listener failed", error));
 
   onSnapshot(collection(db, "services"), { includeMetadataChanges: true }, (servicesSnapshot) => {
-    if (!servicesSnapshot.metadata.fromCache) markInitialServerData("services");
     const liveServices = servicesSnapshot.docs
       .map((serviceDoc) => ({ id: serviceDoc.id, ...serviceDoc.data() }))
       .filter((service) => service.enabled !== false)
@@ -283,13 +271,11 @@ try {
 } catch (error) {
   window.shebaMateFirebaseStatus = "error";
   window.shebaMateFirebaseError = error?.code || error?.message || "Firebase connection failed";
-  document.getElementById("homeBootScreen")?.classList.add("ready");
   console.error("ShebaMate Firebase connection failed", error);
 }
 </script>
 <script>
-// Show the welcome screen first; hold the homepage until current Firebase data is ready.
-window.setTimeout(()=>document.getElementById("homeBootScreen")?.classList.add("ready"),6500);
+// Firebase listeners update the page in the background; the welcome screen remains the only opening screen.
 (function(){
  const screen=document.getElementById("welcomeScreen");
  let entered=false;
