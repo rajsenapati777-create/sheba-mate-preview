@@ -264,6 +264,13 @@ try {
     window.dispatchEvent(new CustomEvent("shebaMateCategoriesLoaded", { detail: categories }));
   }, (error) => console.error("ShebaMate categories listener failed", error));
 
+  onSnapshot(collection(db, "promoPosters"), { includeMetadataChanges: true }, (posterSnapshot) => {
+    promoPosters = posterSnapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+      .filter(p => p.enabled !== false && p.imageUrl && p.serviceId)
+      .sort((a,b) => (Number(a.order)||0) - (Number(b.order)||0)).slice(0,5);
+    renderServices();
+  }, (error) => console.error("ShebaMate promotional posters listener failed", error));
+
   onSnapshot(collection(db, "services"), { includeMetadataChanges: true }, (servicesSnapshot) => {
     const liveServices = servicesSnapshot.docs
       .map((serviceDoc) => ({ id: serviceDoc.id, ...serviceDoc.data() }))
@@ -322,6 +329,7 @@ const defaultServices=[
 ];
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
 let services=defaultServices.map(service=>({...service,description:service.description||"Service details will be confirmed during booking."}));
+let promoPosters=[];
 window.addEventListener("shebaMateServicesLoaded", (event) => {
   if (!Array.isArray(event.detail) || !event.detail.length) return;
   services = event.detail;
@@ -414,33 +422,16 @@ document.getElementById("categoryButtons").addEventListener("click",event=>{
  });
  renderCategoryButtons();
 function getPromoPosterTargets(){
- const types=[
-  {key:"home",title:"Home Service",eyebrow:"HOME CARE",icon:"🏠",message:"Give your home the care it deserves."},
-  {key:"cleaning",title:"Cleaning Service",eyebrow:"FRESH & CLEAN",icon:"🧹",message:"A cleaner space. A happier home."},
-  {key:"painter",title:"Painter Service",eyebrow:"COLOR YOUR HOME",icon:"🎨",message:"Refresh your walls with expert care."},
-  {key:"vehicle",title:"Vehicle Service",eyebrow:"VEHICLE CARE",icon:"🚘",message:"Keep your ride looking its best."},
-  {key:"festival",title:"Festival Service",eyebrow:"SPECIAL OCCASIONS",icon:"🎉",message:"Get ready for every celebration."},
-  {key:"other",title:"Other Services",eyebrow:"MORE FOR YOU",icon:"✨",message:"Discover more helpful services."}
- ];
- return types.map(type=>{
-  const category=categories.find(item=>item.key===type.key);
-  const categoryName=normalizeCategoryValue(category?.name||type.key);
-  const index=services.findIndex(service=>{
-   const key=String(service.categoryKey||"").trim().toLowerCase();
-   if(key)return key===type.key;
-   const cat=normalizeCategoryValue(service.category||"");
-   if(cat)return cat===categoryName||cat===type.key;
-   const name=normalizeCategoryValue(service.name||"");
-   const patterns={home:/home/,cleaning:/clean|wash|sweep/,painter:/paint/,vehicle:/vehicle|bike|car|auto/,festival:/festival|decoration|event/,other:/other/};
-   return patterns[type.key].test(name);
-  });
-  return index<0?null:{...type,serviceIndex:index,service:services[index]};
- }).filter(Boolean);
+ return promoPosters.filter(p=>p.enabled!==false).map(p=>{
+  const index=services.findIndex(service=>service.id===p.serviceId);
+  if(index<0)return null;
+  return {...p,serviceIndex:index,service:services[index],title:p.title||services[index].name,eyebrow:p.eyebrow||"SHEBAMATE SERVICE",message:p.message||"Book this service today.",image:p.imageUrl||services[index].image||"",icon:services[index].icon||"✨"};
+ }).filter(Boolean).slice(0,5);
 }
 function renderPromoPosterCarousel(){
  const posters=getPromoPosterTargets();
  if(posters.length<2)return "";
- const slides=posters.map(p=>'<div class="promoPosterSlide"><button type="button" class="promoPosterButton" data-promo-service="'+p.serviceIndex+'" aria-label="Open '+escapeHTML(p.title)+' details">'+(p.service.image?'<img class="promoPosterPhoto" src="'+escapeHTML(p.service.image)+'" alt="">':'<div class="promoPosterFallback" aria-hidden="true">'+p.icon+'</div>')+'<span class="promoPosterShade"></span><span class="promoPosterCopy"><span class="promoPosterEyebrow">'+escapeHTML(p.eyebrow)+'</span><h3>'+escapeHTML(p.title)+'</h3><p>'+escapeHTML(p.message)+'</p><span class="promoPosterCta">Explore Service <b>→</b></span></span></button></div>').join("");
+ const slides=posters.map(p=>'<div class="promoPosterSlide"><button type="button" class="promoPosterButton" data-promo-service="'+p.serviceIndex+'" aria-label="Open '+escapeHTML(p.title)+' details">'+(p.image?'<img class="promoPosterPhoto" src="'+escapeHTML(p.image)+'" alt="">':'<div class="promoPosterFallback" aria-hidden="true">'+p.icon+'</div>')+'<span class="promoPosterShade"></span><span class="promoPosterCopy"><span class="promoPosterEyebrow">'+escapeHTML(p.eyebrow)+'</span><h3>'+escapeHTML(p.title)+'</h3><p>'+escapeHTML(p.message)+'</p><span class="promoPosterCta">Explore Service <b>→</b></span></span></button></div>').join("");
  const dots=posters.map((p,i)=>'<button type="button" class="promoPosterDot'+(i===0?' active':'')+'" data-promo-dot="'+i+'" aria-label="Show poster '+(i+1)+'"></button>').join("");
  return '<section class="promoPosterSection" aria-label="Explore our services"><h2 class="promoPosterHeading">Explore Our Services</h2><p class="promoPosterHint">Swipe to see more offers</p><div class="promoPosterViewport" id="promoPosterViewport">'+slides+'</div><div class="promoPosterDots" id="promoPosterDots">'+dots+'</div></section>';
 }
