@@ -92,7 +92,11 @@ small{color:#68758b}
   <div><small>Option 3 price (₹)</small><input id="serviceOptionPrice3" type="number" min="0" placeholder="e.g. 750"></div>
 </div>
 <p><small>Each option price is the final price for that option. Leave both fields empty if you do not need that option.</small></p>
-<label>Service Photo (phone gallery)</label><input id="serviceImage" type="file" accept="image/*">
+<label>Service Photo for Home Card (optional)</label><input id="serviceImage" type="file" accept="image/*">
+<label>Service Detail Photos (choose up to 3)</label><input id="serviceDetailImages" type="file" accept="image/*" multiple>
+<p><small>These photos rotate automatically only after a customer opens this service. They do not appear in the homepage card.</small></p>
+<label>What is covered (one item per line)</label><textarea id="serviceCovered" rows="4" placeholder="Hard water stains&#10;Toilet seat from outside & inside&#10;Sink, tiles, taps & other fixtures"></textarea>
+<label>What isn’t covered (one item per line)</label><textarea id="serviceNotCovered" rows="4" placeholder="Cement & rust stains&#10;Cabinet interiors, buckets, mugs & stools"></textarea>
 <button id="addServiceButton" type="button">Add Service</button><button id="cancelServiceEditButton" type="button" hidden>Cancel Edit</button>
 <button id="loadDefaultServicesButton" type="button">Load Previous Default Services</button>
 <p><small>Use this once only when the Firestore services collection is empty. Existing services will never be overwritten.</small></p>
@@ -505,7 +509,7 @@ function loadAdminBookings() {
 
 function resetServiceForm() {
   editingServiceId = null;
-  ["serviceName","serviceDescription","servicePrice","serviceImage"].forEach(id => document.getElementById(id).value = "");
+  ["serviceName","serviceDescription","servicePrice","serviceImage","serviceDetailImages","serviceCovered","serviceNotCovered"].forEach(id => document.getElementById(id).value = "");
   document.getElementById("serviceCategory").value = "";
   document.getElementById("servicePricingType").value = "Fixed Price";
   for (let i = 1; i <= 3; i++) { document.getElementById("serviceOptionName" + i).value = ""; document.getElementById("serviceOptionPrice" + i).value = ""; }
@@ -523,7 +527,7 @@ async function loadAdminServices() {
       const title = document.createElement("strong"); title.textContent = item.name || "Unnamed service";
       const details = document.createElement("p"); details.textContent = (item.category || item.categoryKey || "") + " · ₹" + (Number(item.price) || 0) + " · " + (item.pricingType || "Fixed Price") + " · " + (item.enabled === false ? "Disabled" : "Enabled");
       const edit = document.createElement("button"); edit.type = "button"; edit.textContent = "Edit";
-      edit.addEventListener("click", () => { editingServiceId = serviceDoc.id; document.getElementById("serviceName").value = item.name || ""; document.getElementById("serviceCategory").value = item.categoryKey || ""; document.getElementById("serviceDescription").value = item.description || ""; document.getElementById("servicePrice").value = Number(item.price) || 0; document.getElementById("servicePricingType").value = item.pricingType || "Fixed Price"; for (let i = 1; i <= 3; i++) { const option = (Array.isArray(item.options) ? item.options : [])[i - 1] || {}; document.getElementById("serviceOptionName" + i).value = option.name || ""; document.getElementById("serviceOptionPrice" + i).value = option.price ?? ""; } document.getElementById("serviceImage").value = ""; addServiceButton.textContent = "Save Changes"; cancelServiceEditButton.hidden = false; serviceMessage.textContent = "Editing service. Choose a photo only to replace the current one."; document.getElementById("services").scrollIntoView({behavior:"smooth"}); });
+      edit.addEventListener("click", () => { editingServiceId = serviceDoc.id; document.getElementById("serviceName").value = item.name || ""; document.getElementById("serviceCategory").value = item.categoryKey || ""; document.getElementById("serviceDescription").value = item.description || ""; document.getElementById("servicePrice").value = Number(item.price) || 0; document.getElementById("servicePricingType").value = item.pricingType || "Fixed Price"; for (let i = 1; i <= 3; i++) { const option = (Array.isArray(item.options) ? item.options : [])[i - 1] || {}; document.getElementById("serviceOptionName" + i).value = option.name || ""; document.getElementById("serviceOptionPrice" + i).value = option.price ?? ""; } document.getElementById("serviceImage").value = ""; document.getElementById("serviceDetailImages").value = ""; document.getElementById("serviceCovered").value = Array.isArray(item.covered) ? item.covered.join("\n") : ""; document.getElementById("serviceNotCovered").value = Array.isArray(item.notCovered) ? item.notCovered.join("\n") : ""; addServiceButton.textContent = "Save Changes"; cancelServiceEditButton.hidden = false; serviceMessage.textContent = "Editing service. Choose a photo only to replace the current one."; document.getElementById("services").scrollIntoView({behavior:"smooth"}); });
       const toggle = document.createElement("button"); toggle.type = "button"; toggle.textContent = item.enabled === false ? "Enable" : "Disable";
       toggle.addEventListener("click", async () => { try { await updateDoc(doc(db, "services", serviceDoc.id), { enabled: item.enabled === false, updatedAt: serverTimestamp() }); await loadAdminServices(); } catch (error) { serviceMessage.textContent = error.code || error.message; } });
       const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Remove";
@@ -577,6 +581,11 @@ addServiceButton.addEventListener("click", async () => {
   const category = adminCategories.find(item => item.key === categoryKey)?.name || "", description = document.getElementById("serviceDescription").value.trim();
   const priceInput = document.getElementById("servicePrice"), price = Number(priceInput.value), pricingType = document.getElementById("servicePricingType").value;
   const photoFile = document.getElementById("serviceImage").files?.[0];
+  const detailPhotoInput = document.getElementById("serviceDetailImages");
+  const detailPhotoFiles = Array.from(detailPhotoInput.files || []);
+  if (detailPhotoFiles.length > 3) { serviceMessage.textContent = "Choose no more than 3 service-detail photos."; return; }
+  const covered = document.getElementById("serviceCovered").value.split("\n").map(item => item.trim()).filter(Boolean).slice(0, 20);
+  const notCovered = document.getElementById("serviceNotCovered").value.split("\n").map(item => item.trim()).filter(Boolean).slice(0, 20);
   if (!categoryKey || !name || priceInput.value === "" || !Number.isFinite(price) || price < 0) { serviceMessage.textContent = "Select a category, enter a service name and a valid price."; return; }
   const options = [];
   for (let i = 1; i <= 3; i++) {
@@ -594,7 +603,8 @@ addServiceButton.addEventListener("click", async () => {
     let old = null;
     if (editingServiceId) { const snap = await getDocs(collection(db, "services")); old = snap.docs.find(d => d.id === editingServiceId)?.data() || null; if (!old) throw new Error("Service no longer exists. Refresh the page."); }
     const image = photoFile ? await compressBannerImage(photoFile) : (old?.image || "");
-    const data = { name, category, categoryKey, description, price, pricingType, options, image, enabled: old?.enabled !== false, updatedAt: serverTimestamp() };
+    const serviceImages = detailPhotoFiles.length ? await compressServiceDetailPhotos(detailPhotoFiles) : (Array.isArray(old?.serviceImages) ? old.serviceImages : []);
+    const data = { name, category, categoryKey, description, price, pricingType, options, image, serviceImages, covered, notCovered, enabled: old?.enabled !== false, updatedAt: serverTimestamp() };
     if (editingServiceId) await updateDoc(doc(db, "services", editingServiceId), data); else await addDoc(collection(db, "services"), { ...data, icon: "🧹", createdAt: serverTimestamp() });
     resetServiceForm(); await loadAdminServices(); serviceMessage.textContent = "Service saved successfully.";
   } catch (error) { serviceMessage.textContent = "Firestore save failed: " + (error.code || error.message || "unknown error"); }
@@ -726,6 +736,34 @@ document.getElementById("cancelPromoPosterEditButton").addEventListener("click",
 
 const bannerMessage = document.getElementById("bannerMessage");
 const saveBannersButton = document.getElementById("saveBannersButton");
+
+async function compressServiceDetailPhotos(files) {
+  const photos = [];
+  for (const file of files) {
+    if (!file || !file.type.startsWith("image/")) throw new Error("Please choose valid service photos.");
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    let scale = Math.min(1, 1000 / bitmap.width, 750 / bitmap.height);
+    let dataUrl = "";
+    for (let resize = 0; resize < 8; resize++) {
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      for (let quality = 0.70; quality >= 0.30; quality -= 0.08) {
+        dataUrl = canvas.toDataURL("image/jpeg", quality);
+        if (dataUrl.length <= 150000) break;
+      }
+      if (dataUrl.length <= 150000) break;
+      scale *= 0.75;
+    }
+    bitmap.close();
+    if (dataUrl.length > 150000) throw new Error("One photo is too large. Please choose a smaller image.");
+    photos.push(dataUrl);
+  }
+  return photos;
+}
 
 async function compressBannerImage(file) {
   if (!file || !file.type.startsWith("image/")) throw new Error("Please choose a valid image.");
