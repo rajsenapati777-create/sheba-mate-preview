@@ -47,7 +47,7 @@ h2{color:#0745a9;font-size:21px;margin:23px 0 12px}
 .serviceDetailBody{padding:0 0 12px;flex:1}
 .serviceDetailClose{position:fixed;top:14px;right:max(14px,calc((100vw - 590px)/2));z-index:2;background:#171717e8;color:#fff;border:1px solid #ffffff55;border-radius:50px;padding:10px 15px;font-size:12px;font-weight:800;box-shadow:0 4px 14px #0003}
 .serviceDetailHero{height:285px;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff0dd,#e9edf2);font-size:70px;color:#d96b16;overflow:hidden}
-.serviceDetailHero img{width:100%;height:100%;object-fit:cover;display:block}
+.serviceDetailHero img{width:100%;height:100%;object-fit:cover;display:block}.serviceDetailHero .detailSlideDots{position:absolute;bottom:13px;left:0;right:0;display:flex;justify-content:center;gap:7px}.serviceDetailHero .detailSlideDot{width:7px;height:7px;border-radius:20px;background:#ffffff88;box-shadow:0 1px 5px #0005}.serviceDetailHero .detailSlideDot.active{width:20px;background:#fff}.serviceInfoPanels{padding:0 18px 18px}.serviceInfoPanel{padding:18px 0;border-top:8px solid #f5f5f5}.serviceInfoPanel h3{font-size:20px;color:#171717;margin:0 0 16px;font-weight:900}.serviceInfoLine{display:flex;align-items:flex-start;gap:13px;margin:0 0 15px;color:#555;font-size:15px;line-height:1.45}.serviceInfoIcon{flex:none;font-size:23px;line-height:1}.serviceInfoIcon.covered{color:#16815f}.serviceInfoIcon.not-covered{color:#b23a2b}
 .serviceDetailMain{padding:20px 18px 16px}
 .serviceDetailEyebrow{display:inline-flex;align-items:center;font-size:10px;letter-spacing:1.3px;font-weight:900;color:#c45a0b;text-transform:uppercase;margin:0 0 8px;padding:6px 10px;background:#fff1e3;border-radius:30px}
 .serviceDetailMain h2{font-size:26px;line-height:1.18;color:#171717;margin:0 0 9px;font-weight:900}
@@ -284,6 +284,9 @@ try {
         pricingType: service.pricingType || "Fixed Price",
         icon: service.icon || "🧹",
         image: service.image || "",
+        serviceImages: Array.isArray(service.serviceImages) ? service.serviceImages.slice(0,3).filter(photo=>typeof photo==="string"&&photo.startsWith("data:image/")) : [],
+        covered: Array.isArray(service.covered) ? service.covered.slice(0,20).map(item=>String(item)) : [],
+        notCovered: Array.isArray(service.notCovered) ? service.notCovered.slice(0,20).map(item=>String(item)) : [],
         description: service.description || "Service details will be confirmed during booking.",
         options: Array.isArray(service.options) ? service.options.slice(0, 3).filter(option => option && String(option.name || "").trim() && Number.isFinite(Number(option.price)) && Number(option.price) >= 0).map(option => ({ name: String(option.name).trim(), price: Number(option.price) })) : []
       }));
@@ -464,6 +467,8 @@ function renderServices(){
 }
 let currentDetailServiceIndex=-1;
 let currentDetailOptionIndex=-1;
+let serviceDetailSlideTimer=null;
+let serviceDetailSlideIndex=0;
 function updateDetailOption(){
  const s=services[currentDetailServiceIndex];
  if(!s)return;
@@ -497,7 +502,7 @@ function openServiceDetails(index){
   '<div class="serviceOptionHeading"><span>Service price</span><small>Standard service</small></div>';
  const content=document.getElementById("serviceDetailContent");
  content.innerHTML=`
-  <div class="serviceDetailHero">${s.image?`<img src="${s.image}" alt="${escapeHTML(s.name)}">`:escapeHTML(s.icon||"🧹")}</div>
+  <div class="serviceDetailHero" id="serviceDetailHero">${(Array.isArray(s.serviceImages)&&s.serviceImages.length?s.serviceImages:(s.image?[s.image]:[])).length?`<img src="${(Array.isArray(s.serviceImages)&&s.serviceImages.length?s.serviceImages:[s.image])[0]}" alt="${escapeHTML(s.name)}">`:escapeHTML(s.icon||"🧹")}</div>
   <div class="serviceDetailMain">
    <div class="serviceDetailEyebrow">${escapeHTML(s.category||"HOME SERVICE")}</div>
    <h2>${escapeHTML(s.name)}</h2>
@@ -505,15 +510,36 @@ function openServiceDetails(index){
    ${optionsMarkup}
    <div class="serviceDetailDescription"><details><summary>About this service <span>＋</span></summary><p>${escapeHTML(s.description||"Service details will be confirmed during booking.")}</p></details></div>
   </div>
+  <div class="serviceInfoPanels">
+   ${(Array.isArray(s.covered)&&s.covered.length)?`<section class="serviceInfoPanel"><h3>What is covered</h3>${s.covered.map(item=>`<div class="serviceInfoLine"><span class="serviceInfoIcon covered">✓</span><span>${escapeHTML(item)}</span></div>`).join("")}</section>`:""}
+   ${(Array.isArray(s.notCovered)&&s.notCovered.length)?`<section class="serviceInfoPanel"><h3>What isn’t covered</h3>${s.notCovered.map(item=>`<div class="serviceInfoLine"><span class="serviceInfoIcon not-covered">×</span><span>${escapeHTML(item)}</span></div>`).join("")}</section>`:""}
+  </div>
   <div class="serviceDetailFooter"><div class="serviceSelectedPrice"><small>Selected price</small><strong>₹<span id="detailPrice">${Number(s.price)||0}</span></strong></div><button type="button" class="primary" onclick="chooseService(${index},currentDetailOptionIndex);closeServiceDetails()">Book Now <span>→</span></button></div>`;
  const detailScreen=document.getElementById("serviceDetail");
+ startServiceDetailSlideshow(s);
  detailScreen.classList.add("open");
  detailScreen.style.display="block";
  detailScreen.scrollTop=0;
  document.body.style.overflow="hidden";
 }
+function startServiceDetailSlideshow(service){
+ if(serviceDetailSlideTimer)clearInterval(serviceDetailSlideTimer);
+ serviceDetailSlideTimer=null;serviceDetailSlideIndex=0;
+ const photos=Array.isArray(service.serviceImages)&&service.serviceImages.length?service.serviceImages:(service.image?[service.image]:[]);
+ const hero=document.getElementById("serviceDetailHero");
+ if(!hero||photos.length<2)return;
+ const dots=document.createElement("div");dots.className="detailSlideDots";
+ photos.forEach((photo,index)=>{const dot=document.createElement("span");dot.className="detailSlideDot"+(index===0?" active":"");dots.appendChild(dot);});hero.appendChild(dots);
+ serviceDetailSlideTimer=setInterval(()=>{
+  if(!document.getElementById("serviceDetail")?.classList.contains("open"))return;
+  serviceDetailSlideIndex=(serviceDetailSlideIndex+1)%photos.length;
+  const img=hero.querySelector("img");if(img)img.src=photos[serviceDetailSlideIndex];
+  dots.querySelectorAll(".detailSlideDot").forEach((dot,index)=>dot.classList.toggle("active",index===serviceDetailSlideIndex));
+ },2800);
+}
 window.updateDetailOption=updateDetailOption;
 function closeServiceDetails(){
+ if(serviceDetailSlideTimer){clearInterval(serviceDetailSlideTimer);serviceDetailSlideTimer=null;}
  const detailScreen=document.getElementById("serviceDetail");
  detailScreen.classList.remove("open");
  detailScreen.style.display="none";
