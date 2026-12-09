@@ -578,7 +578,7 @@ renderCategoryBanner();
 document.getElementById("tickerText").textContent=ticker;
 // Show date/time hints inside their fields until a value is selected.
 document.querySelectorAll(".dateTimeWrap input").forEach(field=>{const wrap=field.closest(".dateTimeWrap");const sync=()=>wrap.classList.toggle("has-value",!!field.value);field.addEventListener("input",sync);field.addEventListener("change",sync);sync();});
-function goTo(id){const orders=document.getElementById("myOrders");if(id==="myOrders"){orders.hidden=false;}else{orders.hidden=true;}document.getElementById(id).scrollIntoView({behavior:"smooth"})}
+function goTo(id){const orders=document.getElementById("myOrders");if(id==="myOrders"){orders.hidden=false;}else{orders.hidden=true;}if(id==="logo"){activeCategory="";document.getElementById("servicesHeading").textContent="Our Services";renderCategoryButtons();renderServices();if(typeof closeServiceDetails==="function")closeServiceDetails();}document.getElementById(id).scrollIntoView({behavior:"smooth"})}
 function support(){window.open("https://wa.me/"+supportNumber,"_blank")}
 // Remember customer contact details on this device so repeat bookings are quicker.
 const customerProfileKey="sm2_customer_profile";
