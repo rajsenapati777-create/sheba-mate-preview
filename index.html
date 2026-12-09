@@ -448,7 +448,7 @@ function renderServices(){
      <div class="info"><h3>${escapeHTML(s.name)}</h3>
      <div class="serviceCardBottom"><span class="serviceStarting">Starting at</span><strong class="price">₹${Number(s.price)||0}</strong><span class="serviceCardArrow" aria-hidden="true">↗</span></div></div>
     </div>`;
-    return card+(!activeCategory&&position===Math.min(9,visible.length-1)?renderPromoPosterCarousel():"");
+    return card+(position===Math.min(9,visible.length-1)?renderPromoPosterCarousel():"");
   }).join("");
  }
  document.getElementById("serviceChoice").innerHTML=
