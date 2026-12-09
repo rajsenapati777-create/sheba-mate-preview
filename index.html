@@ -516,10 +516,10 @@ function openServiceDetails(index){
   </div>
   <div class="serviceDetailFooter"><div class="serviceSelectedPrice"><small>Selected price</small><strong>₹<span id="detailPrice">${Number(s.price)||0}</span></strong></div><button type="button" class="primary" onclick="chooseService(${index},currentDetailOptionIndex);closeServiceDetails()">Book Now <span>→</span></button></div>`;
  const detailScreen=document.getElementById("serviceDetail");
- startServiceDetailSlideshow(s);
  detailScreen.classList.add("open");
  detailScreen.style.display="block";
  detailScreen.scrollTop=0;
+ startServiceDetailSlideshow(s);
  document.body.style.overflow="hidden";
 }
 function startServiceDetailSlideshow(service){
@@ -531,7 +531,6 @@ function startServiceDetailSlideshow(service){
  const dots=document.createElement("div");dots.className="detailSlideDots";
  photos.forEach((photo,index)=>{const dot=document.createElement("span");dot.className="detailSlideDot"+(index===0?" active":"");dots.appendChild(dot);});hero.appendChild(dots);
  serviceDetailSlideTimer=setInterval(()=>{
-  if(!document.getElementById("serviceDetail")?.classList.contains("open"))return;
   serviceDetailSlideIndex=(serviceDetailSlideIndex+1)%photos.length;
   const img=hero.querySelector("img");if(img)img.src=photos[serviceDetailSlideIndex];
   dots.querySelectorAll(".detailSlideDot").forEach((dot,index)=>dot.classList.toggle("active",index===serviceDetailSlideIndex));
