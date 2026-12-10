@@ -19,6 +19,11 @@ input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid
 button{background:#244b83;color:white;border:0;padding:11px 16px;border-radius:8px;margin:4px 0;cursor:pointer}\n#addServiceButton{display:block;width:100%;padding:15px 18px;margin:14px 0 8px;font-size:16px;font-weight:700;background:#167044;box-shadow:0 3px 10px #16704425}
 small{color:#68758b}
 .item{padding:12px;background:#f5f7fb;border-radius:9px;margin:8px 0}
+.service-options-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 14px}
+.service-option-card{background:#f7f9fd;border:1px solid #d9e2f0;border-radius:12px;padding:13px;min-width:0}
+.service-option-card h4{margin:0 0 12px;color:#244b83;font-size:15px;padding-bottom:8px;border-bottom:1px solid #dce4ef}
+.service-option-card label{display:block;font-size:13px;font-weight:600;color:#34445e;margin:8px 0 2px}
+.service-option-card input{margin:5px 0 9px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:#eef3fb;padding:15px;border-radius:10px}
 .stat b{font-size:22px;display:block;margin-top:7px}
@@ -26,7 +31,7 @@ small{color:#68758b}
 #loginScreen h2{margin-top:0;color:#20385f}
 #loginMessage{color:#b42318;min-height:20px;font-size:13px}
 #logoutButton{background:#fff;color:#20385f}
-@media(max-width:520px){header{align-items:flex-start}header h2{font-size:20px}.grid{grid-template-columns:1fr}}
+@media(max-width:680px){.service-options-grid{grid-template-columns:1fr}.service-option-card{padding:14px}}\n@media(min-width:521px) and (max-width:850px){.service-options-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.service-option-card:last-child{grid-column:1/-1}}\n@media(max-width:520px){header{align-items:flex-start}header h2{font-size:20px}.grid{grid-template-columns:1fr}}
 .booking-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.booking-field{background:#fff;border:1px solid #e3e8f1;border-radius:8px;padding:9px;min-width:0}.booking-field strong{display:block;color:#68758b;font-size:12px;margin-bottom:5px}.booking-field span{display:block;color:#20283a;font-size:14px;overflow-wrap:anywhere;line-height:1.45}.booking-field.wide{grid-column:1/-1}
 @media(max-width:520px){.booking-details{grid-template-columns:1fr}.booking-field.wide{grid-column:auto}}
 </style>
@@ -83,13 +88,28 @@ small{color:#68758b}
 <label>Pricing Type</label>
 <select id="servicePricingType"><option>Fixed Price</option><option>Monthly</option><option>Per Minute</option><option>Per Hour</option><option>Percentage</option></select>
 <label>Price-changing Options (maximum 3)</label>
-<div class="grid">
-  <div><small>Option 1 name</small><input id="serviceOptionName1" maxlength="50" placeholder="e.g. 500 Litres"></div>
-  <div><small>Option 1 price (₹)</small><input id="serviceOptionPrice1" type="number" min="0" placeholder="e.g. 350"></div>
-  <div><small>Option 2 name</small><input id="serviceOptionName2" maxlength="50" placeholder="e.g. 1000 Litres"></div>
-  <div><small>Option 2 price (₹)</small><input id="serviceOptionPrice2" type="number" min="0" placeholder="e.g. 500"></div>
-  <div><small>Option 3 name</small><input id="serviceOptionName3" maxlength="50" placeholder="e.g. 2000 Litres"></div>
-  <div><small>Option 3 price (₹)</small><input id="serviceOptionPrice3" type="number" min="0" placeholder="e.g. 750"></div>
+<div class="service-options-grid">
+  <div class="service-option-card">
+    <h4>Option 1</h4>
+    <label for="serviceOptionName1">Option 1 Name</label>
+    <input id="serviceOptionName1" maxlength="50" placeholder="e.g. 2 Bathroom">
+    <label for="serviceOptionPrice1">Option 1 Price (₹)</label>
+    <input id="serviceOptionPrice1" type="number" min="0" placeholder="e.g. 750">
+  </div>
+  <div class="service-option-card">
+    <h4>Option 2</h4>
+    <label for="serviceOptionName2">Option 2 Name</label>
+    <input id="serviceOptionName2" maxlength="50" placeholder="e.g. 3 Bathroom">
+    <label for="serviceOptionPrice2">Option 2 Price (₹)</label>
+    <input id="serviceOptionPrice2" type="number" min="0" placeholder="e.g. 450">
+  </div>
+  <div class="service-option-card">
+    <h4>Option 3</h4>
+    <label for="serviceOptionName3">Option 3 Name</label>
+    <input id="serviceOptionName3" maxlength="50" placeholder="Optional option name">
+    <label for="serviceOptionPrice3">Option 3 Price (₹)</label>
+    <input id="serviceOptionPrice3" type="number" min="0" placeholder="Optional price">
+  </div>
 </div>
 <p><small>Each option price is the final price for that option. Leave both fields empty if you do not need that option.</small></p>
 <label>Service Photo for Home Card (optional)</label><input id="serviceImage" type="file" accept="image/*">
