@@ -47,7 +47,7 @@ h2{color:#0745a9;font-size:21px;margin:23px 0 12px}
 .serviceDetailBody{padding:0 0 12px;flex:1}
 .serviceDetailClose{position:fixed;top:14px;right:max(14px,calc((100vw - 590px)/2));z-index:2;background:#171717e8;color:#fff;border:1px solid #ffffff55;border-radius:50px;padding:10px 15px;font-size:12px;font-weight:800;box-shadow:0 4px 14px #0003}
 .serviceDetailHero{height:285px;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff0dd,#e9edf2);font-size:70px;color:#d96b16;overflow:hidden}
-.serviceDetailHero img{width:100%;height:100%;object-fit:cover;display:block}.serviceDetailHero .detailSlideDots{position:absolute;bottom:13px;left:0;right:0;display:flex;justify-content:center;gap:7px}.serviceDetailHero .detailSlideDot{width:7px;height:7px;border-radius:20px;background:#ffffff88;box-shadow:0 1px 5px #0005}.serviceDetailHero .detailSlideDot.active{width:20px;background:#fff}.serviceInfoPanels{padding:0 18px 18px}.serviceInfoPanel{padding:18px 0;border-top:8px solid #f5f5f5}.serviceInfoPanel h3{font-size:20px;color:#171717;margin:0 0 16px;font-weight:900}.serviceInfoLine{display:flex;align-items:flex-start;gap:13px;margin:0 0 15px;color:#555;font-size:15px;line-height:1.45}.serviceInfoIcon{flex:none;font-size:23px;line-height:1}.serviceInfoIcon.covered{color:#16815f}.serviceInfoIcon.not-covered{color:#b23a2b}
+.serviceDetailHero img{width:100%;height:100%;object-fit:cover;display:block}@keyframes detailPhotoMotion{0%{opacity:.35;transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}.serviceDetailHero img.detail-photo-transition{animation:detailPhotoMotion .95s cubic-bezier(.2,.7,.2,1) both;will-change:opacity,transform}.serviceDetailHero .detailSlideDots{position:absolute;bottom:13px;left:0;right:0;display:flex;justify-content:center;gap:7px}.serviceDetailHero .detailSlideDot{width:7px;height:7px;border-radius:20px;background:#ffffff88;box-shadow:0 1px 5px #0005}.serviceDetailHero .detailSlideDot.active{width:20px;background:#fff}.serviceInfoPanels{padding:0 18px 18px}.serviceInfoPanel{padding:18px 0;border-top:8px solid #f5f5f5}.serviceInfoPanel h3{font-size:20px;color:#171717;margin:0 0 16px;font-weight:900}.serviceInfoLine{display:flex;align-items:flex-start;gap:13px;margin:0 0 15px;color:#555;font-size:15px;line-height:1.45}.serviceInfoIcon{flex:none;font-size:23px;line-height:1}.serviceInfoIcon.covered{color:#16815f}.serviceInfoIcon.not-covered{color:#b23a2b}
 .serviceDetailMain{padding:20px 18px 16px}
 .serviceDetailEyebrow{display:inline-flex;align-items:center;font-size:10px;letter-spacing:1.3px;font-weight:900;color:#c45a0b;text-transform:uppercase;margin:0 0 8px;padding:6px 10px;background:#fff1e3;border-radius:30px}
 .serviceDetailMain h2{font-size:26px;line-height:1.18;color:#171717;margin:0 0 9px;font-weight:900}
@@ -539,7 +539,11 @@ function startServiceDetailSlideshow(service){
  console.info("ShebaMate detail slideshow started with",photos.length,"photos");
  serviceDetailSlideTimer=setInterval(()=>{
   serviceDetailSlideIndex=(serviceDetailSlideIndex+1)%photos.length;
+  img.classList.remove("detail-photo-transition");
   img.src=photos[serviceDetailSlideIndex];
+  void img.offsetWidth;
+  img.classList.add("detail-photo-transition");
+  setTimeout(()=>img.classList.remove("detail-photo-transition"),1000);
   dots.querySelectorAll(".detailSlideDot").forEach((dot,index)=>dot.classList.toggle("active",index===serviceDetailSlideIndex));
  },2800);
 }
