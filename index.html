@@ -527,7 +527,7 @@ function startServiceDetailSlideshow(service){
  serviceDetailSlideTimer=null;serviceDetailSlideIndex=0;
  const photos=(Array.isArray(service.serviceImages)?service.serviceImages:[])
   .map(photo=>typeof photo==="string"?photo.trim():"")
-  .filter(photo=>/^data:image\\//i.test(photo)||/^https?:\\/\\//i.test(photo))
+  .filter(photo=>photo.startsWith("data:image/")||/^https?:\/\//i.test(photo))
   .slice(0,3);
  if(!photos.length&&service.image)photos.push(service.image);
  const hero=document.getElementById("serviceDetailHero");
