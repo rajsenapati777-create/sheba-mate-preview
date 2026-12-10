@@ -284,7 +284,7 @@ try {
         pricingType: service.pricingType || "Fixed Price",
         icon: service.icon || "🧹",
         image: service.image || "",
-        serviceImages: Array.isArray(service.serviceImages) ? service.serviceImages.slice(0,3).filter(photo=>typeof photo==="string"&&photo.startsWith("data:image/")) : [],
+        serviceImages: Array.isArray(service.serviceImages) ? service.serviceImages.slice(0,3).map(photo=>typeof photo==="string"?photo.trim():"").filter(photo=>/^data:image\//i.test(photo)||/^https?:\/\//i.test(photo)) : [],
         covered: Array.isArray(service.covered) ? service.covered.slice(0,20).map(item=>String(item)) : [],
         notCovered: Array.isArray(service.notCovered) ? service.notCovered.slice(0,20).map(item=>String(item)) : [],
         description: service.description || "Service details will be confirmed during booking.",
@@ -525,14 +525,21 @@ function openServiceDetails(index){
 function startServiceDetailSlideshow(service){
  if(serviceDetailSlideTimer)clearInterval(serviceDetailSlideTimer);
  serviceDetailSlideTimer=null;serviceDetailSlideIndex=0;
- const photos=Array.isArray(service.serviceImages)&&service.serviceImages.length?service.serviceImages:(service.image?[service.image]:[]);
+ const photos=(Array.isArray(service.serviceImages)?service.serviceImages:[])
+  .map(photo=>typeof photo==="string"?photo.trim():"")
+  .filter(photo=>/^data:image\\//i.test(photo)||/^https?:\\/\\//i.test(photo))
+  .slice(0,3);
+ if(!photos.length&&service.image)photos.push(service.image);
  const hero=document.getElementById("serviceDetailHero");
- if(!hero||photos.length<2)return;
+ if(!hero||photos.length<2){console.info("ShebaMate detail slideshow: available photos",photos.length);return;}
+ const img=hero.querySelector("img");
+ if(!img)return;
  const dots=document.createElement("div");dots.className="detailSlideDots";
  photos.forEach((photo,index)=>{const dot=document.createElement("span");dot.className="detailSlideDot"+(index===0?" active":"");dots.appendChild(dot);});hero.appendChild(dots);
+ console.info("ShebaMate detail slideshow started with",photos.length,"photos");
  serviceDetailSlideTimer=setInterval(()=>{
   serviceDetailSlideIndex=(serviceDetailSlideIndex+1)%photos.length;
-  const img=hero.querySelector("img");if(img)img.src=photos[serviceDetailSlideIndex];
+  img.src=photos[serviceDetailSlideIndex];
   dots.querySelectorAll(".detailSlideDot").forEach((dot,index)=>dot.classList.toggle("active",index===serviceDetailSlideIndex));
  },2800);
 }
