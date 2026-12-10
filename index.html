@@ -509,12 +509,12 @@ function openServiceDetails(index){
    <div class="servicePriceIntro">Starting price <strong>₹${Number(s.price)||0}</strong>${s.pricingType&&s.pricingType!=="Fixed Price"?'<span class="servicePricingType"> · '+escapeHTML(s.pricingType)+'</span>':""}</div>
    ${optionsMarkup}
   </div>
+  <div class="serviceDetailFooter"><div class="serviceSelectedPrice"><small>Selected price</small><strong>₹<span id="detailPrice">${Number(s.price)||0}</span></strong></div><button type="button" class="primary" onclick="chooseService(${index},currentDetailOptionIndex);closeServiceDetails()">Book Now <span>→</span></button></div>`;
   <div class="serviceInfoPanels">
    ${(Array.isArray(s.covered)&&s.covered.length)?`<section class="serviceInfoPanel"><h3>What is covered</h3>${s.covered.map(item=>`<div class="serviceInfoLine"><span class="serviceInfoIcon covered">✓</span><span>${escapeHTML(item)}</span></div>`).join("")}</section>`:""}
    ${(Array.isArray(s.notCovered)&&s.notCovered.length)?`<section class="serviceInfoPanel"><h3>What isn’t covered</h3>${s.notCovered.map(item=>`<div class="serviceInfoLine"><span class="serviceInfoIcon not-covered">×</span><span>${escapeHTML(item)}</span></div>`).join("")}</section>`:""}
   </div>
    <div class="serviceDetailDescription"><details><summary>About this service <span>＋</span></summary><p>${escapeHTML(s.description||"Service details will be confirmed during booking.")}</p></details></div>
-  <div class="serviceDetailFooter"><div class="serviceSelectedPrice"><small>Selected price</small><strong>₹<span id="detailPrice">${Number(s.price)||0}</span></strong></div><button type="button" class="primary" onclick="chooseService(${index},currentDetailOptionIndex);closeServiceDetails()">Book Now <span>→</span></button></div>`;
  const detailScreen=document.getElementById("serviceDetail");
  detailScreen.classList.add("open");
  detailScreen.style.display="block";
