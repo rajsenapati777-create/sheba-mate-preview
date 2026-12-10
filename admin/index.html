@@ -16,7 +16,7 @@ main{padding:15px;max-width:850px;margin:auto}
 section{background:white;padding:18px;margin:14px 0;border-radius:14px;box-shadow:0 3px 14px #172b5010}
 h3{margin-top:0;color:#20385f}
 input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #d8deea;border-radius:8px;font-size:14px}
-button{background:#244b83;color:white;border:0;padding:11px 16px;border-radius:8px;margin:4px 0;cursor:pointer}
+button{background:#244b83;color:white;border:0;padding:11px 16px;border-radius:8px;margin:4px 0;cursor:pointer}\n#addServiceButton{display:block;width:100%;padding:15px 18px;margin:14px 0 8px;font-size:16px;font-weight:700;background:#167044;box-shadow:0 3px 10px #16704425}
 small{color:#68758b}
 .item{padding:12px;background:#f5f7fb;border-radius:9px;margin:8px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -97,7 +97,7 @@ small{color:#68758b}
 <p><small>These photos rotate automatically only after a customer opens this service. They do not appear in the homepage card.</small></p>
 <label>What is covered (one item per line)</label><textarea id="serviceCovered" rows="4" placeholder="Hard water stains&#10;Toilet seat from outside & inside&#10;Sink, tiles, taps & other fixtures"></textarea>
 <label>What isn’t covered (one item per line)</label><textarea id="serviceNotCovered" rows="4" placeholder="Cement & rust stains&#10;Cabinet interiors, buckets, mugs & stools"></textarea>
-<button id="addServiceButton" type="button">Add Service</button><button id="cancelServiceEditButton" type="button" hidden>Cancel Edit</button>
+<button id="addServiceButton" type="button">Save Service</button><button id="cancelServiceEditButton" type="button" hidden>Cancel Edit</button>
 <button id="loadDefaultServicesButton" type="button">Load Previous Default Services</button>
 <p><small>Use this once only when the Firestore services collection is empty. Existing services will never be overwritten.</small></p>
 <p id="serviceMessage" role="status"></p>
@@ -513,7 +513,7 @@ function resetServiceForm() {
   document.getElementById("serviceCategory").value = "";
   document.getElementById("servicePricingType").value = "Fixed Price";
   for (let i = 1; i <= 3; i++) { document.getElementById("serviceOptionName" + i).value = ""; document.getElementById("serviceOptionPrice" + i).value = ""; }
-  addServiceButton.textContent = "Add Service"; cancelServiceEditButton.hidden = true;
+  addServiceButton.textContent = "Save Service"; cancelServiceEditButton.hidden = true;
 }
 cancelServiceEditButton.addEventListener("click", resetServiceForm);
 async function loadAdminServices() {
