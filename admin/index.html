@@ -164,6 +164,13 @@ small{color:#68758b}
  <input id="categoryBannerText2" maxlength="90" value="Trusted service at your doorstep" placeholder="Message 2">
  <input id="categoryBannerText3" maxlength="90" value="Book your service today" placeholder="Message 3">
  <input id="categoryBannerText4" maxlength="90" value="Quality care for every home" placeholder="Message 4">
+ <p><strong>Festival Decoration Effects</strong></p>
+ <label><input id="categoryBannerLights" type="checkbox" checked style="width:auto;margin-right:7px"> Automatic sparkling lights</label>
+ <label><input id="categoryBannerFlowers" type="checkbox" checked style="width:auto;margin-right:7px"> Moving flower garland</label>
+ <label for="categoryBannerEffectSpeed">Animation speed</label>
+ <select id="categoryBannerEffectSpeed"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option></select>
+ <button id="saveCategoryBannerEffectsButton" type="button">Save Decoration Effects</button>
+ <p id="categoryBannerEffectsMessage" role="status"></p>
  <button id="saveCategoryBannerTextButton" type="button">Save Animated Text</button>
  <p id="categoryBannerTextMessage" role="status"></p>
  <button id="saveBannersButton" type="button">Save Banner Changes</button>
@@ -210,7 +217,7 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import {
-  getFirestore, collection, getDocs, onSnapshot, addDoc, doc, updateDoc, deleteDoc, serverTimestamp, setDoc
+  getFirestore, collection, getDocs, getDoc, onSnapshot, addDoc, doc, updateDoc, deleteDoc, serverTimestamp, setDoc
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -275,6 +282,7 @@ function showAdmin(user) {
   adminApp.hidden = !authorised;
   if (authorised) {
     startDashboardLiveCounts();
+    loadCategoryBannerEffects();
     loadAdminServices();
     loadAdminBookings();
     loadAdminCategories();
@@ -832,6 +840,41 @@ async function compressBannerImage(file) {
   throw new Error("This image is too large even after compression. Please choose a smaller image.");
 }
 
+async function loadCategoryBannerEffects() {
+  const message = document.getElementById("categoryBannerEffectsMessage");
+  try {
+    const snapshot = await getDoc(doc(db, "banners", "category"));
+    const effects = snapshot.exists() ? (snapshot.data().effects || {}) : {};
+    document.getElementById("categoryBannerLights").checked = effects.lights !== false;
+    document.getElementById("categoryBannerFlowers").checked = effects.flowers !== false;
+    document.getElementById("categoryBannerEffectSpeed").value = ["slow","normal","fast"].includes(effects.speed) ? effects.speed : "normal";
+    message.textContent = "Decoration settings loaded.";
+  } catch (error) {
+    message.textContent = "Could not load decoration settings: " + (error.code || error.message);
+  }
+}
+
+document.getElementById("saveCategoryBannerEffectsButton").addEventListener("click", async () => {
+  const button = document.getElementById("saveCategoryBannerEffectsButton");
+  const message = document.getElementById("categoryBannerEffectsMessage");
+  button.disabled = true;
+  message.textContent = "Saving decoration effects...";
+  try {
+    await setDoc(doc(db, "banners", "category"), {
+      position: "category",
+      effects: {
+        lights: document.getElementById("categoryBannerLights").checked,
+        flowers: document.getElementById("categoryBannerFlowers").checked,
+        speed: document.getElementById("categoryBannerEffectSpeed").value
+      },
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    message.textContent = "Decoration effects saved successfully.";
+  } catch (error) {
+    message.textContent = "Decoration save failed: " + (error.code || error.message || "unknown error");
+  } finally { button.disabled = false; }
+});
+
 document.getElementById("saveCategoryBannerTextButton").addEventListener("click", async () => {
   const button = document.getElementById("saveCategoryBannerTextButton");
   const message = document.getElementById("categoryBannerTextMessage");
@@ -879,7 +922,7 @@ saveBannersButton.addEventListener("click", async () => {
       const image = await compressBannerImage(categoryFile);
       await setDoc(doc(db, "banners", "category"), {
         position: "category", image, updatedAt: serverTimestamp()
-      });
+      }, { merge: true });
     })());
     if (!tasks.length) {
       bannerMessage.textContent = "Choose at least one banner image first.";
