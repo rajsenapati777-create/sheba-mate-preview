@@ -201,6 +201,7 @@ button{cursor:pointer}
 .smCartRow strong{display:block;color:#172747}.smCartRow small{color:#68778e}
 .smQty{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .smQty button{width:32px;height:32px;border:0;border-radius:9px;background:#eaf1ff;color:#0755c9;font-size:19px;font-weight:900}
+.smQty button[aria-label="Remove service"]{flex:0 0 32px;background:#ffe9e9;color:#c62828;font-size:22px;line-height:1}
 .smCartActions{display:flex;gap:8px;margin-top:16px}.smCartActions button{flex:1;padding:13px;border:0;border-radius:11px;font-weight:800}
 #smPlaceOrder{background:#07834b;color:#fff}#smCloseCart{background:#edf1f7;color:#26364f}
 #smCartTotal{display:flex;justify-content:space-between;margin-top:16px;font-size:18px;font-weight:900}
@@ -800,7 +801,7 @@ function renderShebaCart(){
  if(view)view.textContent="View Cart · "+count+" Items";
  const rows=document.getElementById("smCartRows");
  if(rows){
-  rows.innerHTML=smCart.length?smCart.map((item,index)=>'<div class="smCartRow"><div><strong>'+escapeHTML(item.name)+'</strong><small>'+escapeHTML(item.optionName||"Standard")+' · ₹'+item.price+' each</small></div><div class="smQty">'+(item.quantityControl?'<button type="button" onclick="window.changeShebaCartQty('+index+',-1)" aria-label="Decrease">−</button>':'')+'<b>'+item.quantity+'</b>'+(item.quantityControl?'<button type="button" onclick="window.changeShebaCartQty('+index+',1)" aria-label="Increase">＋</button>':'<button type="button" onclick="window.removeShebaCartItem('+index+')" aria-label="Remove service" title="Remove service">Remove ×</button>')+'</div></div>').join(""):'<p style="color:#68778e;text-align:center;padding:24px 0">Your cart is empty. Add a service to continue.</p>';
+  rows.innerHTML=smCart.length?smCart.map((item,index)=>'<div class="smCartRow"><div><strong>'+escapeHTML(item.name)+'</strong><small>'+escapeHTML(item.optionName||"Standard")+' · ₹'+item.price+' each</small></div><div class="smQty">'+(item.quantityControl?'<button type="button" onclick="window.changeShebaCartQty('+index+',-1)" aria-label="Decrease">−</button>':'')+'<b>'+item.quantity+'</b>'+(item.quantityControl?'<button type="button" onclick="window.changeShebaCartQty('+index+',1)" aria-label="Increase">＋</button>':'')+'<button type="button" onclick="window.removeShebaCartItem('+index+')" aria-label="Remove service" title="Remove service">×</button></div></div>').join(""):'<p style="color:#68778e;text-align:center;padding:24px 0">Your cart is empty. Add a service to continue.</p>';
  }
  const totalEl=document.getElementById("smCartTotal");
  if(totalEl)totalEl.innerHTML='<span>Total</span><span>₹'+total+'</span>';
