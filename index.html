@@ -380,6 +380,8 @@ try {
         covered: Array.isArray(service.covered) ? service.covered.slice(0,20).map(item=>String(item)) : [],
         notCovered: Array.isArray(service.notCovered) ? service.notCovered.slice(0,20).map(item=>String(item)) : [],
         description: service.description || "Service details will be confirmed during booking.",
+        quantityControl: service.quantityControl === true,
+        maxQuantity: Math.max(1, Math.min(99, Number(service.maxQuantity) || 5)),
         options: Array.isArray(service.options) ? service.options.slice(0, 3).filter(option => option && String(option.name || "").trim() && Number.isFinite(Number(option.price)) && Number(option.price) >= 0).map(option => ({ name: String(option.name).trim(), price: Number(option.price) })) : []
       }));
     window.shebaMateFirebaseStatus = "connected";
