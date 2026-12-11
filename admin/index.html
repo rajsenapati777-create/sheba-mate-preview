@@ -62,7 +62,8 @@ small{color:#68758b}
 <a href="#categoryManagement">Categories</a>
 <a href="#bookings">Bookings</a>
 <a href="#locations">Locations</a>
-<a href="#banners">Banners</a>
+<a href="#featuredServiceBanners">Featured Service Banners</a>
+<a href="#banners">Other Banners</a>
 <a href="#posters">Promotional Posters</a>
 <a href="#whatsapp">WhatsApp</a>
 <a href="#orders">Customer Orders</a>
@@ -143,14 +144,17 @@ small{color:#68758b}
 <div class="item">Add · Edit · Enable/Disable · Remove service areas</div>
 <p><small>Customers will be informed when service is unavailable in their area.</small></p>
 </section>
+<section id="featuredServiceBanners">
+<h3>Featured Service Banners</h3>
+<p><small>Manage the four featured rotating banners shown below the category banner on the customer homepage. Each banner can open its own linked service.</small></p>
+<div class="item"><strong>Featured Banner 1</strong><input id="topBanner1" type="file" accept="image/*"><label for="topBannerService1">Linked service</label><select id="topBannerService1"><option value="">Select linked service</option></select></div>
+<div class="item"><strong>Featured Banner 2</strong><input id="topBanner2" type="file" accept="image/*"><label for="topBannerService2">Linked service</label><select id="topBannerService2"><option value="">Select linked service</option></select></div>
+<div class="item"><strong>Featured Banner 3</strong><input id="topBanner3" type="file" accept="image/*"><label for="topBannerService3">Linked service</label><select id="topBannerService3"><option value="">Select linked service</option></select></div>
+<div class="item"><strong>Featured Banner 4</strong><input id="topBanner4" type="file" accept="image/*"><label for="topBannerService4">Linked service</label><select id="topBannerService4"><option value="">Select linked service</option></select></div>
+<p><small>Choose a separate service for each banner. Tap a banner in the customer app to open its linked service details.</small></p>
+</section>
 <section id="banners">
-<h3>Banner Management</h3>
-<p>Top rotating banners — 4 images</p>
-<div class="item">Banner 1 <input id="topBanner1" type="file" accept="image/*"><label for="topBannerService1">Link to service</label><select id="topBannerService1"><option value="">Select linked service</option></select></div>
-<div class="item">Banner 2 <input id="topBanner2" type="file" accept="image/*"><label for="topBannerService2">Link to service</label><select id="topBannerService2"><option value="">Select linked service</option></select></div>
-<div class="item">Banner 3 <input id="topBanner3" type="file" accept="image/*"><label for="topBannerService3">Link to service</label><select id="topBannerService3"><option value="">Select linked service</option></select></div>
-<div class="item">Banner 4 <input id="topBanner4" type="file" accept="image/*"><label for="topBannerService4">Link to service</label><select id="topBannerService4"><option value="">Select linked service</option></select></div>
-<p><small>Choose a separate service for each banner. Tapping a banner on the customer homepage opens its linked service details.</small></p>
+<h3>Other Banner Management</h3>
 <p>Bottom Banner</p>
 <input id="bottomBanner" type="file" accept="image/*">
 <p>Banner below Categories</p>
@@ -162,7 +166,7 @@ small{color:#68758b}
  <input id="categoryBannerText4" maxlength="90" value="Quality care for every home" placeholder="Message 4">
  <button id="saveCategoryBannerTextButton" type="button">Save Animated Text</button>
  <p id="categoryBannerTextMessage" role="status"></p>
- <button id="saveBannersButton" type="button">Save Banners</button>
+ <button id="saveBannersButton" type="button">Save Banner Changes</button>
 <p id="bannerMessage" role="status"></p>
 <small>Choose images from your phone gallery. Images are compressed and saved in Firestore (not Firebase Storage); each image is limited to fit Firestore's document size limit.</small>
 </section>
