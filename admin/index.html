@@ -229,6 +229,7 @@ small{color:#68758b}
 <section id="settings">
 <h3>Admin Settings</h3>
 <p>Signed in as the authorised administrator.</p>
+<div class="item"><h4>Festival Running Text Glow</h4><p>Yellow background stays the same. Ruby/pink light appears around its edges. Turn it on for festivals and off for normal days.</p><button id="tickerGlowToggle" type="button">Loading setting…</button><p id="tickerGlowMessage" role="status">Reading current setting…</p></div>
 </section>
 <p><small>Admin sign-in uses Firebase Authentication. Services, banners and customer bookings are read and managed through Firestore. Firestore security rules must allow public booking creation and authorised admin reads/updates.</small></p>
 </main>
@@ -264,6 +265,13 @@ const loginMessage = document.getElementById("loginMessage");
 const loginButton = document.getElementById("loginButton");
 
 let dashboardListenersStarted = false;
+let tickerGlowEnabled = true;
+const tickerGlowToggle = document.getElementById("tickerGlowToggle");
+const tickerGlowMessage = document.getElementById("tickerGlowMessage");
+async function loadTickerGlowSetting(){try{const snap=await getDoc(doc(db,"settings","tickerGlow"));tickerGlowEnabled=!snap.exists()||snap.data().enabled!==false;renderTickerGlowToggle();}catch(error){tickerGlowMessage.textContent="Could not load setting: "+(error.code||error.message);}}
+function renderTickerGlowToggle(){tickerGlowToggle.textContent=tickerGlowEnabled?"Glow Light: ON":"Glow Light: OFF";tickerGlowToggle.style.background=tickerGlowEnabled?"#c2185b":"#64748b";tickerGlowToggle.style.color="#fff";tickerGlowMessage.textContent=tickerGlowEnabled?"Ruby glow is enabled on the customer ticker.":"Ruby glow is disabled; plain yellow ticker remains."}
+tickerGlowToggle.addEventListener("click",async()=>{tickerGlowToggle.disabled=true;try{const next=!tickerGlowEnabled;await setDoc(doc(db,"settings","tickerGlow"),{enabled:next,updatedAt:serverTimestamp()},{merge:true});tickerGlowEnabled=next;renderTickerGlowToggle();}catch(error){tickerGlowMessage.textContent="Save failed: "+(error.code||error.message)}finally{tickerGlowToggle.disabled=false}});
+
 
 function startDashboardLiveCounts() {
   if (dashboardListenersStarted) return;
@@ -305,6 +313,7 @@ function showAdmin(user) {
   adminApp.hidden = !authorised;
   if (authorised) {
     startDashboardLiveCounts();
+    loadTickerGlowSetting();
      startNotificationAdmin();
     loadCategoryBannerEffects();
     loadAdminServices();
