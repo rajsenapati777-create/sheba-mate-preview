@@ -815,16 +815,19 @@ function addCurrentServiceToCart(){
  const service=services[currentDetailServiceIndex];if(!service)return;
  const option=currentDetailOptionIndex>=0?(service.options||[])[currentDetailOptionIndex]:null;
  const price=Number(option?option.price:service.price)||0;
- const index=smCart.findIndex(item=>item.serviceIndex===currentDetailServiceIndex);
+ const sameServiceIndex=smCart.findIndex(item=>item.serviceIndex===currentDetailServiceIndex);
+ const index=smCart.findIndex(item=>item.serviceIndex===currentDetailServiceIndex&&item.optionIndex===currentDetailOptionIndex);
+ if(!smCartConfig.quantityControl&&sameServiceIndex>=0){
+  alert("This service can only be added once.");
+  return;
+ }
  if(index>=0){
-  if(!smCartConfig.quantityControl){alert("This service can only be added once.");return;}
   if(smCart[index].quantity>=Math.max(1,Number(smCartConfig.maxQuantity)||5)){alert("Maximum quantity for this service is "+Math.max(1,Number(smCartConfig.maxQuantity)||5)+".");return;}
   smCart[index].quantity++;
  }else{
-  smCart.push({serviceIndex:currentDetailServiceIndex,name:service.name,optionName:option?.name||"Standard",price,quantity:1});
+  smCart.push({serviceIndex:currentDetailServiceIndex,optionIndex:currentDetailOptionIndex,name:service.name,optionName:option?.name||"Standard",price,quantity:1});
  }
  renderShebaCart();
- const btn=document.querySelector(".serviceDetailFooter .smAddBtn");
 }
 function changeShebaCartQty(index,delta){
  if(!smCartConfig.quantityControl||!smCart[index])return;
