@@ -246,6 +246,7 @@ Preparing your latest ShebaMate experience…</div></div>
 <div class="ticker rubyGlow"><span id="tickerText">✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨</span><span class="tickerFestiveFlowers" aria-hidden="true"><i>🌺</i><i>🌸</i></span><span class="tickerFestiveLights" aria-hidden="true"></span></div>
 <section id="customerLocationPanel" style="display:none;margin:14px 0;padding:14px;background:#fff;border:1px solid #dce5f3;border-radius:15px;box-shadow:0 3px 12px #d0d9e9">
  <label for="customerAreaSelect" style="display:block;font-weight:800;color:#173b70;margin-bottom:7px">📍 Select your service area</label>
+ <input id="customerAreaSearch" type="search" placeholder="Search district, city, block or area…" autocomplete="off" style="width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:10px;font-size:15px;margin-bottom:8px">
  <select id="customerAreaSelect" style="width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:10px;font-size:15px"><option value="">Choose your area</option></select>
  <p id="customerAreaMessage" style="margin:3px 0 0;color:#68778e;font-size:12px;line-height:1.45">Services shown depend on your selected area.</p>
 </section>
@@ -492,18 +493,28 @@ function isServiceAvailableInSelectedArea(service){
  const area=locationConfig.areas.find(item=>item.id===selectedAreaId&&item.enabled!==false);
  return !!(area&&Array.isArray(area.serviceIds)&&service.id&&area.serviceIds.includes(service.id));
 }
+function getCustomerAreaLabel(area){
+ return [area.name,area.city,area.district].filter(Boolean).join(" · ");
+}
 function renderCustomerLocationSelector(){
  const panel=document.getElementById("customerLocationPanel");
  const select=document.getElementById("customerAreaSelect");
+ const search=document.getElementById("customerAreaSearch");
  const message=document.getElementById("customerAreaMessage");
- if(!panel||!select||!message)return;
+ if(!panel||!select||!message||!search)return;
  panel.style.display=locationConfig.enabled?"block":"none";
  if(!locationConfig.enabled){selectedAreaId="";try{localStorage.removeItem("sm_preview_area_id");}catch(error){}return;}
  const areas=locationConfig.areas.filter(area=>area.enabled!==false);
- select.innerHTML='<option value="">Choose your area</option>'+areas.map(area=>'<option value="'+escapeHTML(area.id)+'">'+escapeHTML(area.name)+'</option>').join("");
- if(areas.some(area=>area.id===selectedAreaId))select.value=selectedAreaId;else selectedAreaId="";
- message.textContent=selectedAreaId?"Showing services available in "+(areas.find(area=>area.id===selectedAreaId)?.name||"your area")+".":"Please select your area to see available services.";
+ const query=search.value.trim().toLocaleLowerCase();
+ const matches=areas.filter(area=>!query||[area.district,area.city,area.name].some(value=>String(value||"").toLocaleLowerCase().includes(query)));
+ select.innerHTML='<option value="">'+(query?(matches.length?'Matching service areas':'No matching service areas'):'Choose your area')+'</option>'+matches.map(area=>'<option value="'+escapeHTML(area.id)+'">'+escapeHTML(getCustomerAreaLabel(area))+'</option>').join("");
+ if(matches.some(area=>area.id===selectedAreaId))select.value=selectedAreaId;
+ else if(areas.some(area=>area.id===selectedAreaId)&&!query)select.value=selectedAreaId;
+ else if(!areas.some(area=>area.id===selectedAreaId))selectedAreaId="";
+ const selected=areas.find(area=>area.id===selectedAreaId);
+ message.textContent=selected?"Showing services available in "+getCustomerAreaLabel(selected)+".":(query?(matches.length+" matching area(s). Choose the correct locality to view services."):"Search any district, city/block or locality, then choose the correct service area.");
 }
+document.getElementById("customerAreaSearch")?.addEventListener("input",()=>renderCustomerLocationSelector());
 document.getElementById("customerAreaSelect")?.addEventListener("change",event=>{
  selectedAreaId=event.target.value;
  try{if(selectedAreaId)localStorage.setItem("sm_preview_area_id",selectedAreaId);else localStorage.removeItem("sm_preview_area_id");}catch(error){}
