@@ -229,6 +229,17 @@ small{color:#68758b}
 <section id="settings">
 <h3>Admin Settings</h3>
 <p>Signed in as the authorised administrator.</p>
+<div class="item" id="previewCartSettings">
+<h4>🛒 Customer Cart Settings</h4>
+<p>Control quantity buttons and minimum order value for the Preview Customer App.</p>
+<label for="cartMinimumOrder">Minimum Order Amount (₹)</label>
+<input id="cartMinimumOrder" type="number" min="0" step="1" value="200">
+<label for="cartMaxQuantity">Maximum quantity per service (when ON)</label>
+<input id="cartMaxQuantity" type="number" min="1" max="99" step="1" value="5">
+<button id="cartQuantityToggle" type="button">Plus (+) / Minus (−): ON</button>
+<button id="saveCartSettings" type="button">Save Cart Settings</button>
+<p id="cartSettingsMessage" role="status">Loading cart settings…</p>
+</div>
 <div class="item"><h4>Festival Running Text Glow</h4><p>Yellow background stays the same. Ruby/pink light appears around its edges. Turn it on for festivals and off for normal days.</p><button id="tickerGlowToggle" type="button">Loading setting…</button><p id="tickerGlowMessage" role="status">Reading current setting…</p></div>
 </section>
 <p><small>Admin sign-in uses Firebase Authentication. Services, banners and customer bookings are read and managed through Firestore. Firestore security rules must allow public booking creation and authorised admin reads/updates.</small></p>
@@ -270,6 +281,50 @@ const tickerGlowToggle = document.getElementById("tickerGlowToggle");
 const tickerGlowMessage = document.getElementById("tickerGlowMessage");
 async function loadTickerGlowSetting(){try{const snap=await getDoc(doc(db,"settings","tickerGlow"));tickerGlowEnabled=!snap.exists()||snap.data().enabled!==false;renderTickerGlowToggle();}catch(error){tickerGlowMessage.textContent="Could not load setting: "+(error.code||error.message);}}
 function renderTickerGlowToggle(){tickerGlowToggle.textContent=tickerGlowEnabled?"Glow Light: ON":"Glow Light: OFF";tickerGlowToggle.style.background=tickerGlowEnabled?"#c2185b":"#64748b";tickerGlowToggle.style.color="#fff";tickerGlowMessage.textContent=tickerGlowEnabled?"Ruby glow is enabled on the customer ticker.":"Ruby glow is disabled; plain yellow ticker remains."}
+
+let previewCartConfig={quantityControl:true,maxQuantity:5,minimumOrder:200};
+const cartQuantityToggle=document.getElementById("cartQuantityToggle");
+const cartMinimumOrder=document.getElementById("cartMinimumOrder");
+const cartMaxQuantity=document.getElementById("cartMaxQuantity");
+const cartSettingsMessage=document.getElementById("cartSettingsMessage");
+function renderPreviewCartConfig(){
+ cartQuantityToggle.textContent="Plus (+) / Minus (−): "+(previewCartConfig.quantityControl?"ON":"OFF");
+ cartQuantityToggle.style.background=previewCartConfig.quantityControl?"#167044":"#64748b";
+ cartMinimumOrder.value=String(previewCartConfig.minimumOrder);
+ cartMaxQuantity.value=String(previewCartConfig.maxQuantity);
+}
+async function loadPreviewCartConfig(){
+ try{
+  const snap=await getDoc(doc(db,"settings","cartConfigPreview"));
+  if(snap.exists()){
+   const data=snap.data();
+   previewCartConfig={quantityControl:data.quantityControl!==false,maxQuantity:Math.max(1,Math.min(99,Number(data.maxQuantity)||5)),minimumOrder:Math.max(0,Number(data.minimumOrder)||0)};
+  }
+  renderPreviewCartConfig();
+  cartSettingsMessage.textContent="Cart settings loaded.";
+ }catch(error){cartSettingsMessage.textContent="Could not load cart settings: "+(error.code||error.message);}
+}
+cartQuantityToggle.addEventListener("click",()=>{
+ previewCartConfig.quantityControl=!previewCartConfig.quantityControl;
+ renderPreviewCartConfig();
+ cartSettingsMessage.textContent="Setting changed. Press Save Cart Settings to publish it.";
+});
+document.getElementById("saveCartSettings").addEventListener("click",async()=>{
+ const minimum=Math.floor(Number(cartMinimumOrder.value));
+ const maximum=Math.floor(Number(cartMaxQuantity.value));
+ if(!Number.isFinite(minimum)||minimum<0){cartSettingsMessage.textContent="Enter a valid minimum order amount (0 or more).";return;}
+ if(!Number.isFinite(maximum)||maximum<1||maximum>99){cartSettingsMessage.textContent="Maximum quantity must be between 1 and 99.";return;}
+ const button=document.getElementById("saveCartSettings");
+ button.disabled=true;
+ try{
+  previewCartConfig.minimumOrder=minimum;
+  previewCartConfig.maxQuantity=maximum;
+  await setDoc(doc(db,"settings","cartConfigPreview"),{...previewCartConfig,updatedAt:serverTimestamp()},{merge:true});
+  renderPreviewCartConfig();
+  cartSettingsMessage.textContent="Saved ✓ Customer Preview App will update automatically.";
+ }catch(error){cartSettingsMessage.textContent="Save failed: "+(error.code||error.message||"unknown error");}
+ finally{button.disabled=false;}
+});
 tickerGlowToggle.addEventListener("click",async()=>{tickerGlowToggle.disabled=true;try{const next=!tickerGlowEnabled;await setDoc(doc(db,"settings","tickerGlow"),{enabled:next,updatedAt:serverTimestamp()},{merge:true});tickerGlowEnabled=next;renderTickerGlowToggle();}catch(error){tickerGlowMessage.textContent="Save failed: "+(error.code||error.message)}finally{tickerGlowToggle.disabled=false}});
 
 
@@ -314,6 +369,7 @@ function showAdmin(user) {
   if (authorised) {
     startDashboardLiveCounts();
     loadTickerGlowSetting();
+    loadPreviewCartConfig();
      startNotificationAdmin();
     loadCategoryBannerEffects();
     loadAdminServices();
