@@ -273,7 +273,14 @@ try {
 
   onSnapshot(collection(db, "services"), { includeMetadataChanges: true }, (servicesSnapshot) => {
     const liveServices = servicesSnapshot.docs
-      .map((serviceDoc) => ({ id: serviceDoc.id, ...serviceDoc.data() }))
+      .map((serviceDoc, documentOrder) => ({ id: serviceDoc.id, ...serviceDoc.data(), __documentOrder: documentOrder }))
+      .sort((a, b) => {
+        const timestamp = value => typeof value?.toMillis === "function" ? value.toMillis() : (value instanceof Date ? value.getTime() : Number.NaN);
+        const aTime = timestamp(a.createdAt), bTime = timestamp(b.createdAt);
+        if (Number.isFinite(aTime) && Number.isFinite(bTime) && aTime !== bTime) return aTime - bTime;
+        if (Number.isFinite(aTime) !== Number.isFinite(bTime)) return Number.isFinite(aTime) ? 1 : -1;
+        return a.__documentOrder - b.__documentOrder;
+      })
       .filter((service) => service.enabled !== false)
       .map((service) => ({
         id: service.id,
