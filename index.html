@@ -142,7 +142,7 @@ button{cursor:pointer}
 .nav{position:sticky;bottom:0;background:white;display:flex;justify-content:space-around;padding:12px 2px;box-shadow:0 -3px 12px #cbd5e6;z-index:4}
 .nav span{text-align:center;font-size:12px;color:#16458d;font-weight:bold;cursor:pointer}
 .orderCard{border:1px solid #d6dfed;border-radius:12px;padding:12px;margin:10px 0}
-.orderSummaryGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.orderSummaryItem{background:#f3f6ff;border:1px solid #dce5f3;border-radius:12px;padding:10px 7px;text-align:center}.orderSummaryItem strong{display:block;font-size:21px;color:#0745a9}.orderSummaryItem span{display:block;font-size:10px;color:#52627c;font-weight:700;margin-top:4px}.orderStatusBadge{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff0a0;color:#594500;font-size:12px;font-weight:800;margin:5px 0}.orderStatusBadge.accepted{background:#e5f0ff;color:#0755a8}.orderStatusBadge.in-progress{background:#f0e8ff;color:#6534a5}.orderStatusBadge.completed{background:#e4f8eb;color:#147343}.orderStatusBadge.cancelled{background:#ffe8e8;color:#a42b2b}
+.orderSummaryGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}.orderSummaryGrid.orderStatusSummary{grid-template-columns:repeat(3,minmax(0,1fr))}.orderSummaryItem{background:#f3f6ff;border:1px solid #dce5f3;border-radius:12px;padding:10px 7px;text-align:center}.orderSummaryItem strong{display:block;font-size:21px;color:#0745a9}.orderSummaryItem span{display:block;font-size:10px;color:#52627c;font-weight:700;margin-top:4px}.orderStatusBadge{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff0a0;color:#594500;font-size:12px;font-weight:800;margin:5px 0}.orderStatusBadge.accepted{background:#e5f0ff;color:#0755a8}.orderStatusBadge.in-progress{background:#f0e8ff;color:#6534a5}.orderStatusBadge.completed{background:#e4f8eb;color:#147343}.orderStatusBadge.cancelled{background:#ffe8e8;color:#a42b2b}
 .status{display:inline-block;background:#fff0a0;padding:5px 9px;border-radius:15px;font-size:12px;font-weight:bold;margin-top:7px}
 .note{font-size:12px;color:#68778e;line-height:1.45}
 .bookingSuccessBox{margin:14px 0;padding:14px;border:1px solid #a8dfbf;border-left:5px solid #159653;border-radius:12px;background:#effbf3;color:#174d31}.bookingSuccessTitle{margin:0 0 10px;color:#087a43;font-size:17px;font-weight:800;line-height:1.4}.bookingSuccessId{display:block;margin:8px 0 12px;padding:11px 12px;border-radius:9px;background:#eaf2ff;border:1px solid #b9d2ff;color:#064bb5;font-size:18px;font-weight:900;letter-spacing:.4px;overflow-wrap:anywhere;user-select:all}
@@ -858,20 +858,33 @@ async function renderSavedBookingIds(){
  list.appendChild(heading);
  const summary=document.createElement("div");
  summary.className="orderSummaryGrid";
- const counts={};
- orderStatusNames.forEach(status=>counts[status]=0);
- orders.forEach(order=>{const status=normalizeOrderStatus(order.status);counts[status]=(counts[status]||0)+1;});
+ const todayKey=new Date().toDateString();
+ const todayCount=orders.filter(order=>{
+  if(!order.savedAt)return false;
+  const created=new Date(order.savedAt);
+  return !Number.isNaN(created.getTime())&&created.toDateString()===todayKey;
+ }).length;
+ const today=document.createElement("div");today.className="orderSummaryItem";
+ const todayNumber=document.createElement("strong");todayNumber.textContent=String(todayCount);
+ const todayLabel=document.createElement("span");todayLabel.textContent="TODAY'S ORDERS";
+ today.append(todayNumber,todayLabel);
  const total=document.createElement("div");total.className="orderSummaryItem";
  const totalNumber=document.createElement("strong");totalNumber.textContent=String(orders.length);
  const totalLabel=document.createElement("span");totalLabel.textContent="TOTAL ORDERS";
- total.append(totalNumber,totalLabel);summary.appendChild(total);
+ total.append(totalNumber,totalLabel);
+ summary.append(today,total);list.appendChild(summary);
+ const statusSummary=document.createElement("div");
+ statusSummary.className="orderSummaryGrid orderStatusSummary";
+ const counts={};
+ orderStatusNames.forEach(status=>counts[status]=0);
+ orders.forEach(order=>{const status=normalizeOrderStatus(order.status);counts[status]=(counts[status]||0)+1;});
  orderStatusNames.forEach(status=>{
   const item=document.createElement("div");item.className="orderSummaryItem";
   const number=document.createElement("strong");number.textContent=String(counts[status]||0);
   const label=document.createElement("span");label.textContent=status.toUpperCase();
-  item.append(number,label);summary.appendChild(item);
+  item.append(number,label);statusSummary.appendChild(item);
  });
- list.appendChild(summary);
+ list.appendChild(statusSummary);
  const cardsHost=document.createElement("div");cardsHost.id="savedOrderCards";list.appendChild(cardsHost);
  orders.slice().reverse().forEach(order=>{
   const card=document.createElement("div");card.className="orderCard";card.dataset.orderId=order.id;
@@ -911,8 +924,8 @@ async function renderSavedBookingIds(){
   // Recalculate status totals after the latest statuses have been loaded.
   const updatedCounts={};orderStatusNames.forEach(status=>updatedCounts[status]=0);
   orders.forEach(order=>{const status=normalizeOrderStatus(order.status);updatedCounts[status]=(updatedCounts[status]||0)+1;});
-  const values=summary.querySelectorAll(".orderSummaryItem strong");
-  orderStatusNames.forEach((status,index)=>{if(values[index+1])values[index+1].textContent=String(updatedCounts[status]||0);});
+  const statusValues=statusSummary.querySelectorAll(".orderSummaryItem strong");
+  orderStatusNames.forEach((status,index)=>{if(statusValues[index])statusValues[index].textContent=String(updatedCounts[status]||0);});
  }
 }
 async function showMyOrders(){
