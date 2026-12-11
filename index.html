@@ -440,7 +440,7 @@ function getPromoPosterTargets(){
 }
 function renderPromoPosterCarousel(){
  const posters=getPromoPosterTargets();
- if(posters.length<2)return "";
+ if(!posters.length)return "";
  const slides=posters.map(p=>'<div class="promoPosterSlide"><button type="button" class="promoPosterButton" data-promo-service="'+p.serviceIndex+'" aria-label="Open '+escapeHTML(p.title)+' details">'+(p.image?'<img class="promoPosterPhoto" src="'+escapeHTML(p.image)+'" alt="">':'<div class="promoPosterFallback" aria-hidden="true">'+p.icon+'</div>')+'<span class="promoPosterShade"></span><span class="promoPosterCopy"><span class="promoPosterEyebrow">'+escapeHTML(p.eyebrow)+'</span><h3>'+escapeHTML(p.title)+'</h3><p>'+escapeHTML(p.message)+'</p><span class="promoPosterCta">Explore Service <b>→</b></span></span></button></div>').join("");
  const dots=posters.map((p,i)=>'<button type="button" class="promoPosterDot'+(i===0?' active':'')+'" data-promo-dot="'+i+'" aria-label="Show poster '+(i+1)+'"></button>').join("");
  return '<section class="promoPosterSection" aria-label="Explore our services"><h2 class="promoPosterHeading">Explore Our Services</h2><p class="promoPosterHint">Swipe to see more offers</p><div class="promoPosterViewport" id="promoPosterViewport">'+slides+'</div><div class="promoPosterDots" id="promoPosterDots">'+dots+'</div></section>';
