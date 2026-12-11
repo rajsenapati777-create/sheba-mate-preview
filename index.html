@@ -179,7 +179,7 @@ button{cursor:pointer}
 .notificationCard p{margin:0;color:#526078;font-size:14px;line-height:1.45;white-space:pre-wrap}
 .notificationCard small{display:block;margin-top:8px;color:#8792a4}
 
-</style>
+.loginGate{position:fixed;inset:0;z-index:15000;display:none;align-items:center;justify-content:center;padding:22px;background:linear-gradient(145deg,#fffdf2,#eef5ff)}.loginGate.open{display:flex}.loginCard{width:min(100%,420px);padding:26px 22px;background:#fff;border-radius:22px;box-shadow:0 14px 45px #17345f24;text-align:center}.loginCard h2{color:#0745a9}.loginCard p{color:#5e6c83;line-height:1.5}.loginAction{width:100%;border:0;border-radius:28px;padding:14px;margin-top:10px;font-size:15px;font-weight:800;background:#0754bd;color:#fff}.guestAction{background:#edf3ff;color:#0754bd}.loginPhone{width:100%;padding:14px;border:1px solid #cbd6e8;border-radius:11px;font-size:16px;margin:12px 0}.loginLater{font-size:12px;color:#8a6c2d}</style>
 </head>
 <body>
 <div id="welcomeScreen" role="dialog" aria-label="Welcome to ShebaMate">
@@ -195,13 +195,13 @@ button{cursor:pointer}
 <h1 class="welcomeName"><span class="brandSheba">Sheba</span><span class="brandMate">Mate</span></h1>
 <div class="welcomeTag">YOUR HOME SERVICE PARTNER</div>
 <p class="welcomeLine">Your home deserves the best care.<br>Trusted services, right at your doorstep.</p>
-<button id="welcomeStart" type="button" onclick="document.getElementById('welcomeScreen').style.display='none'">Get Started&nbsp; →</button>
+<button id="welcomeStart" type="button" onclick="window.startShebaMate()">Get Started&nbsp; →</button>
 <div class="welcomeFoot">QUALITY CARE · EVERYDAY COMFORT</div>
 </div>
 </div>
 Preparing your latest ShebaMate experience…</div></div>
-<header id="logo">
-<button id="notificationBell" class="notificationBell" type="button" aria-label="Open notifications">🔔 <span id="notificationCount" class="notificationCount">0</span></button>
+<div id="loginGate" class="loginGate" role="dialog" aria-modal="true"><div class="loginCard"><h2>Welcome to ShebaMate</h2><p>Login will be available soon. You can continue as a guest and book services now.</p><div id="loginPhoneWrap" hidden><input id="loginPhone" class="loginPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile number"><p class="loginLater">OTP verification will be added later. No OTP will be sent now.</p><button type="button" class="loginAction" onclick="window.showLoginLaterInfo()">Continue</button></div><button id="loginOpenForm" type="button" class="loginAction" onclick="window.openLoginForm()">Login with mobile number</button><button type="button" class="loginAction guestAction" onclick="window.continueAsGuest()">Skip for now</button><p class="loginLater">You can book services without logging in.</p></div></div><header id="logo">
+<button id="accountLogin" type="button" onclick="window.openLoginGate()" style="position:absolute;left:15px;top:14px;border:1px solid #ffffff66;background:#ffffff20;color:#fff;border-radius:30px;padding:9px 12px">Login</button><button id="notificationBell" class="notificationBell" type="button" aria-label="Open notifications">🔔 <span id="notificationCount" class="notificationCount">0</span></button>
 <h1 class="headerBrandTitle"><span class="headerIconWrap"><svg class="shebaHouseIcon" viewBox="0 0 88 72" role="img" aria-label="ShebaMate S M monogram with simple traditional broom" xmlns="http://www.w3.org/2000/svg">
 <path d="M31 12C25 7 15 7 9 12C2 18 6 26 16 29L25 32C35 35 35 43 27 49C19 55 9 52 4 46" fill="none" stroke="#FF9933" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M36 51V15L49 34L62 15V51" fill="none" stroke="#000000" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
