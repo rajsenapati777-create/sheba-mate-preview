@@ -268,6 +268,7 @@ try {
       : defaultCategoryBannerMessages.slice();
     categoryBannerTextIndex = 0;
     renderBanners();
+    renderMotionBannerSlider();
     renderAds();
     renderCategoryBanner();
   }, (error) => console.error("ShebaMate banner listener failed", error));
@@ -358,6 +359,7 @@ window.addEventListener("shebaMateServicesLoaded", (event) => {
   services = event.detail;
   renderServices();
   renderBanners();
+  renderMotionBannerSlider();
   // Refresh saved-order photos when Firebase service photos finish loading.
   renderSavedBookingIds();
 });
@@ -389,11 +391,11 @@ document.getElementById("topBanner").innerHTML=b.image?
 `<div class="bannerText">${escapeHTML(b.title)}</div>`;
 document.getElementById("dots").innerHTML=banners.map((x,i)=>
 `<span class="dot ${i===current?'active':''}"></span>`).join("");
- renderMotionBannerSlider();
 }
 function nextBanner(){current=(current+1)%banners.length;renderBanners()}
 setInterval(nextBanner,4000);
 renderBanners();
+renderMotionBannerSlider();
 let activeCategory = "";
 let categories = [
  {key:"home",name:"Home",order:1},{key:"festival",name:"Festival",order:2},
