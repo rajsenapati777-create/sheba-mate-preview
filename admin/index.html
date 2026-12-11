@@ -153,11 +153,24 @@ small{color:#68758b}
 <div id="bookingRecords"><small>Loading customer bookings...</small></div>
 </section>
 <section id="locations">
-<h3>Service Location Management</h3>
-<label>Area Name</label><input placeholder="Enter service area">
-<button type="button">Add Area</button>
-<div class="item">Add · Edit · Enable/Disable · Remove service areas</div>
-<p><small>Customers will be informed when service is unavailable in their area.</small></p>
+<h3>📍 Location & Area-wise Service Management</h3>
+<p><small>Turn location restriction on or off. When ON, customers see only services enabled for their selected area. A service disabled globally in Services & Pricing stays unavailable in every area.</small></p>
+<button id="locationMasterToggle" type="button">Location Restriction: OFF</button>
+<p id="locationMasterMessage" role="status"><small>Loading location settings…</small></p>
+<div class="item">
+ <strong>Add a Service Area</strong>
+ <input id="newServiceAreaName" maxlength="60" placeholder="e.g. Andul, Uluberia, Santragachi">
+ <button id="addServiceAreaButton" type="button">＋ Add Area</button>
+ <p id="locationAreaMessage" role="status"></p>
+</div>
+<h4>Manage Areas</h4>
+<div id="serviceAreaRecords"><small>Loading areas…</small></div>
+<div id="areaServiceEditor" class="item" hidden>
+ <h4 id="areaServiceEditorTitle">Services available in this area</h4>
+ <p><small>Tick only the services that are available in this area. Global service OFF always overrides this list.</small></p>
+ <div id="areaServiceChoices"></div>
+ <p id="areaServiceMessage" role="status"></p>
+</div>
 </section>
 <section id="featuredServiceBanners">
 <h3>Popular Services Banner</h3>
@@ -431,6 +444,89 @@ function startDashboardLiveCounts() {
   });
 }
 
+let previewLocationConfig={enabled:false,areas:[]};
+let selectedLocationAreaId="";
+let locationSettingsUnsubscribe=null;
+const locationMasterToggle=document.getElementById("locationMasterToggle");
+const locationMasterMessage=document.getElementById("locationMasterMessage");
+const serviceAreaRecords=document.getElementById("serviceAreaRecords");
+const areaServiceEditor=document.getElementById("areaServiceEditor");
+const areaServiceChoices=document.getElementById("areaServiceChoices");
+const locationAreaMessage=document.getElementById("locationAreaMessage");
+function savePreviewLocationConfig(){
+ return setDoc(doc(db,"settings","previewLocationConfig"),{enabled:previewLocationConfig.enabled===true,areas:previewLocationConfig.areas,updatedAt:serverTimestamp()},{merge:true});
+}
+function renderPreviewLocationAreas(){
+ locationMasterToggle.textContent="Location Restriction: "+(previewLocationConfig.enabled?"ON":"OFF");
+ locationMasterToggle.style.background=previewLocationConfig.enabled?"#167044":"#64748b";
+ locationMasterMessage.textContent=previewLocationConfig.enabled?"ON: customers can book only services enabled in their selected area.":"OFF: area restrictions are bypassed; all globally enabled services remain available.";
+ document.getElementById("dashboardServiceAreas").textContent=String(previewLocationConfig.areas.filter(area=>area.enabled!==false).length);
+ serviceAreaRecords.replaceChildren();
+ if(!previewLocationConfig.areas.length){serviceAreaRecords.textContent="No service areas added yet.";areaServiceEditor.hidden=true;return;}
+ previewLocationConfig.areas.forEach(area=>{
+  const row=document.createElement("div");row.className="item";
+  const title=document.createElement("strong");title.textContent=area.name;
+  const status=document.createElement("p");status.textContent=area.enabled===false?"Disabled":"Enabled";
+  const manage=document.createElement("button");manage.type="button";manage.textContent="Manage Services";manage.addEventListener("click",()=>{selectedLocationAreaId=area.id;renderAreaServiceEditor();});
+  const toggle=document.createElement("button");toggle.type="button";toggle.textContent=area.enabled===false?"Enable Area":"Disable Area";toggle.addEventListener("click",async()=>{area.enabled=area.enabled===false;try{await savePreviewLocationConfig();}catch(error){locationAreaMessage.textContent="Save failed: "+(error.code||error.message);}});
+  const edit=document.createElement("button");edit.type="button";edit.textContent="Edit Name";edit.addEventListener("click",async()=>{const next=prompt("Edit area name:",area.name);if(next===null)return;const name=next.trim();if(!name)return alert("Area name cannot be empty.");if(previewLocationConfig.areas.some(item=>item.id!==area.id&&item.name.toLowerCase()===name.toLowerCase()))return alert("This area already exists.");area.name=name;try{await savePreviewLocationConfig();}catch(error){locationAreaMessage.textContent="Save failed: "+(error.code||error.message);}});
+  const remove=document.createElement("button");remove.type="button";remove.textContent="Delete";remove.style.background="#a52a2a";remove.addEventListener("click",async()=>{if(!confirm("Delete "+area.name+"? Existing bookings will not be changed."))return;previewLocationConfig.areas=previewLocationConfig.areas.filter(item=>item.id!==area.id);if(selectedLocationAreaId===area.id){selectedLocationAreaId="";areaServiceEditor.hidden=true;}try{await savePreviewLocationConfig();}catch(error){locationAreaMessage.textContent="Delete failed: "+(error.code||error.message);}});
+  row.append(title,status,manage,toggle,edit,remove);serviceAreaRecords.appendChild(row);
+ });
+}
+async function renderAreaServiceEditor(){
+ const area=previewLocationConfig.areas.find(item=>item.id===selectedLocationAreaId);
+ if(!area){areaServiceEditor.hidden=true;return;}
+ areaServiceEditor.hidden=false;
+ document.getElementById("areaServiceEditorTitle").textContent="Services available in "+area.name;
+ areaServiceChoices.textContent="Loading services…";
+ try{
+  const snapshot=await getDocs(collection(db,"services"));
+  areaServiceChoices.replaceChildren();
+  if(snapshot.empty){areaServiceChoices.textContent="No services found. Add services in Services & Pricing first.";return;}
+  snapshot.forEach(serviceDoc=>{
+   const service=serviceDoc.data();
+   const label=document.createElement("label");label.style.cssText="display:flex;align-items:center;gap:9px;padding:9px 4px;border-bottom:1px solid #e7ebf2;font-size:14px";
+   const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.cssText="width:18px;height:18px;margin:0;flex:none";
+   checkbox.checked=Array.isArray(area.serviceIds)&&area.serviceIds.includes(serviceDoc.id);
+   checkbox.disabled=service.enabled===false;
+   const text=document.createElement("span");text.textContent=(service.name||"Unnamed service")+(service.enabled===false?" · Globally OFF":"");
+   checkbox.addEventListener("change",async()=>{
+    const current=previewLocationConfig.areas.find(item=>item.id===selectedLocationAreaId);if(!current)return;
+    const ids=new Set(Array.isArray(current.serviceIds)?current.serviceIds:[]);
+    if(checkbox.checked)ids.add(serviceDoc.id);else ids.delete(serviceDoc.id);
+    current.serviceIds=[...ids];
+    try{await savePreviewLocationConfig();document.getElementById("areaServiceMessage").textContent="Saved ✓ "+(checkbox.checked?"Service enabled in this area.":"Service removed from this area.");}
+    catch(error){checkbox.checked=!checkbox.checked;document.getElementById("areaServiceMessage").textContent="Save failed: "+(error.code||error.message);}
+   });
+   label.append(checkbox,text);areaServiceChoices.appendChild(label);
+  });
+ }catch(error){areaServiceChoices.textContent="Could not load services: "+(error.code||error.message);}
+}
+locationMasterToggle.addEventListener("click",async()=>{
+ locationMasterToggle.disabled=true;const previous=previewLocationConfig.enabled;previewLocationConfig.enabled=!previous;
+ try{await savePreviewLocationConfig();locationMasterMessage.textContent="Saved ✓";}
+ catch(error){previewLocationConfig.enabled=previous;locationMasterMessage.textContent="Save failed: "+(error.code||error.message);}
+ finally{renderPreviewLocationAreas();locationMasterToggle.disabled=false;}
+});
+document.getElementById("addServiceAreaButton").addEventListener("click",async()=>{
+ const input=document.getElementById("newServiceAreaName");const name=input.value.trim();
+ if(!name){locationAreaMessage.textContent="Enter an area name first.";return;}
+ if(previewLocationConfig.areas.some(area=>area.name.toLowerCase()===name.toLowerCase())){locationAreaMessage.textContent="This area already exists.";return;}
+ const id="area_"+Date.now().toString(36);
+ previewLocationConfig.areas.push({id,name,enabled:true,serviceIds:[]});
+ try{await savePreviewLocationConfig();input.value="";locationAreaMessage.textContent="Area added. Now choose Manage Services and enable the available services.";selectedLocationAreaId=id;renderAreaServiceEditor();}
+ catch(error){previewLocationConfig.areas=previewLocationConfig.areas.filter(area=>area.id!==id);locationAreaMessage.textContent="Add failed: "+(error.code||error.message);}
+});
+function startPreviewLocationSettings(){
+ if(locationSettingsUnsubscribe)return;
+ locationSettingsUnsubscribe=onSnapshot(doc(db,"settings","previewLocationConfig"),snap=>{
+  const data=snap.exists()?snap.data():{};
+  previewLocationConfig={enabled:data.enabled===true,areas:Array.isArray(data.areas)?data.areas.map(area=>({...area,serviceIds:Array.isArray(area.serviceIds)?area.serviceIds:[]})):[]};
+  renderPreviewLocationAreas();
+  if(selectedLocationAreaId)renderAreaServiceEditor();
+ },error=>{locationMasterMessage.textContent="Could not load location settings: "+(error.code||error.message);});
+}
 function showAdmin(user) {
   const authorised = user && user.uid === ADMIN_UID &&
     user.email && user.email.toLowerCase() === ADMIN_EMAIL;
@@ -438,6 +534,7 @@ function showAdmin(user) {
   adminApp.hidden = !authorised;
   if (authorised) {
     startDashboardLiveCounts();
+    startPreviewLocationSettings();
     loadTickerGlowSetting();
     loadPreviewCartConfig();
      loadPricingTypes();
