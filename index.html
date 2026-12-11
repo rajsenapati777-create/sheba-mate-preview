@@ -142,6 +142,7 @@ button{cursor:pointer}
 .nav{position:sticky;bottom:0;background:white;display:flex;justify-content:space-around;padding:12px 2px;box-shadow:0 -3px 12px #cbd5e6;z-index:4}
 .nav span{text-align:center;font-size:12px;color:#16458d;font-weight:bold;cursor:pointer}
 .orderCard{border:1px solid #d6dfed;border-radius:12px;padding:12px;margin:10px 0}
+.orderSummaryGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.orderSummaryItem{background:#f3f6ff;border:1px solid #dce5f3;border-radius:12px;padding:10px 7px;text-align:center}.orderSummaryItem strong{display:block;font-size:21px;color:#0745a9}.orderSummaryItem span{display:block;font-size:10px;color:#52627c;font-weight:700;margin-top:4px}.orderStatusBadge{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff0a0;color:#594500;font-size:12px;font-weight:800;margin:5px 0}.orderStatusBadge.accepted{background:#e5f0ff;color:#0755a8}.orderStatusBadge.in-progress{background:#f0e8ff;color:#6534a5}.orderStatusBadge.completed{background:#e4f8eb;color:#147343}.orderStatusBadge.cancelled{background:#ffe8e8;color:#a42b2b}
 .status{display:inline-block;background:#fff0a0;padding:5px 9px;border-radius:15px;font-size:12px;font-weight:bold;margin-top:7px}
 .note{font-size:12px;color:#68778e;line-height:1.45}
 .bookingSuccessBox{margin:14px 0;padding:14px;border:1px solid #a8dfbf;border-left:5px solid #159653;border-radius:12px;background:#effbf3;color:#174d31}.bookingSuccessTitle{margin:0 0 10px;color:#087a43;font-size:17px;font-weight:800;line-height:1.4}.bookingSuccessId{display:block;margin:8px 0 12px;padding:11px 12px;border-radius:9px;background:#eaf2ff;border:1px solid #b9d2ff;color:#064bb5;font-size:18px;font-weight:900;letter-spacing:.4px;overflow-wrap:anywhere;user-select:all}
@@ -837,48 +838,82 @@ document.getElementById("notificationBell").addEventListener("click",()=>{
 document.getElementById("notificationClose").addEventListener("click",()=>document.getElementById("notificationInbox").classList.remove("open"));
 document.getElementById("notificationInbox").addEventListener("click",event=>{if(event.target.id==="notificationInbox")event.currentTarget.classList.remove("open");});
 
-function renderSavedBookingIds(){
+const orderStatusNames=["Pending","Accepted","In Progress","Completed","Cancelled"];
+function normalizeOrderStatus(value){
+ const status=String(value||"Pending").trim().toLowerCase();
+ if(status==="in progress"||status==="in-progress")return "In Progress";
+ const found=orderStatusNames.find(item=>item.toLowerCase()===status);
+ return found||"Pending";
+}
+function statusClassName(status){return status.toLowerCase().replace(/\\s+/g,"-");}
+async function renderSavedBookingIds(){
  const list=document.getElementById("myOrdersList");
+ if(!list)return;
  list.innerHTML="";
  const localOrders=load("sm2_orders",[]);
- if(!Array.isArray(localOrders)||!localOrders.length){
-  list.textContent="No saved bookings on this device yet.";
-  return;
- }
+ const orders=Array.isArray(localOrders)?localOrders.filter(order=>order&&order.id):[];
+ if(!orders.length){list.textContent="No saved bookings on this device yet.";return;}
  const heading=document.createElement("h3");
- heading.textContent="Your Saved Booking IDs";
+ heading.textContent="Your Orders Summary";
  list.appendChild(heading);
- localOrders.slice().reverse().forEach(order=>{
-  if(!order||!order.id)return;
-  const card=document.createElement("div");card.className="orderCard";
-  const bookedValue=String(order.serviceName || order.service || "").trim().replace(/\\s+/g," ").toLowerCase();
-  const matchedService=services
-   .slice()
-   .sort((a,b)=>String(b.name||"").length-String(a.name||"").length)
-   .find(service=>{
-    const serviceName=String(service.name||"").trim().replace(/\\s+/g," ").toLowerCase();
-    return serviceName && (bookedValue===serviceName || bookedValue.startsWith(serviceName+" - "));
-   });
-  if(matchedService?.image){
-   const photo=document.createElement("img");
-   photo.src=matchedService.image;
-   photo.alt=(matchedService.name||"Booked service")+" photo";
-   photo.loading="lazy";
-   photo.style.cssText="display:block;width:100%;max-width:180px;height:112px;object-fit:cover;border-radius:10px;margin:0 0 10px;";
-   card.appendChild(photo);
-  }
-  const idLine=document.createElement("p");
-  idLine.textContent="Booking ID: "+order.id;
-  const copy=document.createElement("button");copy.type="button";copy.className="primary";copy.textContent="Copy Booking ID";
-  copy.addEventListener("click",async()=>{
-   try{await navigator.clipboard.writeText(order.id);copy.textContent="Copied ✓";}
-   catch(error){window.prompt("Copy your Booking ID:",order.id);}
-  });
-  card.append(idLine,copy);
-  if(order.service){const service=document.createElement("p");service.textContent="Service: "+order.service;card.appendChild(service);}
-  if(order.date){const date=document.createElement("p");date.textContent="Date: "+order.date;card.appendChild(date);}
-  list.appendChild(card);
+ const summary=document.createElement("div");
+ summary.className="orderSummaryGrid";
+ const counts={};
+ orderStatusNames.forEach(status=>counts[status]=0);
+ orders.forEach(order=>{const status=normalizeOrderStatus(order.status);counts[status]=(counts[status]||0)+1;});
+ const total=document.createElement("div");total.className="orderSummaryItem";
+ const totalNumber=document.createElement("strong");totalNumber.textContent=String(orders.length);
+ const totalLabel=document.createElement("span");totalLabel.textContent="TOTAL ORDERS";
+ total.append(totalNumber,totalLabel);summary.appendChild(total);
+ orderStatusNames.forEach(status=>{
+  const item=document.createElement("div");item.className="orderSummaryItem";
+  const number=document.createElement("strong");number.textContent=String(counts[status]||0);
+  const label=document.createElement("span");label.textContent=status.toUpperCase();
+  item.append(number,label);summary.appendChild(item);
  });
+ list.appendChild(summary);
+ const cardsHost=document.createElement("div");cardsHost.id="savedOrderCards";list.appendChild(cardsHost);
+ orders.slice().reverse().forEach(order=>{
+  const card=document.createElement("div");card.className="orderCard";card.dataset.orderId=order.id;
+  const bookedValue=String(order.serviceName||order.service||"").trim().replace(/\\s+/g," ").toLowerCase();
+  const matchedService=services.slice().sort((a,b)=>String(b.name||"").length-String(a.name||"").length).find(service=>{
+   const serviceName=String(service.name||"").trim().replace(/\\s+/g," ").toLowerCase();
+   return serviceName&&(bookedValue===serviceName||bookedValue.startsWith(serviceName+" - "));
+  });
+  if(matchedService?.image){
+   const photo=document.createElement("img");photo.src=matchedService.image;photo.alt=(matchedService.name||"Booked service")+" photo";photo.loading="lazy";
+   photo.style.cssText="display:block;width:100%;max-width:180px;height:112px;object-fit:cover;border-radius:10px;margin:0 0 10px;";card.appendChild(photo);
+  }
+  const service=document.createElement("p");service.textContent="Service: "+(order.service||order.serviceName||"Service booking");card.appendChild(service);
+  if(order.date){const date=document.createElement("p");date.textContent="Date: "+order.date;card.appendChild(date);}
+  if(order.time){const time=document.createElement("p");time.textContent="Time: "+order.time;card.appendChild(time);}
+  const status=document.createElement("span");status.className="orderStatusBadge "+statusClassName(normalizeOrderStatus(order.status));status.textContent=normalizeOrderStatus(order.status);card.appendChild(status);
+  const idLine=document.createElement("p");idLine.textContent="Booking ID: "+order.id;card.appendChild(idLine);
+  const copy=document.createElement("button");copy.type="button";copy.className="primary";copy.textContent="Copy Booking ID";
+  copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.id);copy.textContent="Copied ✓";}catch(error){window.prompt("Copy your Booking ID:",order.id);}});
+  card.appendChild(copy);cardsHost.appendChild(card);
+ });
+ // Refresh each saved order's latest status from its public orderTracking document.
+ if(window.shebaMateFirebase?.db&&window.shebaMateFirebase.getDoc&&window.shebaMateFirebase.doc){
+  await Promise.all(orders.map(async order=>{
+   try{
+    const ref=window.shebaMateFirebase.doc(window.shebaMateFirebase.db,"orderTracking",order.id);
+    const snap=await window.shebaMateFirebase.getDoc(ref);
+    if(!snap.exists())return;
+    const latest=normalizeOrderStatus(snap.data().status);
+    order.status=latest;
+    const card=cardsHost.querySelector('[data-order-id="'+CSS.escape(order.id)+'"]');
+    const badge=card?.querySelector(".orderStatusBadge");
+    if(badge){badge.textContent=latest;badge.className="orderStatusBadge "+statusClassName(latest);}
+   }catch(error){console.warn("Could not refresh order status for",order.id,error);}
+  }));
+  try{localStorage.setItem("sm2_orders",JSON.stringify(localOrders));}catch(error){}
+  // Recalculate status totals after the latest statuses have been loaded.
+  const updatedCounts={};orderStatusNames.forEach(status=>updatedCounts[status]=0);
+  orders.forEach(order=>{const status=normalizeOrderStatus(order.status);updatedCounts[status]=(updatedCounts[status]||0)+1;});
+  const values=summary.querySelectorAll(".orderSummaryItem strong");
+  orderStatusNames.forEach((status,index)=>{if(values[index+1])values[index+1].textContent=String(updatedCounts[status]||0);});
+ }
 }
 async function showMyOrders(){
 const reference=document.getElementById("ordersReference").value.trim();
