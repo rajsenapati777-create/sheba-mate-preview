@@ -117,7 +117,7 @@ h2{color:#0745a9;font-size:21px;margin:23px 0 12px}
 .promoPosterDot.active{width:24px;background:#0757ce}
 @media(min-width:650px){.promoPosterButton{height:540px}}
 .motionBannerSection{grid-column:1/-1;width:100%;margin:12px auto 10px;overflow:hidden}
-.motionBannerViewport{display:flex;gap:11px;overflow-x:auto;padding:2px 7% 9px;scroll-snap-type:x mandatory;scroll-padding-inline:7%;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-y}
+.motionBannerViewport{display:flex;gap:11px;overflow-x:auto;padding:2px 7% 9px;scroll-snap-type:x mandatory;scroll-padding-inline:7%;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .motionBannerViewport::-webkit-scrollbar{display:none}
 .motionBannerSlide{position:relative;flex:0 0 86%;min-width:86%;height:148px;overflow:hidden;border-radius:17px;scroll-snap-align:center;background:linear-gradient(115deg,#08285d,#0876bd 62%,#e9782b);box-shadow:0 7px 18px #102b5022}
 .motionBannerSlide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -496,15 +496,27 @@ function renderMotionBannerSlider(){
 }
 function startMotionBannerAutoSlide(){
  if(window.shebaMateMotionBannerTimer)clearInterval(window.shebaMateMotionBannerTimer);
- window.shebaMateMotionBannerTimer=setInterval(()=>{
-  const viewport=document.getElementById("motionBannerViewport");
-  if(!viewport||viewport.scrollWidth<=viewport.clientWidth)return;
-  const slide=viewport.querySelector(".motionBannerSlide");
+ const viewport=document.getElementById("motionBannerViewport");
+ if(!viewport)return;
+ if(!viewport.dataset.manualSwipeReady){
+  const pause=()=>{if(window.shebaMateMotionBannerTimer){clearInterval(window.shebaMateMotionBannerTimer);window.shebaMateMotionBannerTimer=null;}};
+  const resume=()=>{if(window.shebaMateMotionBannerTimer)clearInterval(window.shebaMateMotionBannerTimer);window.shebaMateMotionBannerTimer=setInterval(advance,4500);};
+  viewport.addEventListener("pointerdown",pause,{passive:true});
+  viewport.addEventListener("pointerup",resume,{passive:true});
+  viewport.addEventListener("pointercancel",resume,{passive:true});
+  viewport.addEventListener("mouseleave",resume,{passive:true});
+  viewport.dataset.manualSwipeReady="true";
+ }
+ function advance(){
+  const active=document.getElementById("motionBannerViewport");
+  if(!active||active.scrollWidth<=active.clientWidth)return;
+  const slide=active.querySelector(".motionBannerSlide");
   if(!slide)return;
   const step=slide.getBoundingClientRect().width+11;
-  const max=viewport.scrollWidth-viewport.clientWidth;
-  viewport.scrollTo({left:viewport.scrollLeft+step>=max-4?0:viewport.scrollLeft+step,behavior:"smooth"});
- },4500);
+  const max=active.scrollWidth-active.clientWidth;
+  active.scrollTo({left:active.scrollLeft+step>=max-4?0:active.scrollLeft+step,behavior:"smooth"});
+ }
+ window.shebaMateMotionBannerTimer=setInterval(advance,4500);
 }
 function renderServices(){
  const container=document.getElementById("services");
