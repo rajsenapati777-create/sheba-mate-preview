@@ -193,6 +193,7 @@ Preparing your latest ShebaMate experience…</div></div>
 <button type="button" class="cat" onclick="filterCategory('other')"><b>🌴</b>Other</button>
 </div>
 <div class="categoryBanner" id="categoryBanner" hidden></div>
+<div id="featuredBannerMount"></div>
 <h2 id="servicesHeading">Our Services</h2>
 <div class="services" id="services"></div>
 <div id="serviceDetail" class="serviceDetail" role="dialog" aria-modal="true" aria-label="Service details"><div class="serviceDetailInner"><div class="serviceDetailBody"><button type="button" class="serviceDetailClose" onclick="closeServiceDetails()">✕ Close</button><div id="serviceDetailContent"></div></div></div></div>
@@ -387,6 +388,7 @@ document.getElementById("topBanner").innerHTML=b.image?
 `<div class="bannerText">${escapeHTML(b.title)}</div>`;
 document.getElementById("dots").innerHTML=banners.map((x,i)=>
 `<span class="dot ${i===current?'active':''}"></span>`).join("");
+ renderMotionBannerSlider();
 }
 function nextBanner(){current=(current+1)%banners.length;renderBanners()}
 setInterval(nextBanner,4000);
@@ -487,7 +489,7 @@ function renderServices(){
      <div class="info"><h3>${escapeHTML(s.name)}</h3>
      <div class="serviceCardBottom"><span class="serviceStarting">Starting at</span><strong class="price">₹${Number(s.price)||0}</strong><span class="serviceCardArrow" aria-hidden="true">↗</span></div></div>
     </div>`;
-    return card+(!activeCategory&&position===Math.min(7,visible.length-1)?renderPromoPosterCarousel()+renderMotionBannerSlider():"");
+    return card+(!activeCategory&&position===Math.min(7,visible.length-1)?renderPromoPosterCarousel():"");
   }).join("");
   if(!activeCategory)startMotionBannerAutoSlide();
  }
