@@ -821,10 +821,10 @@ function renderCustomerNotifications(){
  customerNotifications.forEach(item=>{
   const card=document.createElement("article");card.className="notificationCard"+(readIds.includes(item.id)?"":" unread");
   if(item.image){const image=document.createElement("img");image.src=item.image;image.alt="";image.loading="lazy";card.appendChild(image);}
-  const title=document.createElement("h3");title.textContent=item.title||"ShebaMate Update";
-  const message=document.createElement("p");message.textContent=item.message||"";
+  if(item.title){const title=document.createElement("h3");title.textContent=item.title;card.appendChild(title);}
+  if(item.message){const message=document.createElement("p");message.textContent=item.message;card.appendChild(message);}
   const date=document.createElement("small");date.textContent=item.createdAt?.toDate?item.createdAt.toDate().toLocaleString():"ShebaMate";
-  card.append(title,message,date);list.appendChild(card);
+  card.appendChild(date);list.appendChild(card);
  });
 }
 window.addEventListener("shebaMateNotificationsLoaded",event=>{customerNotifications=Array.isArray(event.detail)?event.detail:[];renderCustomerNotifications();});
