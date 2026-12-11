@@ -459,7 +459,7 @@ function renderPromoPosterCarousel(){
 function renderMotionBannerSlider(){
  const items=(Array.isArray(banners)?banners:[]).slice(0,4);
  if(!items.length)return "";
- const slides=items.map((banner,index)=>'<div class="motionBannerSlide">'+(banner.image?'<img src="'+escapeHTML(banner.image)+'" alt="" loading="lazy">':'')+'<span class="motionBannerText">'+escapeHTML(banner.title||"ShebaMate — Quality service at your doorstep")+'</span></div>').join("");
+ const slides=items.map((banner,index)=>'<div class="motionBannerSlide">'+(banner.image?'<img src="'+escapeHTML(banner.image)+'" alt="" loading="lazy">':'')+'</div>').join("");
  return '<section class="motionBannerSection" aria-label="Featured banners"><div class="motionBannerViewport" id="motionBannerViewport">'+slides+'</div></section>';
 }
 function startMotionBannerAutoSlide(){
