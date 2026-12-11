@@ -459,10 +459,13 @@ function renderPromoPosterCarousel(){
  return '<section class="promoPosterSection" aria-label="Explore our services"><h2 class="promoPosterHeading">Explore Our Services</h2><p class="promoPosterHint">Swipe to see more offers</p><div class="promoPosterViewport" id="promoPosterViewport">'+slides+'</div><div class="promoPosterDots" id="promoPosterDots">'+dots+'</div></section>';
 }
 function renderMotionBannerSlider(){
+ const mount=document.getElementById("featuredBannerMount");
+ if(!mount)return;
  const items=(Array.isArray(banners)?banners:[]).slice(0,4);
- if(!items.length)return "";
+ if(!items.length){mount.innerHTML="";return;}
  const slides=items.map((banner,index)=>'<div class="motionBannerSlide">'+(banner.image?'<img src="'+escapeHTML(banner.image)+'" alt="" loading="lazy">':'')+'</div>').join("");
- return '<section class="motionBannerSection" aria-label="Featured banners"><div class="motionBannerViewport" id="motionBannerViewport">'+slides+'</div></section>';
+ mount.innerHTML='<section class="motionBannerSection" aria-label="Featured banners"><div class="motionBannerViewport" id="motionBannerViewport">'+slides+'</div></section>';
+ startMotionBannerAutoSlide();
 }
 function startMotionBannerAutoSlide(){
  if(window.shebaMateMotionBannerTimer)clearInterval(window.shebaMateMotionBannerTimer);
