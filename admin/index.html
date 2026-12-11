@@ -89,7 +89,17 @@ small{color:#68758b}
 <label>Description</label><textarea id="serviceDescription" placeholder="Description visible to customers"></textarea>
 <label>Price (₹)</label><input id="servicePrice" type="number" min="0" placeholder="Enter price">
 <label>Pricing Type</label>
-<select id="servicePricingType"><option>Fixed Price</option><option>Monthly</option><option>Per Minute</option><option>Per Hour</option><option>Percentage</option></select>
+<select id="servicePricingType"><option>Fixed Price</option></select>
+<div class="item" style="margin:8px 0 14px">
+ <strong>Manage Pricing Types</strong>
+ <p><small>Add your own labels, rename them, or delete them. Example: 1 BHK Flat, 2 BHK Flat, Per Hour.</small></p>
+ <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+  <input id="newPricingTypeName" maxlength="40" placeholder="Write a new pricing type" style="flex:1;min-width:170px;margin:5px 0">
+  <button id="addPricingTypeButton" type="button">＋ Add</button>
+ </div>
+ <div id="pricingTypeRecords"></div>
+ <p id="pricingTypeMessage" role="status">Loading pricing types…</p>
+</div>
 <label><input id="serviceQuantityControl" type="checkbox"> Enable Plus (+) / Minus (−) for this service</label>
 <label for="serviceMaxQuantity">Maximum quantity for this service</label><input id="serviceMaxQuantity" type="number" min="1" max="99" step="1" value="5">
 <p><small>Turn this on only for services that customers may add more than once. If off, the service can be added only once.</small></p>
@@ -285,6 +295,63 @@ const tickerGlowMessage = document.getElementById("tickerGlowMessage");
 async function loadTickerGlowSetting(){try{const snap=await getDoc(doc(db,"settings","tickerGlow"));tickerGlowEnabled=!snap.exists()||snap.data().enabled!==false;renderTickerGlowToggle();}catch(error){tickerGlowMessage.textContent="Could not load setting: "+(error.code||error.message);}}
 function renderTickerGlowToggle(){tickerGlowToggle.textContent=tickerGlowEnabled?"Glow Light: ON":"Glow Light: OFF";tickerGlowToggle.style.background=tickerGlowEnabled?"#c2185b":"#64748b";tickerGlowToggle.style.color="#fff";tickerGlowMessage.textContent=tickerGlowEnabled?"Ruby glow is enabled on the customer ticker.":"Ruby glow is disabled; plain yellow ticker remains."}
 
+const defaultPricingTypes=["Fixed Price","Monthly","Per Minute","Per Hour","Percentage"];
+let pricingTypes=[...defaultPricingTypes];
+const pricingTypeSelect=document.getElementById("servicePricingType");
+const pricingTypeRecords=document.getElementById("pricingTypeRecords");
+const pricingTypeMessage=document.getElementById("pricingTypeMessage");
+function syncPricingTypeSelect(currentValue){
+ const selected=currentValue!==undefined?String(currentValue):pricingTypeSelect.value;
+ pricingTypeSelect.innerHTML="";
+ const values=[...pricingTypes];
+ if(selected&&!values.includes(selected))values.push(selected);
+ values.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;pricingTypeSelect.appendChild(option);});
+ if(selected&&values.includes(selected))pricingTypeSelect.value=selected;
+}
+function renderPricingTypes(){
+ syncPricingTypeSelect();
+ pricingTypeRecords.innerHTML="";
+ if(!pricingTypes.length){pricingTypeRecords.textContent="No pricing types. Add one above.";return;}
+ pricingTypes.forEach((name,index)=>{
+  const row=document.createElement("div");row.className="item";row.style.cssText="display:flex;gap:7px;align-items:center;flex-wrap:wrap";
+  const input=document.createElement("input");input.value=name;input.maxLength=40;input.setAttribute("aria-label","Pricing type name");input.style.cssText="flex:1;min-width:130px;margin:0";
+  const save=document.createElement("button");save.type="button";save.textContent="Save";
+  save.addEventListener("click",async()=>{
+   const next=input.value.trim();
+   if(!next){pricingTypeMessage.textContent="Enter a name.";return;}
+   if(pricingTypes.some((value,i)=>i!==index&&value.toLowerCase()===next.toLowerCase())){pricingTypeMessage.textContent="This pricing type already exists.";return;}
+   const updated=[...pricingTypes];updated[index]=next;await persistPricingTypes(updated);
+  });
+  const remove=document.createElement("button");remove.type="button";remove.textContent="Delete";remove.style.background="#a83232";
+  remove.addEventListener("click",async()=>{
+   if(!confirm("Delete pricing type '"+name+"' from the available list? Existing services keep their saved type."))return;
+   await persistPricingTypes(pricingTypes.filter((value,i)=>i!==index));
+  });
+  row.append(input,save,remove);pricingTypeRecords.appendChild(row);
+ });
+}
+async function persistPricingTypes(next){
+ const button=document.getElementById("addPricingTypeButton");button.disabled=true;
+ try{
+  await setDoc(doc(db,"settings","pricingTypesPreview"),{items:next,updatedAt:serverTimestamp()});
+  pricingTypes=next;renderPricingTypes();pricingTypeMessage.textContent="Pricing types saved ✓";
+ }catch(error){pricingTypeMessage.textContent="Save failed: "+(error.code||error.message||"unknown error");}
+ finally{button.disabled=false;}
+}
+async function loadPricingTypes(){
+ try{
+  const snap=await getDoc(doc(db,"settings","pricingTypesPreview"));
+  if(snap.exists()&&Array.isArray(snap.data().items))pricingTypes=snap.data().items.map(value=>String(value).trim()).filter(Boolean).slice(0,100);
+  renderPricingTypes();pricingTypeMessage.textContent="Pricing types loaded.";
+ }catch(error){renderPricingTypes();pricingTypeMessage.textContent="Could not load pricing types: "+(error.code||error.message);}
+}
+document.getElementById("addPricingTypeButton").addEventListener("click",async()=>{
+ const input=document.getElementById("newPricingTypeName"),name=input.value.trim();
+ if(!name){pricingTypeMessage.textContent="Write a pricing type first.";return;}
+ if(pricingTypes.some(value=>value.toLowerCase()===name.toLowerCase())){pricingTypeMessage.textContent="This pricing type already exists.";return;}
+ await persistPricingTypes([...pricingTypes,name]);input.value="";
+});
+
 let previewCartConfig={quantityControl:true,maxQuantity:5,minimumOrder:200};
 const cartQuantityToggle=document.getElementById("cartQuantityToggle");
 const cartMinimumOrder=document.getElementById("cartMinimumOrder");
@@ -373,6 +440,7 @@ function showAdmin(user) {
     startDashboardLiveCounts();
     loadTickerGlowSetting();
     loadPreviewCartConfig();
+     loadPricingTypes();
      startNotificationAdmin();
     loadCategoryBannerEffects();
     loadAdminServices();
@@ -636,7 +704,7 @@ function resetServiceForm() {
   editingServiceId = null;
   ["serviceName","serviceDescription","servicePrice","serviceImage","serviceDetailImages","serviceCovered","serviceNotCovered"].forEach(id => document.getElementById(id).value = "");
   document.getElementById("serviceCategory").value = "";
-  document.getElementById("servicePricingType").value = "Fixed Price";
+  syncPricingTypeSelect("Fixed Price");
   document.getElementById("serviceQuantityControl").checked = false;
   document.getElementById("serviceMaxQuantity").value = "5";
   for (let i = 1; i <= 3; i++) { document.getElementById("serviceOptionName" + i).value = ""; document.getElementById("serviceOptionPrice" + i).value = ""; }
@@ -654,7 +722,7 @@ async function loadAdminServices() {
       const title = document.createElement("strong"); title.textContent = item.name || "Unnamed service";
       const details = document.createElement("p"); details.textContent = (item.category || item.categoryKey || "") + " · ₹" + (Number(item.price) || 0) + " · " + (item.pricingType || "Fixed Price") + " · Quantity: " + (item.quantityControl === true ? "Plus/Minus ON (max " + (Number(item.maxQuantity)||5) + ")" : "Plus/Minus OFF (once)") + " · Detail photos: " + (Array.isArray(item.serviceImages) ? item.serviceImages.length : 0) + " · " + (item.enabled === false ? "Disabled" : "Enabled");
       const edit = document.createElement("button"); edit.type = "button"; edit.textContent = "Edit";
-      edit.addEventListener("click", () => { editingServiceId = serviceDoc.id; document.getElementById("serviceName").value = item.name || ""; document.getElementById("serviceCategory").value = item.categoryKey || ""; document.getElementById("serviceDescription").value = item.description || ""; document.getElementById("servicePrice").value = Number(item.price) || 0; document.getElementById("servicePricingType").value = item.pricingType || "Fixed Price"; document.getElementById("serviceQuantityControl").checked = item.quantityControl === true; document.getElementById("serviceMaxQuantity").value = Math.max(1,Math.min(99,Number(item.maxQuantity)||5)); for (let i = 1; i <= 3; i++) { const option = (Array.isArray(item.options) ? item.options : [])[i - 1] || {}; document.getElementById("serviceOptionName" + i).value = option.name || ""; document.getElementById("serviceOptionPrice" + i).value = option.price ?? ""; } document.getElementById("serviceImage").value = ""; document.getElementById("serviceDetailImages").value = ""; document.getElementById("serviceCovered").value = Array.isArray(item.covered) ? item.covered.join("\n") : ""; document.getElementById("serviceNotCovered").value = Array.isArray(item.notCovered) ? item.notCovered.join("\n") : ""; addServiceButton.textContent = "Save Changes"; cancelServiceEditButton.hidden = false; serviceMessage.textContent = "Editing service. Choose a photo only to replace the current one."; document.getElementById("services").scrollIntoView({behavior:"smooth"}); });
+      edit.addEventListener("click", () => { editingServiceId = serviceDoc.id; document.getElementById("serviceName").value = item.name || ""; document.getElementById("serviceCategory").value = item.categoryKey || ""; document.getElementById("serviceDescription").value = item.description || ""; document.getElementById("servicePrice").value = Number(item.price) || 0; syncPricingTypeSelect(item.pricingType || "Fixed Price"); document.getElementById("serviceQuantityControl").checked = item.quantityControl === true; document.getElementById("serviceMaxQuantity").value = Math.max(1,Math.min(99,Number(item.maxQuantity)||5)); for (let i = 1; i <= 3; i++) { const option = (Array.isArray(item.options) ? item.options : [])[i - 1] || {}; document.getElementById("serviceOptionName" + i).value = option.name || ""; document.getElementById("serviceOptionPrice" + i).value = option.price ?? ""; } document.getElementById("serviceImage").value = ""; document.getElementById("serviceDetailImages").value = ""; document.getElementById("serviceCovered").value = Array.isArray(item.covered) ? item.covered.join("\n") : ""; document.getElementById("serviceNotCovered").value = Array.isArray(item.notCovered) ? item.notCovered.join("\n") : ""; addServiceButton.textContent = "Save Changes"; cancelServiceEditButton.hidden = false; serviceMessage.textContent = "Editing service. Choose a photo only to replace the current one."; document.getElementById("services").scrollIntoView({behavior:"smooth"}); });
       const toggle = document.createElement("button"); toggle.type = "button"; toggle.textContent = item.enabled === false ? "Enable" : "Disable";
       toggle.addEventListener("click", async () => { try { await updateDoc(doc(db, "services", serviceDoc.id), { enabled: item.enabled === false, updatedAt: serverTimestamp() }); await loadAdminServices(); } catch (error) { serviceMessage.textContent = error.code || error.message; } });
       const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Remove";
