@@ -158,18 +158,13 @@ small{color:#68758b}
 <button id="locationMasterToggle" type="button">Location Restriction: OFF</button>
 <p id="locationMasterMessage" role="status"><small>Loading location settings…</small></p>
 <div class="item">
- <strong>Add a Service Area from Government Directory</strong>
- <label for="lgdStateSelect">State / Union Territory</label>
- <select id="lgdStateSelect"><option value="">Loading states…</option></select>
- <label for="lgdDistrictSelect">District</label>
- <select id="lgdDistrictSelect" disabled><option value="">Choose district</option></select>
- <label for="lgdBlockSelect">Block / Sub-district</label>
- <select id="lgdBlockSelect" disabled><option value="">Choose block / sub-district</option></select>
- <button id="addServiceAreaButton" type="button" disabled>＋ Add Selected Block</button>
- <p><small>Names are loaded from India's Local Government Directory (LGD). Add a block once, then manage its services and ON/OFF status below. PIN code is not used.</small></p>
- <p id="lgdDataMessage" role="status">Loading the free LGD location directory…</p>
+ <strong>Add a Service Area</strong>
+ <input id="newServiceAreaDistrict" maxlength="60" placeholder="District (e.g. Howrah)">
+ <input id="newServiceAreaCity" maxlength="60" placeholder="City / Block (e.g. Uluberia)">
+ <input id="newServiceAreaName" maxlength="60" placeholder="Area / Locality (e.g. Bauria, Fuleswar)">
+ <button id="addServiceAreaButton" type="button">＋ Add Area</button>
+ <p><small>District, city/block and locality are searchable separately. At least one name is required.</small></p>
  <p id="locationAreaMessage" role="status"></p>
- <small>Source: Ministry of Panchayati Raj — Local Government Directory (LGD). Data mirror API: india-lgd-index-api.vercel.app.</small>
 </div>
 <h4>Manage Areas</h4>
 <div id="serviceAreaRecords"><small>Loading areas…</small></div>
@@ -518,85 +513,18 @@ locationMasterToggle.addEventListener("click",async()=>{
  catch(error){previewLocationConfig.enabled=previous;locationMasterMessage.textContent="Save failed: "+(error.code||error.message);}
  finally{renderPreviewLocationAreas();locationMasterToggle.disabled=false;}
 });
-const LGD_API="https://india-lgd-index-api.vercel.app/v1";
-const lgdStateSelect=document.getElementById("lgdStateSelect");
-const lgdDistrictSelect=document.getElementById("lgdDistrictSelect");
-const lgdBlockSelect=document.getElementById("lgdBlockSelect");
-const lgdDataMessage=document.getElementById("lgdDataMessage");
-const addServiceAreaButton=document.getElementById("addServiceAreaButton");
-let lgdStates=[],lgdDistricts=[],lgdBlocks=[];
-async function loadLgdList(url){
- const response=await fetch(url,{headers:{Accept:"application/json"}});
- if(!response.ok)throw new Error("Directory service returned "+response.status);
- const json=await response.json();
- if(!json.success||!Array.isArray(json.data))throw new Error("Directory data is unavailable.");
- return json.data;
-}
-function optionList(select,items,placeholder,labelField="name"){
- select.replaceChildren(new Option(placeholder,""));
- items.forEach(item=>select.add(new Option(item[labelField]||item.name||"",String(item.code??item.lgdCode??""))));
-}
-async function loadLgdStates(){
- try{
-  lgdDataMessage.textContent="Loading official state and district names…";
-  lgdStates=await loadLgdList(LGD_API+"/states");
-  optionList(lgdStateSelect,lgdStates,"Choose state / UT","name");
-  lgdStateSelect.disabled=false;
-  lgdDataMessage.textContent="Directory ready. Select a state, district and block.";
- }catch(error){
-  lgdStateSelect.innerHTML='<option value="">Directory unavailable</option>';
-  lgdDataMessage.textContent="Could not load location directory. Check internet and reload. "+error.message;
- }
-}
-lgdStateSelect.addEventListener("change",async()=>{
- lgdDistrictSelect.disabled=true;lgdBlockSelect.disabled=true;addServiceAreaButton.disabled=true;
- lgdDistrictSelect.innerHTML='<option value="">Loading districts…</option>';lgdBlockSelect.innerHTML='<option value="">Choose block / sub-district</option>';
- const state=lgdStates.find(x=>String(x.code??x.lgdCode)===lgdStateSelect.value);if(!state)return;
- try{
-  lgdDistricts=await loadLgdList(LGD_API+"/districts?state="+encodeURIComponent(lgdStateSelect.value));
-  optionList(lgdDistrictSelect,lgdDistricts,"Choose district");lgdDistrictSelect.disabled=false;
-  lgdDataMessage.textContent="Choose a district to load its blocks and sub-districts.";
- }catch(error){lgdDataMessage.textContent="District list failed: "+error.message;}
+document.getElementById("addServiceAreaButton").addEventListener("click",async()=>{
+ const district=document.getElementById("newServiceAreaDistrict").value.trim();
+ const city=document.getElementById("newServiceAreaCity").value.trim();
+ const input=document.getElementById("newServiceAreaName");const name=input.value.trim();
+ if(!district&&!city&&!name){locationAreaMessage.textContent="Enter a district, city/block or area name.";return;}
+ const duplicate=previewLocationConfig.areas.some(area=>[area.district,area.city,area.name].map(v=>String(v||"").trim().toLowerCase()).join("|")===[district,city,name].map(v=>v.toLowerCase()).join("|"));
+ if(duplicate){locationAreaMessage.textContent="This exact location already exists.";return;}
+ const id="area_"+Date.now().toString(36);
+ previewLocationConfig.areas.push({id,name,city,district,enabled:true,serviceIds:[]});
+ try{await savePreviewLocationConfig();document.getElementById("newServiceAreaDistrict").value="";document.getElementById("newServiceAreaCity").value="";input.value="";locationAreaMessage.textContent="Location added. Now choose Manage Services and enable the available services.";selectedLocationAreaId=id;renderPreviewLocationAreas();renderAreaServiceEditor();}
+ catch(error){previewLocationConfig.areas=previewLocationConfig.areas.filter(area=>area.id!==id);locationAreaMessage.textContent="Add failed: "+(error.code||error.message);}
 });
-lgdDistrictSelect.addEventListener("change",async()=>{
- lgdBlockSelect.disabled=true;addServiceAreaButton.disabled=true;
- lgdBlockSelect.innerHTML='<option value="">Loading blocks…</option>';
- if(!lgdDistrictSelect.value)return;
- try{
-  const [blocks,subdistricts]=await Promise.all([
-   loadLgdList(LGD_API+"/blocks?district="+encodeURIComponent(lgdDistrictSelect.value)),
-   loadLgdList(LGD_API+"/subdistricts?district="+encodeURIComponent(lgdDistrictSelect.value))
-  ]);
-  const seen=new Set();lgdBlocks=[...blocks,...subdistricts].filter(x=>{const k=String(x.code??x.lgdCode);if(seen.has(k))return false;seen.add(k);return true;});
-  optionList(lgdBlockSelect,lgdBlocks,"Choose block / sub-district");lgdBlockSelect.disabled=false;
-  lgdDataMessage.textContent=lgdBlocks.length+" block / sub-district entries loaded.";
- }catch(error){lgdBlockSelect.innerHTML='<option value="">Could not load blocks</option>';lgdDataMessage.textContent="Block list failed: "+error.message;}
-});
-lgdBlockSelect.addEventListener("change",()=>{addServiceAreaButton.disabled=!lgdBlockSelect.value;});
-addServiceAreaButton.addEventListener("click",async()=>{
- const state=lgdStates.find(x=>String(x.code??x.lgdCode)===lgdStateSelect.value);
- const district=lgdDistricts.find(x=>String(x.code??x.lgdCode)===lgdDistrictSelect.value);
- const block=lgdBlocks.find(x=>String(x.code??x.lgdCode)===lgdBlockSelect.value);
- if(!state||!district||!block){locationAreaMessage.textContent="Select state, district and block first.";return;}
- const stateName=state.name||state.stateNameEnglish||"";
- const districtName=district.name||district.districtNameEnglish||"";
- const blockName=block.name||block.blockNameEnglish||block.subdistrictNameEnglish||"";
- const districtLabel=districtName+" ("+stateName+")";
- const duplicate=previewLocationConfig.areas.some(area=>String(area.blockCode||"")===String(block.code??block.lgdCode)&&String(area.district||"")===districtLabel);
- if(duplicate){locationAreaMessage.textContent="This block is already added.";return;}
- const id="lgd_"+String(block.code??block.lgdCode)+"_"+Date.now().toString(36);
- const area={id,name:blockName,city:blockName,district:districtLabel,state:stateName,blockCode:String(block.code??block.lgdCode),enabled:true,serviceIds:[]};
- previewLocationConfig.areas.push(area);
- try{
-  await savePreviewLocationConfig();
-  locationAreaMessage.textContent=blockName+" added. Now choose Manage Services to enable services for this block.";
-  selectedLocationAreaId=id;renderPreviewLocationAreas();renderAreaServiceEditor();
- }catch(error){
-  previewLocationConfig.areas=previewLocationConfig.areas.filter(item=>item.id!==id);
-  locationAreaMessage.textContent="Add failed: "+(error.code||error.message);
- }
-});
-loadLgdStates();
 function startPreviewLocationSettings(){
  try{
   const data=JSON.parse(localStorage.getItem("sm_preview_location_config")||"{}");
