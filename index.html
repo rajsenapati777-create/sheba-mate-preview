@@ -804,12 +804,9 @@ function renderShebaCart(){
  if(totalEl)totalEl.innerHTML='<span>Total</span><span>₹'+total+'</span>';
  const notice=document.getElementById("smCartNotice");
  const min=Math.max(0,Number(smCartConfig.minimumOrder)||0);
- if(notice){
-  if(count>0&&total<min){notice.style.display="block";notice.textContent="⚠️ Minimum order amount is ₹"+min+". Add services worth ₹"+(min-total)+" more to place your order."}
-  else{notice.style.display="none";notice.textContent=""}
- }
+ if(notice){notice.style.display="none";notice.textContent="";}
  const place=document.getElementById("smPlaceOrder");
- if(place){place.disabled=!count||total<min;place.style.opacity=place.disabled?".5":"1";place.style.cursor=place.disabled?"not-allowed":"pointer"}
+ if(place){place.disabled=!count;place.style.opacity=place.disabled?".5":"1";place.style.cursor=place.disabled?"not-allowed":"pointer"}
 }
 function openShebaCart(){document.getElementById("smCartModal").classList.add("open");renderShebaCart();document.body.style.overflow="hidden"}
 function closeShebaCart(){document.getElementById("smCartModal").classList.remove("open");document.body.style.overflow=""}
@@ -840,7 +837,13 @@ function changeShebaCartQty(index,delta){
 }
 function proceedShebaCartOrder(){
  const total=smCartTotal(),min=Math.max(0,Number(smCartConfig.minimumOrder)||0);
- if(!smCart.length||total<min){renderShebaCart();return}
+ if(!smCart.length){renderShebaCart();return}
+ if(total<min){
+  renderShebaCart();
+  const notice=document.getElementById("smCartNotice");
+  if(notice){notice.style.display="block";notice.textContent="⚠️ Minimum order amount is ₹"+min+". Add services worth ₹"+(min-total)+" more to place your order."}
+  return;
+ }
  const summary=smCart.map(item=>item.name+(item.optionName!=="Standard"?" - "+item.optionName:"")+" × "+item.quantity+" (₹"+(item.price*item.quantity)+")").join("; ");
  const choice=document.getElementById("serviceChoice");
  choice.innerHTML='<option value="'+escapeHTML(summary)+'">'+escapeHTML(summary)+'</option>';
