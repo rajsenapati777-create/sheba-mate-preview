@@ -853,38 +853,6 @@ async function renderSavedBookingIds(){
  const localOrders=load("sm2_orders",[]);
  const orders=Array.isArray(localOrders)?localOrders.filter(order=>order&&order.id):[];
  if(!orders.length){list.textContent="No saved bookings on this device yet.";return;}
- const heading=document.createElement("h3");
- heading.textContent="Your Orders Summary";
- list.appendChild(heading);
- const summary=document.createElement("div");
- summary.className="orderSummaryGrid";
- const todayKey=new Date().toDateString();
- const todayCount=orders.filter(order=>{
-  if(!order.savedAt)return false;
-  const created=new Date(order.savedAt);
-  return !Number.isNaN(created.getTime())&&created.toDateString()===todayKey;
- }).length;
- const today=document.createElement("div");today.className="orderSummaryItem";
- const todayNumber=document.createElement("strong");todayNumber.textContent=String(todayCount);
- const todayLabel=document.createElement("span");todayLabel.textContent="TODAY'S ORDERS";
- today.append(todayNumber,todayLabel);
- const total=document.createElement("div");total.className="orderSummaryItem";
- const totalNumber=document.createElement("strong");totalNumber.textContent=String(orders.length);
- const totalLabel=document.createElement("span");totalLabel.textContent="TOTAL ORDERS";
- total.append(totalNumber,totalLabel);
- summary.append(today,total);list.appendChild(summary);
- const statusSummary=document.createElement("div");
- statusSummary.className="orderSummaryGrid orderStatusSummary";
- const counts={};
- orderStatusNames.forEach(status=>counts[status]=0);
- orders.forEach(order=>{const status=normalizeOrderStatus(order.status);counts[status]=(counts[status]||0)+1;});
- orderStatusNames.forEach(status=>{
-  const item=document.createElement("div");item.className="orderSummaryItem";
-  const number=document.createElement("strong");number.textContent=String(counts[status]||0);
-  const label=document.createElement("span");label.textContent=status.toUpperCase();
-  item.append(number,label);statusSummary.appendChild(item);
- });
- list.appendChild(statusSummary);
  const cardsHost=document.createElement("div");cardsHost.id="savedOrderCards";list.appendChild(cardsHost);
  orders.slice().reverse().forEach(order=>{
   const card=document.createElement("div");card.className="orderCard";card.dataset.orderId=order.id;
@@ -921,11 +889,7 @@ async function renderSavedBookingIds(){
    }catch(error){console.warn("Could not refresh order status for",order.id,error);}
   }));
   try{localStorage.setItem("sm2_orders",JSON.stringify(localOrders));}catch(error){}
-  // Recalculate status totals after the latest statuses have been loaded.
-  const updatedCounts={};orderStatusNames.forEach(status=>updatedCounts[status]=0);
-  orders.forEach(order=>{const status=normalizeOrderStatus(order.status);updatedCounts[status]=(updatedCounts[status]||0)+1;});
-  const statusValues=statusSummary.querySelectorAll(".orderSummaryItem strong");
-  orderStatusNames.forEach((status,index)=>{if(statusValues[index])statusValues[index].textContent=String(updatedCounts[status]||0);});
+
  }
 }
 async function showMyOrders(){
