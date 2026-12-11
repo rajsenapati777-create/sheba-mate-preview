@@ -244,6 +244,11 @@ Preparing your latest ShebaMate experience…</div></div>
 <div class="banner" id="topBanner"></div>
 <div class="dots" id="dots"></div>
 <div class="ticker rubyGlow"><span id="tickerText">✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨</span><span class="tickerFestiveFlowers" aria-hidden="true"><i>🌺</i><i>🌸</i></span><span class="tickerFestiveLights" aria-hidden="true"></span></div>
+<section id="customerLocationPanel" style="display:none;margin:14px 0;padding:14px;background:#fff;border:1px solid #dce5f3;border-radius:15px;box-shadow:0 3px 12px #d0d9e9">
+ <label for="customerAreaSelect" style="display:block;font-weight:800;color:#173b70;margin-bottom:7px">📍 Select your service area</label>
+ <select id="customerAreaSelect" style="width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:10px;font-size:15px"><option value="">Choose your area</option></select>
+ <p id="customerAreaMessage" style="margin:3px 0 0;color:#68778e;font-size:12px;line-height:1.45">Services shown depend on your selected area.</p>
+</section>
 <h2>Our Categories</h2>
 <div class="categories" id="categoryButtons">
 <button type="button" class="cat" onclick="filterCategory('home')"><b>🏠</b>Home</button>
@@ -313,6 +318,9 @@ try {
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   const db = getFirestore(app);
   window.shebaMateFirebase = { app, db, addDoc, collection, serverTimestamp, doc, getDoc };
+  onSnapshot(doc(db,"settings","previewLocationConfig"), snap=>{
+    window.dispatchEvent(new CustomEvent("shebaMateLocationConfigLoaded",{detail:snap.exists()?snap.data():{enabled:false,areas:[]}}));
+  },error=>{console.error("Preview location settings listener failed",error);});
    onSnapshot(doc(db,"settings","cartConfigPreview"), snap=>{window.dispatchEvent(new CustomEvent("shebaMateCartConfigLoaded",{detail:snap.exists()?snap.data():{}}));},error=>console.error("Cart settings listener failed",error));
    onSnapshot(doc(db,"settings","tickerGlow"), (glowDoc) => { const ticker=document.querySelector(".ticker"); if(ticker) ticker.classList.toggle("rubyGlow", !glowDoc.exists() || glowDoc.data().enabled !== false); }, error => console.error("Ticker glow setting listener failed",error));
    onSnapshot(collection(db,"notifications"), (notificationSnapshot) => {
@@ -472,6 +480,37 @@ setInterval(nextBanner,4000);
 renderBanners();
 renderMotionBannerSlider();
 let activeCategory = "";
+let locationConfig = {enabled:false,areas:[]};
+let selectedAreaId = "";
+try{selectedAreaId=localStorage.getItem("sm_preview_area_id")||"";}catch(error){}
+function isServiceAvailableInSelectedArea(service){
+ if(!locationConfig.enabled)return true;
+ const area=locationConfig.areas.find(item=>item.id===selectedAreaId&&item.enabled!==false);
+ return !!(area&&Array.isArray(area.serviceIds)&&service.id&&area.serviceIds.includes(service.id));
+}
+function renderCustomerLocationSelector(){
+ const panel=document.getElementById("customerLocationPanel");
+ const select=document.getElementById("customerAreaSelect");
+ const message=document.getElementById("customerAreaMessage");
+ if(!panel||!select||!message)return;
+ panel.style.display=locationConfig.enabled?"block":"none";
+ if(!locationConfig.enabled){selectedAreaId="";try{localStorage.removeItem("sm_preview_area_id");}catch(error){}return;}
+ const areas=locationConfig.areas.filter(area=>area.enabled!==false);
+ select.innerHTML='<option value="">Choose your area</option>'+areas.map(area=>'<option value="'+escapeHTML(area.id)+'">'+escapeHTML(area.name)+'</option>').join("");
+ if(areas.some(area=>area.id===selectedAreaId))select.value=selectedAreaId;else selectedAreaId="";
+ message.textContent=selectedAreaId?"Showing services available in "+(areas.find(area=>area.id===selectedAreaId)?.name||"your area")+".":"Please select your area to see available services.";
+}
+document.getElementById("customerAreaSelect")?.addEventListener("change",event=>{
+ selectedAreaId=event.target.value;
+ try{if(selectedAreaId)localStorage.setItem("sm_preview_area_id",selectedAreaId);else localStorage.removeItem("sm_preview_area_id");}catch(error){}
+ renderCustomerLocationSelector();
+ renderServices();
+});
+window.addEventListener("shebaMateLocationConfigLoaded",event=>{
+ locationConfig={enabled:event.detail?.enabled===true,areas:Array.isArray(event.detail?.areas)?event.detail.areas:[]};
+ renderCustomerLocationSelector();
+ renderServices();
+});
 let categories = [
  {key:"home",name:"Home",order:1},{key:"festival",name:"Festival",order:2},
  {key:"cleaning",name:"Cleaning",order:3},{key:"painter",name:"Painter",order:4},
@@ -491,12 +530,13 @@ function normalizeCategoryValue(value){
     .trim();
 }
 function getFilteredServices(){
-  if (!activeCategory) return services.map((service, index) => ({ service, index }));
+  const available = services.map((service,index)=>({service,index})).filter(({service})=>isServiceAvailableInSelectedArea(service));
+  if (!activeCategory) return available;
   const selected = categories.find(category => category.key === activeCategory);
   if (!selected) return [];
   const selectedName = normalizeCategoryValue(selected.name);
   const selectedKey = normalizeCategoryValue(selected.key);
-  return services.map((service, index) => ({ service, index })).filter(({ service }) => {
+  return available.filter(({ service }) => {
     if (service.categoryKey) return service.categoryKey === activeCategory;
     const legacyCategory = normalizeCategoryValue(service.category);
     return !!legacyCategory && (legacyCategory === selectedName || legacyCategory === selectedKey);
@@ -580,8 +620,10 @@ function startMotionBannerAutoSlide(){
 function renderServices(){
  const container=document.getElementById("services");
  const visible=getFilteredServices();
- if(activeCategory&&!visible.length){
-  container.innerHTML='<p class="empty">No services in this category yet.</p>';
+ if(locationConfig.enabled&&!selectedAreaId){
+  container.innerHTML='<p class="empty">📍 Please select your service area above to see available services.</p>';
+ }else if(activeCategory&&!visible.length){
+  container.innerHTML='<p class="empty">No services available in this area for this category.</p>';
  }else{
   container.innerHTML=visible.map(({service:s,index:i},position)=>{
     const card=`
@@ -595,7 +637,7 @@ function renderServices(){
   if(!activeCategory)startMotionBannerAutoSlide();
  }
  document.getElementById("serviceChoice").innerHTML=
- '<option value="">Select Service</option>'+services.map((s,i)=>{
+ '<option value="">Select Service</option>'+services.filter(s=>isServiceAvailableInSelectedArea(s)).map((s,i)=>{
    const basePrice=Number(s.price)||0;
    const baseValue=s.name+" - ₹"+basePrice;
    return '<option value="'+escapeHTML(baseValue)+'">'+escapeHTML(baseValue)+'</option>'+
@@ -621,6 +663,7 @@ function updateDetailOption(){
 function chooseService(index, optionIndex){
  const service=services[index];
  if(!service)return;
+ if(!isServiceAvailableInSelectedArea(service)){alert("This service is not available in your selected area.");return;}
  const selectedIndex=Number.isInteger(optionIndex)?optionIndex:-1;
  const option=selectedIndex>=0?(service.options||[])[selectedIndex]:null;
  const price=option?option.price:(Number(service.price)||0);
@@ -632,6 +675,7 @@ function chooseService(index, optionIndex){
 function openServiceDetails(index){
  const s=services[index];
  if(!s)return;
+ if(!isServiceAvailableInSelectedArea(s)){alert("This service is not available in your selected area.");return;}
  currentDetailServiceIndex=index;
  currentDetailOptionIndex=-1;
  const optionCards='<button type="button" class="serviceOptionCard selected" onclick="document.getElementById(\'serviceOptionSelect\').value=-1;updateDetailOption()"><span>Standard</span><strong>₹'+(Number(s.price)||0)+'</strong></button>'+
@@ -815,6 +859,7 @@ function openShebaCart(){document.getElementById("smCartModal").classList.add("o
 function closeShebaCart(){document.getElementById("smCartModal").classList.remove("open");document.body.style.overflow=""}
 function addCurrentServiceToCart(){
  const service=services[currentDetailServiceIndex];if(!service)return;
+ if(!isServiceAvailableInSelectedArea(service)){alert("This service is not available in your selected area.");return;}
  const option=currentDetailOptionIndex>=0?(service.options||[])[currentDetailOptionIndex]:null;
  const price=Number(option?option.price:service.price)||0;
  const quantityControl=service.quantityControl===true;
@@ -871,7 +916,10 @@ if(!window.shebaMateFirebase?.db){message.textContent="Booking could not be sent
 button.disabled=true; message.textContent="Sending your booking...";
 try{
  const cartOrder=window.smPendingCartOrder||null;
- const booking={name:document.getElementById("customer").value.trim(),phone:document.getElementById("phone").value.trim(),service:document.getElementById("serviceChoice").value,date:document.getElementById("date").value,time:document.getElementById("time").value,address:document.getElementById("address").value.trim(),extra:document.getElementById("extra").value.trim(),status:"Pending",...(cartOrder?{items:cartOrder.items,totalPrice:cartOrder.totalPrice,itemCount:cartOrder.itemCount,price:cartOrder.totalPrice}:{}),createdAt:window.shebaMateFirebase.serverTimestamp()};
+ const chosenArea=locationConfig.areas.find(area=>area.id===selectedAreaId&&area.enabled!==false);
+ if(locationConfig.enabled&&!chosenArea){message.textContent="Please select an available service area before booking.";return;}
+ if(locationConfig.enabled&&cartOrder&&cartOrder.items.some(item=>!isServiceAvailableInSelectedArea(services[item.serviceIndex]||{}))){message.textContent="A service in your cart is no longer available in this area. Please review your cart.";return;}
+ const booking={name:document.getElementById("customer").value.trim(),phone:document.getElementById("phone").value.trim(),service:document.getElementById("serviceChoice").value,date:document.getElementById("date").value,time:document.getElementById("time").value,address:document.getElementById("address").value.trim(),extra:document.getElementById("extra").value.trim(),status:"Pending",...(locationConfig.enabled?{serviceAreaId:chosenArea.id,serviceAreaName:chosenArea.name}:{}),...(cartOrder?{items:cartOrder.items,totalPrice:cartOrder.totalPrice,itemCount:cartOrder.itemCount,price:cartOrder.totalPrice}:{}),createdAt:window.shebaMateFirebase.serverTimestamp()};
  // Persist customer details at submission time as a reliable fallback to input events.
  try{localStorage.setItem(customerProfileKey,JSON.stringify({name:booking.name,phone:booking.phone,address:booking.address}));}catch(profileError){console.warn("Could not save customer details.",profileError);}
  const saved=await window.shebaMateFirebase.addDoc(window.shebaMateFirebase.collection(window.shebaMateFirebase.db,"bookings"),booking);
