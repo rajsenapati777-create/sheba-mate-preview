@@ -923,6 +923,15 @@ try{
  list.textContent=error?.code==="permission-denied"?"Order tracking permission was denied. Please contact ShebaMate support.":"Could not check order status. Please try again.";
 }
 }
+window.startShebaMate = function(){
+ const welcome=document.getElementById("welcomeScreen"); if(welcome) welcome.style.display="none";
+ if(localStorage.getItem("sm2_guest_choice")!=="guest") window.openLoginGate();
+};
+window.openLoginGate = function(){const gate=document.getElementById("loginGate");if(gate)gate.classList.add("open");};
+window.openLoginForm = function(){const wrap=document.getElementById("loginPhoneWrap");const btn=document.getElementById("loginOpenForm");if(wrap)wrap.hidden=false;if(btn)btn.hidden=true;};
+window.continueAsGuest = function(){localStorage.setItem("sm2_guest_choice","guest");const gate=document.getElementById("loginGate");if(gate)gate.classList.remove("open");const account=document.getElementById("accountLogin");if(account)account.textContent="Guest";};
+window.showLoginLaterInfo = function(){const phone=document.getElementById("loginPhone");const value=phone?phone.value:"";if(value.length!==10){alert("Please enter a valid 10-digit mobile number.");return;}alert("OTP login will be enabled later. For now, choose Skip for now to use the app.");};
+if(localStorage.getItem("sm2_guest_choice")==="guest"){const account=document.getElementById("accountLogin");if(account)account.textContent="Guest";}
 renderSavedBookingIds();
 </script>
 </body>
