@@ -63,6 +63,7 @@ small{color:#68758b}
 <a href="#bookings">Bookings</a>
 <a href="#locations">Locations</a>
 <a href="#featuredServiceBanners">Popular Services Banner</a>
+<a href="#categoryBannerManagement">Category Banner</a>
 <a href="#banners">Other Banners</a>
 <a href="#posters">Promotional Posters</a>
 <a href="#whatsapp">WhatsApp</a>
@@ -157,7 +158,10 @@ small{color:#68758b}
 <h3>Other Banner Management</h3>
 <p>Bottom Banner</p>
 <input id="bottomBanner" type="file" accept="image/*">
-<p>Category Banner</p>
+</section>
+<section id="categoryBannerManagement">
+<h3>Category Banner</h3>
+<p>Upload and manage the banner displayed directly below the categories on the customer homepage.</p>
 <input id="categoryBanner" type="file" accept="image/*">
  <p>Animated text (up to 4 messages)</p>
  <input id="categoryBannerText1" maxlength="90" value="Home care, made easy" placeholder="Message 1">
@@ -176,6 +180,7 @@ small{color:#68758b}
  <button id="saveBannersButton" type="button">Save Banner Changes</button>
 <p id="bannerMessage" role="status"></p>
 <small>Choose images from your phone gallery. Images are compressed and saved in Firestore (not Firebase Storage); each image is limited to fit Firestore's document size limit.</small>
+
 </section>
 <section id="posters">
 <h3>Promotional Poster Management</h3>
