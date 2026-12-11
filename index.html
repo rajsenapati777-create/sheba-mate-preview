@@ -162,6 +162,22 @@ button{cursor:pointer}
 @keyframes welcomePulse{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
 @keyframes welcomeFloat{to{transform:translate(-25px,30px) scale(1.12)}}
 @media(min-width:650px){.services{grid-template-columns:repeat(4,1fr)}.categories{grid-template-columns:repeat(6,1fr)}.banner{height:280px}}
+
+.notificationBell{position:absolute;right:15px;top:14px;border:1px solid #ffffff66;background:#ffffff20;color:#fff;border-radius:30px;padding:9px 12px;font-size:19px;cursor:pointer}
+.notificationBell .notificationCount{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:#ffcf33;color:#15223b;font-size:10px;font-weight:900;vertical-align:top}
+.notificationInbox{position:fixed;inset:0;z-index:20000;background:#0008;display:none;align-items:flex-end;justify-content:center;padding:12px}
+.notificationInbox.open{display:flex}
+.notificationPanel{width:100%;max-width:560px;max-height:82vh;overflow:auto;background:#fff;border-radius:20px 20px 14px 14px;padding:18px;box-shadow:0 12px 40px #0004}
+.notificationPanelHead{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-18px;background:#fff;padding:4px 0 12px;z-index:1}
+.notificationPanelHead h2{margin:0;color:#123d80}
+.notificationClose{border:0;border-radius:30px;padding:8px 12px;background:#edf2fa;color:#1b3154;font-weight:800}
+.notificationCard{border:1px solid #e4eaf3;border-radius:14px;padding:12px;margin:10px 0;background:#fbfcff}
+.notificationCard.unread{border-color:#82aef0;background:#f2f7ff}
+.notificationCard img{width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:9px}
+.notificationCard h3{margin:0 0 6px;color:#183b70;font-size:16px}
+.notificationCard p{margin:0;color:#526078;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.notificationCard small{display:block;margin-top:8px;color:#8792a4}
+
 </style>
 </head>
 <body>
@@ -184,6 +200,7 @@ button{cursor:pointer}
 </div>
 Preparing your latest ShebaMate experience…</div></div>
 <header id="logo">
+<button id="notificationBell" class="notificationBell" type="button" aria-label="Open notifications">🔔 <span id="notificationCount" class="notificationCount">0</span></button>
 <h1 class="headerBrandTitle"><span class="headerIconWrap"><svg class="shebaHouseIcon" viewBox="0 0 88 72" role="img" aria-label="ShebaMate S M monogram with simple traditional broom" xmlns="http://www.w3.org/2000/svg">
 <path d="M31 12C25 7 15 7 9 12C2 18 6 26 16 29L25 32C35 35 35 43 27 49C19 55 9 52 4 46" fill="none" stroke="#FF9933" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M36 51V15L49 34L62 15V51" fill="none" stroke="#000000" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -241,6 +258,7 @@ Preparing your latest ShebaMate experience…</div></div>
 <div>Trusted Home Services at Your Fingertips</div>
 </section>
 </main>
+<div id="notificationInbox" class="notificationInbox" role="dialog" aria-modal="true" aria-label="Notifications"><div class="notificationPanel"><div class="notificationPanelHead"><h2>🔔 Notifications</h2><button id="notificationClose" class="notificationClose" type="button">Close ✕</button></div><div id="notificationList">Loading notifications...</div></div></div>
 <div class="nav">
 <span onclick="goTo('logo')">🏠<br>Home</span>
 <span onclick="goTo('services')">▦<br>Services</span>
@@ -265,6 +283,13 @@ try {
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   const db = getFirestore(app);
   window.shebaMateFirebase = { app, db, addDoc, collection, serverTimestamp, doc, getDoc };
+   onSnapshot(collection(db,"notifications"), (notificationSnapshot) => {
+     const now = Date.now();
+     const items = notificationSnapshot.docs.map(d => ({id:d.id,...d.data()}))
+       .filter(item => item.enabled !== false && (!item.expiryAt || Number(item.expiryAt) >= now))
+       .sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+     window.dispatchEvent(new CustomEvent("shebaMateNotificationsLoaded",{detail:items}));
+   }, error => console.error("ShebaMate notifications listener failed",error));
   window.shebaMateFirebaseStatus = "connecting";
   onSnapshot(collection(db, "banners"), { includeMetadataChanges: true }, (bannerSnapshot) => {
     const top = bannerSnapshot.docs.map(d => ({ id: d.id, ...d.data() }))
@@ -782,6 +807,36 @@ try{
 }
 finally{button.disabled=false;}
 });
+
+let customerNotifications=[];
+function getReadNotificationIds(){try{return JSON.parse(localStorage.getItem("sm2_read_notifications")||"[]")}catch(e){return[]}}
+function renderCustomerNotifications(){
+ const list=document.getElementById("notificationList"),count=document.getElementById("notificationCount");
+ if(!list||!count)return;
+ const readIds=getReadNotificationIds();
+ const unread=customerNotifications.filter(item=>!readIds.includes(item.id)).length;
+ count.textContent=unread>99?"99+":String(unread);count.style.display=unread?"inline-grid":"none";
+ list.innerHTML="";
+ if(!customerNotifications.length){list.textContent="No new notifications right now.";return;}
+ customerNotifications.forEach(item=>{
+  const card=document.createElement("article");card.className="notificationCard"+(readIds.includes(item.id)?"":" unread");
+  if(item.image){const image=document.createElement("img");image.src=item.image;image.alt="";image.loading="lazy";card.appendChild(image);}
+  const title=document.createElement("h3");title.textContent=item.title||"ShebaMate Update";
+  const message=document.createElement("p");message.textContent=item.message||"";
+  const date=document.createElement("small");date.textContent=item.createdAt?.toDate?item.createdAt.toDate().toLocaleString():"ShebaMate";
+  card.append(title,message,date);list.appendChild(card);
+ });
+}
+window.addEventListener("shebaMateNotificationsLoaded",event=>{customerNotifications=Array.isArray(event.detail)?event.detail:[];renderCustomerNotifications();});
+document.getElementById("notificationBell").addEventListener("click",()=>{
+ document.getElementById("notificationInbox").classList.add("open");
+ const ids=customerNotifications.map(item=>item.id);
+ try{localStorage.setItem("sm2_read_notifications",JSON.stringify([...new Set([...getReadNotificationIds(),...ids])].slice(-300)));}catch(e){}
+ renderCustomerNotifications();
+});
+document.getElementById("notificationClose").addEventListener("click",()=>document.getElementById("notificationInbox").classList.remove("open"));
+document.getElementById("notificationInbox").addEventListener("click",event=>{if(event.target.id==="notificationInbox")event.currentTarget.classList.remove("open");});
+
 function renderSavedBookingIds(){
  const list=document.getElementById("myOrdersList");
  list.innerHTML="";
