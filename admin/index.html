@@ -146,10 +146,11 @@ small{color:#68758b}
 <section id="banners">
 <h3>Banner Management</h3>
 <p>Top rotating banners — 4 images</p>
-<div class="item">Banner 1 <input id="topBanner1" type="file" accept="image/*"></div>
-<div class="item">Banner 2 <input id="topBanner2" type="file" accept="image/*"></div>
-<div class="item">Banner 3 <input id="topBanner3" type="file" accept="image/*"></div>
-<div class="item">Banner 4 <input id="topBanner4" type="file" accept="image/*"></div>
+<div class="item">Banner 1 <input id="topBanner1" type="file" accept="image/*"><label for="topBannerService1">Link to service</label><select id="topBannerService1"><option value="">Select linked service</option></select></div>
+<div class="item">Banner 2 <input id="topBanner2" type="file" accept="image/*"><label for="topBannerService2">Link to service</label><select id="topBannerService2"><option value="">Select linked service</option></select></div>
+<div class="item">Banner 3 <input id="topBanner3" type="file" accept="image/*"><label for="topBannerService3">Link to service</label><select id="topBannerService3"><option value="">Select linked service</option></select></div>
+<div class="item">Banner 4 <input id="topBanner4" type="file" accept="image/*"><label for="topBannerService4">Link to service</label><select id="topBannerService4"><option value="">Select linked service</option></select></div>
+<p><small>Choose a separate service for each banner. Tapping a banner on the customer homepage opens its linked service details.</small></p>
 <p>Bottom Banner</p>
 <input id="bottomBanner" type="file" accept="image/*">
 <p>Banner below Categories</p>
@@ -273,7 +274,7 @@ function showAdmin(user) {
     loadAdminServices();
     loadAdminBookings();
     loadAdminCategories();
-    loadPromoPosterServices().then(loadPromoPosters).catch(error => { promoPosterMessage.textContent = "Poster setup failed: " + (error.code || error.message); });
+    loadPromoPosterServices().then(async () => { await loadPromoPosters(); await loadFeaturedBannerLinks(); }).catch(error => { promoPosterMessage.textContent = "Poster setup failed: " + (error.code || error.message); });
   }
   if (user && !authorised) signOut(auth);
 }
@@ -637,6 +638,23 @@ const promoPosterMessage = document.getElementById("promoPosterMessage");
 const promoPosterRecords = document.getElementById("promoPosterRecords");
 let promoPosterServices = [];
 let promoPosterItems = [];
+let featuredBannerRecords = [];
+async function loadFeaturedBannerLinks() {
+  const snapshot = await getDocs(collection(db, "banners"));
+  featuredBannerRecords = snapshot.docs.map(d => ({ id:d.id, ...d.data() }));
+  for (let i = 1; i <= 4; i++) {
+    const select = document.getElementById("topBannerService" + i);
+    const current = featuredBannerRecords.find(item => item.id === "top-" + i)?.serviceId || "";
+    select.innerHTML = '<option value="">Select linked service</option>';
+    promoPosterServices.forEach(service => {
+      const option = document.createElement("option");
+      option.value = service.id;
+      option.textContent = service.name || "Service";
+      select.appendChild(option);
+    });
+    select.value = current;
+  }
+}
 async function loadPromoPosterServices() {
   const snapshot = await getDocs(collection(db, "services"));
   promoPosterServices = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
@@ -833,11 +851,16 @@ saveBannersButton.addEventListener("click", async () => {
     for (let i = 1; i <= 4; i++) {
       const input = document.getElementById("topBanner" + i);
       const file = input.files && input.files[0];
-      if (file) tasks.push((async () => {
-        const image = await compressBannerImage(file);
+      const serviceId = document.getElementById("topBannerService" + i).value;
+      const existing = featuredBannerRecords.find(item => item.id === "top-" + i);
+      const serviceChanged = serviceId !== (existing?.serviceId || "");
+      if (file || serviceChanged) tasks.push((async () => {
+        if (!serviceId) throw new Error("Select a linked service for Banner " + i + ".");
+        const image = file ? await compressBannerImage(file) : (existing?.image || "");
+        if (!image) throw new Error("Upload an image for Banner " + i + " before linking a service.");
         await setDoc(doc(db, "banners", "top-" + i), {
-          position: "top", order: i, image, updatedAt: serverTimestamp()
-        });
+          position: "top", order: i, image, serviceId, updatedAt: serverTimestamp()
+        }, { merge: true });
       })());
     }
     const bottomFile = document.getElementById("bottomBanner").files[0];
@@ -859,7 +882,8 @@ saveBannersButton.addEventListener("click", async () => {
       return;
     }
     await Promise.all(tasks);
-    bannerMessage.textContent = "Selected banners saved to Firestore successfully.";
+    await loadFeaturedBannerLinks();
+    bannerMessage.textContent = "Selected banners and service links saved successfully.";
   } catch (error) {
     bannerMessage.textContent = "Banner save failed: " + (error.code || error.message || "unknown error");
   } finally {
