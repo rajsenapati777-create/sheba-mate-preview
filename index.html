@@ -800,7 +800,7 @@ function renderShebaCart(){
  if(view)view.textContent="View Cart · "+count+" Items";
  const rows=document.getElementById("smCartRows");
  if(rows){
-  rows.innerHTML=smCart.length?smCart.map((item,index)=>'<div class="smCartRow"><div><strong>'+escapeHTML(item.name)+'</strong><small>'+escapeHTML(item.optionName||"Standard")+' · ₹'+item.price+' each</small></div><div class="smQty">'+(item.quantityControl?'<button type="button" onclick="window.changeShebaCartQty('+index+',-1)" aria-label="Decrease">−</button>':'')+'<b>'+item.quantity+'</b>'+(item.quantityControl?'<button type="button" onclick="window.changeShebaCartQty('+index+',1)" aria-label="Increase">＋</button>':'')+'</div></div>').join(""):'<p style="color:#68778e;text-align:center;padding:24px 0">Your cart is empty. Add a service to continue.</p>';
+  rows.innerHTML=smCart.length?smCart.map((item,index)=>'<div class="smCartRow"><div><strong>'+escapeHTML(item.name)+'</strong><small>'+escapeHTML(item.optionName||"Standard")+' · ₹'+item.price+' each</small></div><div class="smQty">'+(item.quantityControl?'<button type="button" onclick="window.changeShebaCartQty('+index+',-1)" aria-label="Decrease">−</button>':'')+'<b>'+item.quantity+'</b>'+(item.quantityControl?'<button type="button" onclick="window.changeShebaCartQty('+index+',1)" aria-label="Increase">＋</button>':'<button type="button" onclick="window.removeShebaCartItem('+index+')" aria-label="Remove service" title="Remove service">Remove ×</button>')+'</div></div>').join(""):'<p style="color:#68778e;text-align:center;padding:24px 0">Your cart is empty. Add a service to continue.</p>';
  }
  const totalEl=document.getElementById("smCartTotal");
  if(totalEl)totalEl.innerHTML='<span>Total</span><span>₹'+total+'</span>';
@@ -837,6 +837,7 @@ function changeShebaCartQty(index,delta){
  else smCart[index].quantity=next;
  renderShebaCart();
 }
+function removeShebaCartItem(index){if(index<0||index>=smCart.length)return;smCart.splice(index,1);renderShebaCart();}
 function proceedShebaCartOrder(){
  const total=smCartTotal(),min=Math.max(0,Number(smCartConfig.minimumOrder)||0);
  if(!smCart.length){renderShebaCart();return}
@@ -857,7 +858,7 @@ function proceedShebaCartOrder(){
 }
 window.openShebaCart=openShebaCart;window.closeShebaCart=closeShebaCart;
 window.addCurrentServiceToCart=addCurrentServiceToCart;
-window.changeShebaCartQty=changeShebaCartQty;window.proceedShebaCartOrder=proceedShebaCartOrder;
+window.changeShebaCartQty=changeShebaCartQty;window.removeShebaCartItem=removeShebaCartItem;window.proceedShebaCartOrder=proceedShebaCartOrder;
 window.addEventListener("shebaMateCartConfigLoaded",event=>{smCartConfig={...smCartConfig,...(event.detail||{})};renderShebaCart()});
 renderShebaCart();
 
