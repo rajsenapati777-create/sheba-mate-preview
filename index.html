@@ -312,7 +312,7 @@ try {
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   const db = getFirestore(app);
   window.shebaMateFirebase = { app, db, addDoc, collection, serverTimestamp, doc, getDoc };
-   onSnapshot(doc(db,"settings","cartConfig"), snap=>{window.dispatchEvent(new CustomEvent("shebaMateCartConfigLoaded",{detail:snap.exists()?snap.data():{}}));},error=>console.error("Cart settings listener failed",error));
+   onSnapshot(doc(db,"settings","cartConfigPreview"), snap=>{window.dispatchEvent(new CustomEvent("shebaMateCartConfigLoaded",{detail:snap.exists()?snap.data():{}}));},error=>console.error("Cart settings listener failed",error));
    onSnapshot(doc(db,"settings","tickerGlow"), (glowDoc) => { const ticker=document.querySelector(".ticker"); if(ticker) ticker.classList.toggle("rubyGlow", !glowDoc.exists() || glowDoc.data().enabled !== false); }, error => console.error("Ticker glow setting listener failed",error));
    onSnapshot(collection(db,"notifications"), (notificationSnapshot) => {
      const now = Date.now();
