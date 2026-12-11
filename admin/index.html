@@ -159,8 +159,11 @@ small{color:#68758b}
 <p id="locationMasterMessage" role="status"><small>Loading location settings…</small></p>
 <div class="item">
  <strong>Add a Service Area</strong>
- <input id="newServiceAreaName" maxlength="60" placeholder="e.g. Andul, Uluberia, Santragachi">
+ <input id="newServiceAreaDistrict" maxlength="60" placeholder="District (e.g. Howrah)">
+ <input id="newServiceAreaCity" maxlength="60" placeholder="City / Block (e.g. Uluberia)">
+ <input id="newServiceAreaName" maxlength="60" placeholder="Area / Locality (e.g. Bauria, Fuleswar)">
  <button id="addServiceAreaButton" type="button">＋ Add Area</button>
+ <p><small>District, city/block and locality are searchable separately. At least one name is required.</small></p>
  <p id="locationAreaMessage" role="status"></p>
 </div>
 <h4>Manage Areas</h4>
@@ -466,11 +469,11 @@ function renderPreviewLocationAreas(){
  if(!previewLocationConfig.areas.length){serviceAreaRecords.textContent="No service areas added yet.";areaServiceEditor.hidden=true;return;}
  previewLocationConfig.areas.forEach(area=>{
   const row=document.createElement("div");row.className="item";
-  const title=document.createElement("strong");title.textContent=area.name;
-  const status=document.createElement("p");status.textContent=area.enabled===false?"Disabled":"Enabled";
+  const title=document.createElement("strong");title.textContent=[area.name,area.city,area.district].filter(Boolean).join(" · ");
+  const status=document.createElement("p");status.textContent=(area.enabled===false?"Disabled":"Enabled")+" · "+(area.serviceIds?.length||0)+" services enabled";
   const manage=document.createElement("button");manage.type="button";manage.textContent="Manage Services";manage.addEventListener("click",()=>{selectedLocationAreaId=area.id;renderAreaServiceEditor();});
   const toggle=document.createElement("button");toggle.type="button";toggle.textContent=area.enabled===false?"Enable Area":"Disable Area";toggle.addEventListener("click",async()=>{area.enabled=area.enabled===false;try{await savePreviewLocationConfig();locationAreaMessage.textContent=area.name+" is now "+(area.enabled?"Enabled":"Disabled")+".";renderPreviewLocationAreas();}catch(error){area.enabled=area.enabled===false;locationAreaMessage.textContent="Save failed: "+(error.code||error.message);}});
-  const edit=document.createElement("button");edit.type="button";edit.textContent="Edit Name";edit.addEventListener("click",async()=>{const next=prompt("Edit area name:",area.name);if(next===null)return;const name=next.trim();if(!name)return alert("Area name cannot be empty.");if(previewLocationConfig.areas.some(item=>item.id!==area.id&&item.name.toLowerCase()===name.toLowerCase()))return alert("This area already exists.");area.name=name;try{await savePreviewLocationConfig();}catch(error){locationAreaMessage.textContent="Save failed: "+(error.code||error.message);}});
+  const edit=document.createElement("button");edit.type="button";edit.textContent="Edit Location";edit.addEventListener("click",async()=>{const district=prompt("District:",area.district||"");if(district===null)return;const city=prompt("City / Block:",area.city||"");if(city===null)return;const name=prompt("Area / Locality:",area.name||"");if(name===null)return;if(!district.trim()&&!city.trim()&&!name.trim())return alert("Enter at least one location name.");area.district=district.trim();area.city=city.trim();area.name=name.trim();try{await savePreviewLocationConfig();locationAreaMessage.textContent="Location details updated.";renderPreviewLocationAreas();}catch(error){locationAreaMessage.textContent="Save failed: "+(error.code||error.message);}});
   const remove=document.createElement("button");remove.type="button";remove.textContent="Delete";remove.style.background="#a52a2a";remove.addEventListener("click",async()=>{if(!confirm("Delete "+area.name+"? Existing bookings will not be changed."))return;previewLocationConfig.areas=previewLocationConfig.areas.filter(item=>item.id!==area.id);if(selectedLocationAreaId===area.id){selectedLocationAreaId="";areaServiceEditor.hidden=true;}try{await savePreviewLocationConfig();}catch(error){locationAreaMessage.textContent="Delete failed: "+(error.code||error.message);}});
   row.append(title,status,manage,toggle,edit,remove);serviceAreaRecords.appendChild(row);
  });
@@ -511,12 +514,15 @@ locationMasterToggle.addEventListener("click",async()=>{
  finally{renderPreviewLocationAreas();locationMasterToggle.disabled=false;}
 });
 document.getElementById("addServiceAreaButton").addEventListener("click",async()=>{
+ const district=document.getElementById("newServiceAreaDistrict").value.trim();
+ const city=document.getElementById("newServiceAreaCity").value.trim();
  const input=document.getElementById("newServiceAreaName");const name=input.value.trim();
- if(!name){locationAreaMessage.textContent="Enter an area name first.";return;}
- if(previewLocationConfig.areas.some(area=>area.name.toLowerCase()===name.toLowerCase())){locationAreaMessage.textContent="This area already exists.";return;}
+ if(!district&&!city&&!name){locationAreaMessage.textContent="Enter a district, city/block or area name.";return;}
+ const duplicate=previewLocationConfig.areas.some(area=>[area.district,area.city,area.name].map(v=>String(v||"").trim().toLowerCase()).join("|")===[district,city,name].map(v=>v.toLowerCase()).join("|"));
+ if(duplicate){locationAreaMessage.textContent="This exact location already exists.";return;}
  const id="area_"+Date.now().toString(36);
- previewLocationConfig.areas.push({id,name,enabled:true,serviceIds:[]});
- try{await savePreviewLocationConfig();input.value="";locationAreaMessage.textContent="Area added. Now choose Manage Services and enable the available services.";selectedLocationAreaId=id;renderAreaServiceEditor();}
+ previewLocationConfig.areas.push({id,name,city,district,enabled:true,serviceIds:[]});
+ try{await savePreviewLocationConfig();document.getElementById("newServiceAreaDistrict").value="";document.getElementById("newServiceAreaCity").value="";input.value="";locationAreaMessage.textContent="Location added. Now choose Manage Services and enable the available services.";selectedLocationAreaId=id;renderPreviewLocationAreas();renderAreaServiceEditor();}
  catch(error){previewLocationConfig.areas=previewLocationConfig.areas.filter(area=>area.id!==id);locationAreaMessage.textContent="Add failed: "+(error.code||error.message);}
 });
 function startPreviewLocationSettings(){
