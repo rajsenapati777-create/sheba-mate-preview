@@ -162,8 +162,9 @@ small{color:#68758b}
  <input id="newServiceAreaDistrict" maxlength="60" placeholder="District (e.g. Howrah)">
  <input id="newServiceAreaCity" maxlength="60" placeholder="City / Block (e.g. Uluberia)">
  <input id="newServiceAreaName" maxlength="60" placeholder="Area / Locality (e.g. Bauria, Fuleswar)">
+ <input id="newServiceAreaPinCode" inputmode="numeric" maxlength="6" placeholder="PIN Code (optional, 6 digits)">
  <button id="addServiceAreaButton" type="button">＋ Add Area</button>
- <p><small>District, city/block and locality are searchable separately. At least one name is required.</small></p>
+ <p><small>Customers can search by locality, city, district or PIN Code. Add only the areas where your services operate.</small></p>
  <p id="locationAreaMessage" role="status"></p>
 </div>
 <h4>Manage Areas</h4>
@@ -469,11 +470,11 @@ function renderPreviewLocationAreas(){
  if(!previewLocationConfig.areas.length){serviceAreaRecords.textContent="No service areas added yet.";areaServiceEditor.hidden=true;return;}
  previewLocationConfig.areas.forEach(area=>{
   const row=document.createElement("div");row.className="item";
-  const title=document.createElement("strong");title.textContent=[area.name,area.city,area.district].filter(Boolean).join(" · ");
+  const title=document.createElement("strong");title.textContent=[area.name,area.city,area.district,area.pinCode?"PIN "+area.pinCode:""].filter(Boolean).join(" · ");
   const status=document.createElement("p");status.textContent=(area.enabled===false?"Disabled":"Enabled")+" · "+(area.serviceIds?.length||0)+" services enabled";
   const manage=document.createElement("button");manage.type="button";manage.textContent="Manage Services";manage.addEventListener("click",()=>{selectedLocationAreaId=area.id;renderAreaServiceEditor();});
   const toggle=document.createElement("button");toggle.type="button";toggle.textContent=area.enabled===false?"Enable Area":"Disable Area";toggle.addEventListener("click",async()=>{area.enabled=area.enabled===false;try{await savePreviewLocationConfig();locationAreaMessage.textContent=area.name+" is now "+(area.enabled?"Enabled":"Disabled")+".";renderPreviewLocationAreas();}catch(error){area.enabled=area.enabled===false;locationAreaMessage.textContent="Save failed: "+(error.code||error.message);}});
-  const edit=document.createElement("button");edit.type="button";edit.textContent="Edit Location";edit.addEventListener("click",async()=>{const district=prompt("District:",area.district||"");if(district===null)return;const city=prompt("City / Block:",area.city||"");if(city===null)return;const name=prompt("Area / Locality:",area.name||"");if(name===null)return;if(!district.trim()&&!city.trim()&&!name.trim())return alert("Enter at least one location name.");area.district=district.trim();area.city=city.trim();area.name=name.trim();try{await savePreviewLocationConfig();locationAreaMessage.textContent="Location details updated.";renderPreviewLocationAreas();}catch(error){locationAreaMessage.textContent="Save failed: "+(error.code||error.message);}});
+  const edit=document.createElement("button");edit.type="button";edit.textContent="Edit Location";edit.addEventListener("click",async()=>{const district=prompt("District:",area.district||"");if(district===null)return;const city=prompt("City / Block:",area.city||"");if(city===null)return;const name=prompt("Area / Locality:",area.name||"");if(name===null)return;const pinCode=prompt("6-digit PIN Code (optional):",area.pinCode||"");if(pinCode===null)return;const cleanPin=pinCode.trim();if(cleanPin&&!/^\d{6}$/.test(cleanPin))return alert("Enter a valid 6-digit PIN Code.");if(!district.trim()&&!city.trim()&&!name.trim()&&!cleanPin)return alert("Enter at least one location name or PIN Code.");area.district=district.trim();area.city=city.trim();area.name=name.trim();area.pinCode=cleanPin;try{await savePreviewLocationConfig();locationAreaMessage.textContent="Location details updated.";renderPreviewLocationAreas();}catch(error){locationAreaMessage.textContent="Save failed: "+(error.code||error.message);}});
   const remove=document.createElement("button");remove.type="button";remove.textContent="Delete";remove.style.background="#a52a2a";remove.addEventListener("click",async()=>{if(!confirm("Delete "+area.name+"? Existing bookings will not be changed."))return;previewLocationConfig.areas=previewLocationConfig.areas.filter(item=>item.id!==area.id);if(selectedLocationAreaId===area.id){selectedLocationAreaId="";areaServiceEditor.hidden=true;}try{await savePreviewLocationConfig();}catch(error){locationAreaMessage.textContent="Delete failed: "+(error.code||error.message);}});
   row.append(title,status,manage,toggle,edit,remove);serviceAreaRecords.appendChild(row);
  });
@@ -517,13 +518,24 @@ document.getElementById("addServiceAreaButton").addEventListener("click",async()
  const district=document.getElementById("newServiceAreaDistrict").value.trim();
  const city=document.getElementById("newServiceAreaCity").value.trim();
  const input=document.getElementById("newServiceAreaName");const name=input.value.trim();
- if(!district&&!city&&!name){locationAreaMessage.textContent="Enter a district, city/block or area name.";return;}
- const duplicate=previewLocationConfig.areas.some(area=>[area.district,area.city,area.name].map(v=>String(v||"").trim().toLowerCase()).join("|")===[district,city,name].map(v=>v.toLowerCase()).join("|"));
- if(duplicate){locationAreaMessage.textContent="This exact location already exists.";return;}
+ const pinInput=document.getElementById("newServiceAreaPinCode");const pinCode=pinInput.value.trim();
+ if(pinCode&&!/^\d{6}$/.test(pinCode)){locationAreaMessage.textContent="Enter a valid 6-digit PIN Code.";return;}
+ if(!district&&!city&&!name&&!pinCode){locationAreaMessage.textContent="Enter a district, city/block, locality or PIN Code.";return;}
+ const duplicate=previewLocationConfig.areas.some(area=>[area.district,area.city,area.name,area.pinCode].map(v=>String(v||"").trim().toLowerCase()).join("|")===[district,city,name,pinCode].map(v=>v.toLowerCase()).join("|"));
+ if(duplicate){locationAreaMessage.textContent="This exact service area already exists.";return;}
  const id="area_"+Date.now().toString(36);
- previewLocationConfig.areas.push({id,name,city,district,enabled:true,serviceIds:[]});
- try{await savePreviewLocationConfig();document.getElementById("newServiceAreaDistrict").value="";document.getElementById("newServiceAreaCity").value="";input.value="";locationAreaMessage.textContent="Location added. Now choose Manage Services and enable the available services.";selectedLocationAreaId=id;renderPreviewLocationAreas();renderAreaServiceEditor();}
- catch(error){previewLocationConfig.areas=previewLocationConfig.areas.filter(area=>area.id!==id);locationAreaMessage.textContent="Add failed: "+(error.code||error.message);}
+ previewLocationConfig.areas.push({id,name,city,district,pinCode,enabled:true,serviceIds:[]});
+ try{
+  await savePreviewLocationConfig();
+  document.getElementById("newServiceAreaDistrict").value="";
+  document.getElementById("newServiceAreaCity").value="";
+  input.value="";pinInput.value="";
+  locationAreaMessage.textContent="Service area added. Now choose Manage Services and enable the available services.";
+  selectedLocationAreaId=id;renderPreviewLocationAreas();renderAreaServiceEditor();
+ }catch(error){
+  previewLocationConfig.areas=previewLocationConfig.areas.filter(area=>area.id!==id);
+  locationAreaMessage.textContent="Add failed: "+(error.code||error.message);
+ }
 });
 function startPreviewLocationSettings(){
  try{
