@@ -246,14 +246,10 @@ Preparing your latest ShebaMate experience…</div></div>
 <div class="ticker rubyGlow"><span id="tickerText">✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨</span><span class="tickerFestiveFlowers" aria-hidden="true"><i>🌺</i><i>🌸</i></span><span class="tickerFestiveLights" aria-hidden="true"></span></div>
 <section id="customerLocationPanel" style="display:none;margin:14px 0;padding:14px;background:#fff;border:1px solid #dce5f3;border-radius:15px;box-shadow:0 3px 12px #d0d9e9">
  <strong style="display:block;font-weight:800;color:#173b70;margin-bottom:9px">📍 Select your service location</strong>
- <label for="customerDistrictSelect" style="display:block;font-size:13px;font-weight:700;color:#52627c">1. Select District</label>
- <select id="customerDistrictSelect" style="width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:10px;font-size:15px;margin:5px 0 10px"><option value="">Choose district</option></select>
- <label for="customerCitySelect" style="display:block;font-size:13px;font-weight:700;color:#52627c">2. Select City / Block</label>
- <select id="customerCitySelect" disabled style="width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:10px;font-size:15px;margin:5px 0 10px"><option value="">Choose city / block</option></select>
- <label for="customerAreaSearch" style="display:block;font-size:13px;font-weight:700;color:#52627c">3. Search your Locality</label>
- <input id="customerAreaSearch" type="search" placeholder="Type locality name…" autocomplete="off" disabled style="width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:10px;font-size:15px;margin:5px 0 8px">
- <div id="customerAreaSuggestions" style="display:none;gap:7px;flex-wrap:wrap;margin:0 0 9px" aria-live="polite"></div>
- <p id="customerAreaMessage" style="margin:3px 0 0;color:#68778e;font-size:12px;line-height:1.45">Choose your district and city/block, then search your locality.</p>
+ <label for="customerAreaSearch" style="display:block;font-size:13px;font-weight:700;color:#52627c">Search locality or PIN Code</label>
+ <input id="customerAreaSearch" type="search" placeholder="Type locality name or 6-digit PIN Code…" autocomplete="off" style="width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:10px;font-size:15px;margin:7px 0 8px">
+ <div id="customerAreaSuggestions" style="display:none;flex-direction:column;gap:7px;margin:0 0 9px" aria-live="polite"></div>
+ <p id="customerAreaMessage" style="margin:3px 0 0;color:#68778e;font-size:12px;line-height:1.45">Type your locality or PIN Code to see matching service areas.</p>
 </section>
 <h2>Our Categories</h2>
 <div class="categories" id="categoryButtons">
@@ -505,91 +501,65 @@ function renderCustomerAreaSuggestions(areas,query){
  const host=document.getElementById("customerAreaSuggestions");
  if(!host)return;
  host.replaceChildren();
- if(query.length<1){host.style.display="none";return;}
- const district=document.getElementById("customerDistrictSelect")?.value||"";
- const city=document.getElementById("customerCitySelect")?.value||"";
- const matched=areas.filter(area=>(!district||area.district===district)&&(!city||area.city===city)&&String(area.name||"").toLocaleLowerCase().includes(query));
- if(!matched.length){host.style.display="none";return;}
+ const q=String(query||"").trim().toLocaleLowerCase();
+ if(!q){host.style.display="none";return;}
+ const matched=areas.filter(area=>{
+  const fields=[area.name,area.city,area.district,area.pinCode].map(value=>String(value||"").toLocaleLowerCase());
+  return fields.some(value=>value.includes(q));
+ });
+ if(!matched.length){
+  host.style.display="block";
+  const empty=document.createElement("div");
+  empty.textContent="No matching service area is configured yet.";
+  empty.style.cssText="padding:11px 12px;color:#8a4b16;background:#fff7ed;border-radius:10px;font-size:13px";
+  host.appendChild(empty);return;
+ }
  host.style.display="flex";
  matched.slice(0,12).forEach(area=>{
-  const button=document.createElement("button");
-  button.type="button";
-  button.textContent=area.name||"Unnamed locality";
-  button.dataset.areaId=area.id;
-  button.style.cssText="border:1px solid #cbd9ee;background:#f2f6ff;color:#17458c;border-radius:20px;padding:8px 12px;font-size:13px;font-weight:700;";
-  host.appendChild(button);
+  const button=document.createElement("button");button.type="button";button.dataset.areaId=area.id;
+  button.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid #dce5f3;background:#f7f9fd;color:#173b70;border-radius:11px;padding:11px 12px;font-size:13px;font-weight:700";
+  const details=document.createElement("span");details.style.cssText="display:flex;flex-direction:column;gap:3px;min-width:0";
+  const name=document.createElement("strong");name.textContent=area.name||area.city||area.district||"Service area";
+  const sub=document.createElement("small");sub.textContent=[area.city,area.district,area.pinCode?"PIN "+area.pinCode:""].filter(Boolean).join(" · ");sub.style.cssText="font-size:11px;font-weight:500;color:#68778e";
+  details.append(name,sub);const arrow=document.createElement("span");arrow.textContent="›";arrow.style.fontSize="22px";
+  button.append(details,arrow);host.appendChild(button);
  });
 }
 function saveCustomerArea(areaId){
  selectedAreaId=areaId||"";
  try{if(selectedAreaId)localStorage.setItem("sm_preview_area_id",selectedAreaId);else localStorage.removeItem("sm_preview_area_id");}catch(error){}
- renderCustomerLocationSelector();
- renderServices();
+ renderCustomerLocationSelector();renderServices();
 }
 function renderCustomerLocationSelector(){
  const panel=document.getElementById("customerLocationPanel");
- const districtSelect=document.getElementById("customerDistrictSelect");
- const citySelect=document.getElementById("customerCitySelect");
  const search=document.getElementById("customerAreaSearch");
  const message=document.getElementById("customerAreaMessage");
  const suggestions=document.getElementById("customerAreaSuggestions");
- if(!panel||!districtSelect||!citySelect||!message||!search)return;
+ if(!panel||!search||!message)return;
  panel.style.display=locationConfig.enabled?"block":"none";
  if(!locationConfig.enabled){selectedAreaId="";try{localStorage.removeItem("sm_preview_area_id");}catch(error){}return;}
  const areas=locationConfig.areas.filter(area=>area.enabled!==false);
  const selected=areas.find(area=>area.id===selectedAreaId);
- const districts=[...new Set(areas.map(area=>String(area.district||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- const currentDistrict=selected?.district||districtSelect.value;
- districtSelect.innerHTML='<option value="">Choose district</option>'+districts.map(name=>'<option value="'+escapeHTML(name)+'">'+escapeHTML(name)+'</option>').join("");
- if(districts.includes(currentDistrict))districtSelect.value=currentDistrict;
- const district=districtSelect.value;
- const cities=[...new Set(areas.filter(area=>!district||area.district===district).map(area=>String(area.city||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- const currentCity=selected?.city||citySelect.value;
- citySelect.innerHTML='<option value="">Choose city / block</option>'+cities.map(name=>'<option value="'+escapeHTML(name)+'">'+escapeHTML(name)+'</option>').join("");
- if(cities.includes(currentCity))citySelect.value=currentCity;
- citySelect.disabled=!district;
- const city=citySelect.value;
- search.disabled=!district||!city;
- const query=search.value.trim().toLocaleLowerCase();
- const localities=areas.filter(area=>(!district||area.district===district)&&(!city||area.city===city));
- renderCustomerAreaSuggestions(areas,query);
- const active=localities.find(area=>area.id===selectedAreaId);
- if(active){
-  if(!search.value)search.value=active.name||"";
-  message.textContent="Showing services available in "+getCustomerAreaLabel(active)+".";
- }else if(!district)message.textContent="Choose your district to continue.";
- else if(!city)message.textContent="Now choose a city or block in "+district+".";
- else if(!query)message.textContent="Type your locality name to see matching suggestions in "+city+".";
- else message.textContent=suggestions?.childElementCount? "Choose your locality from the suggestions.":"No matching locality found in "+city+".";
+ if(selected){
+  const label=getCustomerAreaLabel(selected);
+  message.textContent="Selected: "+label+(selected.pinCode?" · PIN "+selected.pinCode:"")+". Showing services available in this area.";
+  if(!search.value)search.value=selected.name||selected.pinCode||"";
+ }else{
+  const query=search.value.trim();
+  if(!query)message.textContent="Type your locality or PIN Code to see matching service areas.";
+  else if(suggestions?.childElementCount)message.textContent="Choose your area from the suggestions.";
+ }
+ renderCustomerAreaSuggestions(areas,search.value);
+ if(!selected&&search.value.trim()&&!suggestions?.childElementCount)message.textContent="No matching service area is configured yet.";
 }
-document.getElementById("customerDistrictSelect")?.addEventListener("change",()=>{
- const city=document.getElementById("customerCitySelect");if(city)city.value="";
- const search=document.getElementById("customerAreaSearch");if(search)search.value="";
- const suggestions=document.getElementById("customerAreaSuggestions");if(suggestions)suggestions.replaceChildren();
- saveCustomerArea("");
-});
-document.getElementById("customerCitySelect")?.addEventListener("change",()=>{
- const search=document.getElementById("customerAreaSearch");if(search)search.value="";
- const suggestions=document.getElementById("customerAreaSuggestions");if(suggestions)suggestions.replaceChildren();
- saveCustomerArea("");
-});
 document.getElementById("customerAreaSearch")?.addEventListener("input",()=>{
- selectedAreaId="";
- try{localStorage.removeItem("sm_preview_area_id");}catch(error){}
- renderCustomerLocationSelector();
- renderServices();
+ selectedAreaId="";try{localStorage.removeItem("sm_preview_area_id");}catch(error){}
+ renderCustomerLocationSelector();renderServices();
 });
 document.getElementById("customerAreaSuggestions")?.addEventListener("click",event=>{
- const button=event.target.closest("button[data-area-id]");
- if(!button)return;
- const area=locationConfig.areas.find(item=>item.id===button.dataset.areaId&&item.enabled!==false);
- if(!area)return;
- const district=document.getElementById("customerDistrictSelect");
- const city=document.getElementById("customerCitySelect");
- if(district)district.value=area.district||"";
- if(city){city.value=area.city||"";}
- const search=document.getElementById("customerAreaSearch");
- if(search)search.value=area.name||"";
+ const button=event.target.closest("button[data-area-id]");if(!button)return;
+ const area=locationConfig.areas.find(item=>item.id===button.dataset.areaId&&item.enabled!==false);if(!area)return;
+ const search=document.getElementById("customerAreaSearch");if(search)search.value=area.name||area.pinCode||"";
  saveCustomerArea(area.id);
 });
 window.addEventListener("shebaMateLocationConfigLoaded",event=>{
