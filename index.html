@@ -244,16 +244,16 @@ Preparing your latest ShebaMate experience…</div></div>
 <div class="banner" id="topBanner"></div>
 <div class="dots" id="dots"></div>
 <div class="ticker rubyGlow"><span id="tickerText">✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨</span><span class="tickerFestiveFlowers" aria-hidden="true"><i>🌺</i><i>🌸</i></span><span class="tickerFestiveLights" aria-hidden="true"></span></div>
-<section id="customerLocationPanel" style="display:none;margin:14px 0;padding:14px;background:#fff;border:1px solid #dce5f3;border-radius:15px;box-shadow:0 3px 12px #d0d9e9">
- <strong style="display:block;font-weight:800;color:#173b70;margin-bottom:9px">📍 Select your service location</strong>
- <label for="customerDistrictSelect" style="display:block;font-size:13px;font-weight:700;color:#52627c">1. Select District</label>
- <select id="customerDistrictSelect" style="width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:10px;font-size:15px;margin:5px 0 10px"><option value="">Choose district</option></select>
- <label for="customerCitySelect" style="display:block;font-size:13px;font-weight:700;color:#52627c">2. Select City / Block</label>
- <select id="customerCitySelect" disabled style="width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:10px;font-size:15px;margin:5px 0 10px"><option value="">Choose city / block</option></select>
- <label for="customerAreaSearch" style="display:block;font-size:13px;font-weight:700;color:#52627c">3. Search your Locality</label>
- <input id="customerAreaSearch" type="search" placeholder="Type locality name…" autocomplete="off" disabled style="width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:10px;font-size:15px;margin:5px 0 8px">
- <div id="customerAreaSuggestions" style="display:none;gap:7px;flex-wrap:wrap;margin:0 0 9px" aria-live="polite"></div>
- <p id="customerAreaMessage" style="margin:3px 0 0;color:#68778e;font-size:12px;line-height:1.45">Choose your district and city/block, then search your locality.</p>
+<section id="customerLocationPanel" style="display:none;margin:14px 0;padding:15px;background:#fff;border:1px solid #dce5f3;border-radius:17px;box-shadow:0 5px 16px #d0d9e9">
+ <strong style="display:block;font-weight:900;color:#173b70;margin-bottom:5px;font-size:16px">📍 আপনার এলাকা নির্বাচন করুন</strong>
+ <p style="margin:0 0 11px;color:#71809a;font-size:12px">এলাকার নাম অথবা ৬ সংখ্যার PIN Code লিখুন</p>
+ <div style="display:flex;align-items:center;gap:8px;border:1.5px solid #b9cbe5;border-radius:12px;padding:0 12px;background:#fbfdff">
+  <span aria-hidden="true" style="font-size:18px">🔎</span>
+  <input id="customerAreaSearch" type="search" placeholder="এলাকার নাম বা PIN Code লিখুন…" autocomplete="off" inputmode="search" style="flex:1;min-width:0;width:100%;padding:14px 0;border:0;outline:0;background:transparent;font-size:15px">
+  <button id="customerAreaClear" type="button" aria-label="Clear location search" style="display:none;background:#eef3fa;color:#425675;border:0;border-radius:50%;width:28px;height:28px;padding:0;font-size:17px">×</button>
+ </div>
+ <div id="customerAreaSuggestions" style="display:none;flex-direction:column;gap:0;margin:8px 0 5px;border:1px solid #e4eaf3;border-radius:12px;overflow:hidden" aria-live="polite"></div>
+ <p id="customerAreaMessage" style="margin:8px 0 0;color:#68778e;font-size:12px;line-height:1.5">কমপক্ষে ২টি অক্ষর লিখুন, তারপর সাজেশন থেকে এলাকা বেছে নিন।</p>
 </section>
 <h2>Our Categories</h2>
 <div class="categories" id="categoryButtons">
@@ -501,24 +501,113 @@ function isServiceAvailableInSelectedArea(service){
 function getCustomerAreaLabel(area){
  return [area.name,area.city,area.district].filter(Boolean).join(" · ");
 }
-function renderCustomerAreaSuggestions(areas,query){
+let locationSearchTimer=null;
+let locationSearchController=null;
+let locationSearchCache=new Map();
+let locationSearchStatus="";
+let locationSearchSelection="";
+function normalizeLocationText(value){
+ return String(value||"").normalize("NFKD").toLocaleLowerCase().replace(/[^a-z0-9\\u0980-\\u09ff]+/g," ").trim().replace(/\\s+/g," ");
+}
+function getPostalRecords(payload){
+ const data=payload?.data;
+ const candidates=Array.isArray(data)?data:(data?.post_offices||data?.results||data?.items||payload?.post_offices||payload?.results||[]);
+ return candidates.map(item=>({
+  name:item.office_name||item.name||item.officename||item.post_office_name||"",
+  pincode:String(item.pincode||item.pin_code||item.pinCode||item.Pincode||""),
+  district:item.district||item.district_name||"",
+  state:item.state||item.state_name||item.statename||"",
+  branch:item.office_type||item.branch_type||item.officetype||"",
+  delivery:item.delivery_status||item.delivery||""
+ })).filter(item=>item.name||item.pincode);
+}
+function renderExternalLocationSuggestions(records,query){
  const host=document.getElementById("customerAreaSuggestions");
  if(!host)return;
  host.replaceChildren();
- if(query.length<1){host.style.display="none";return;}
- const district=document.getElementById("customerDistrictSelect")?.value||"";
- const city=document.getElementById("customerCitySelect")?.value||"";
- const matched=areas.filter(area=>(!district||area.district===district)&&(!city||area.city===city)&&String(area.name||"").toLocaleLowerCase().includes(query));
- if(!matched.length){host.style.display="none";return;}
+ if(!records.length){host.style.display="none";return;}
  host.style.display="flex";
- matched.slice(0,12).forEach(area=>{
+ records.slice(0,8).forEach(record=>{
   const button=document.createElement("button");
   button.type="button";
-  button.textContent=area.name||"Unnamed locality";
-  button.dataset.areaId=area.id;
-  button.style.cssText="border:1px solid #cbd9ee;background:#f2f6ff;color:#17458c;border-radius:20px;padding:8px 12px;font-size:13px;font-weight:700;";
-  host.appendChild(button);
+  button.dataset.locationRecord=JSON.stringify(record);
+  button.style.cssText="display:flex;align-items:center;gap:11px;width:100%;padding:12px;text-align:left;border:0;border-bottom:1px solid #edf1f6;background:#fff;color:#17304f;cursor:pointer";
+  const pin=record.pincode?("PIN "+record.pincode):"";
+  const main=document.createElement("span");main.style.cssText="display:block;flex:1;min-width:0";
+  const title=document.createElement("strong");title.textContent=record.name||record.pincode;title.style.cssText="display:block;font-size:14px";
+  const sub=document.createElement("small");sub.textContent=[record.district,record.state,pin].filter(Boolean).join(" · ");sub.style.cssText="display:block;margin-top:3px;color:#71809a;font-size:11px";
+  main.append(title,sub);
+  const arrow=document.createElement("span");arrow.textContent="›";arrow.style.cssText="font-size:22px;color:#8a9bb3";
+  button.append(main,arrow);host.appendChild(button);
  });
+}
+async function searchCustomerLocations(query){
+ const input=document.getElementById("customerAreaSearch");
+ const message=document.getElementById("customerAreaMessage");
+ const host=document.getElementById("customerAreaSuggestions");
+ if(!input||!message||!host)return;
+ const clean=query.trim();
+ if(clean.length<2){host.replaceChildren();host.style.display="none";message.textContent="কমপক্ষে ২টি অক্ষর লিখুন, তারপর সাজেশন থেকে এলাকা বেছে নিন।";return;}
+ const key=clean.toLocaleLowerCase();
+ if(locationSearchCache.has(key)){
+  const cached=locationSearchCache.get(key);renderExternalLocationSuggestions(cached,key);
+  message.textContent=cached.length?"সঠিক এলাকাটি সাজেশন থেকে নির্বাচন করুন।":"কোনো মিল পাওয়া যায়নি। অন্যভাবে লিখে দেখুন।";return;
+ }
+ if(locationSearchController)locationSearchController.abort();
+ locationSearchController=new AbortController();
+ message.textContent="এলাকার সাজেশন খোঁজা হচ্ছে…";
+ host.replaceChildren();host.style.display="none";
+ try{
+  const url=/^\\d{6}$/.test(clean)
+   ?"https://api.pincodeapi.in/api/v1/pincode/"+encodeURIComponent(clean)
+   :"https://api.pincodeapi.in/api/v1/search?q="+encodeURIComponent(clean);
+  const response=await fetch(url,{signal:locationSearchController.signal,headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Postal lookup unavailable ("+response.status+")");
+  const payload=await response.json();
+  const records=getPostalRecords(payload);
+  locationSearchCache.set(key,records);
+  renderExternalLocationSuggestions(records,key);
+  message.textContent=records.length?"সঠিক এলাকাটি সাজেশন থেকে নির্বাচন করুন।":"কোনো মিল পাওয়া যায়নি। অন্য বানানে বা PIN Code দিয়ে চেষ্টা করুন।";
+ }catch(error){
+  if(error.name==="AbortError")return;
+  console.warn("Free postal location search failed",error);
+  message.textContent="এখন সাজেশন পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।";
+  host.replaceChildren();host.style.display="none";
+ }
+}
+function renderCustomerLocationSelector(){
+ const panel=document.getElementById("customerLocationPanel");
+ const search=document.getElementById("customerAreaSearch");
+ const message=document.getElementById("customerAreaMessage");
+ const clear=document.getElementById("customerAreaClear");
+ if(!panel||!search||!message)return;
+ panel.style.display=locationConfig.enabled?"block":"none";
+ if(!locationConfig.enabled){selectedAreaId="";try{localStorage.removeItem("sm_preview_area_id");}catch(error){}return;}
+ const areas=locationConfig.areas.filter(area=>area.enabled!==false);
+ const selected=areas.find(area=>area.id===selectedAreaId);
+ if(selected){
+  search.value=getCustomerAreaLabel(selected);
+  message.textContent="আপনার নির্বাচিত এলাকা: "+getCustomerAreaLabel(selected)+". এখানে চালু সার্ভিসগুলো দেখানো হচ্ছে।";
+  locationSearchSelection=getCustomerAreaLabel(selected);
+ }else if(locationSearchStatus){
+  message.textContent=locationSearchStatus;
+ }else if(!search.value){
+  message.textContent="কমপক্ষে ২টি অক্ষর লিখুন, তারপর সাজেশন থেকে এলাকা বেছে নিন।";
+ }
+ if(clear)clear.style.display=search.value?"inline-block":"none";
+}
+function findAdminAreaForPostalRecord(record){
+ const name=normalizeLocationText(record.name);
+ const district=normalizeLocationText(record.district);
+ const state=normalizeLocationText(record.state);
+ return locationConfig.areas.find(area=>{
+  if(area.enabled===false)return false;
+  const areaName=normalizeLocationText(area.name),city=normalizeLocationText(area.city),areaDistrict=normalizeLocationText(area.district);
+  const exactName=name&&(areaName===name||city===name);
+  const districtMatch=!district||!areaDistrict||district===areaDistrict||district.includes(areaDistrict)||areaDistrict.includes(district);
+  const stateMatch=!state||state==="west bengal"||state==="wb";
+  return !!(exactName&&districtMatch&&stateMatch);
+ })||null;
 }
 function saveCustomerArea(areaId){
  selectedAreaId=areaId||"";
@@ -526,76 +615,46 @@ function saveCustomerArea(areaId){
  renderCustomerLocationSelector();
  renderServices();
 }
-function renderCustomerLocationSelector(){
- const panel=document.getElementById("customerLocationPanel");
- const districtSelect=document.getElementById("customerDistrictSelect");
- const citySelect=document.getElementById("customerCitySelect");
- const search=document.getElementById("customerAreaSearch");
- const message=document.getElementById("customerAreaMessage");
- const suggestions=document.getElementById("customerAreaSuggestions");
- if(!panel||!districtSelect||!citySelect||!message||!search)return;
- panel.style.display=locationConfig.enabled?"block":"none";
- if(!locationConfig.enabled){selectedAreaId="";try{localStorage.removeItem("sm_preview_area_id");}catch(error){}return;}
- const areas=locationConfig.areas.filter(area=>area.enabled!==false);
- const selected=areas.find(area=>area.id===selectedAreaId);
- const districts=[...new Set(areas.map(area=>String(area.district||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- const currentDistrict=selected?.district||districtSelect.value;
- districtSelect.innerHTML='<option value="">Choose district</option>'+districts.map(name=>'<option value="'+escapeHTML(name)+'">'+escapeHTML(name)+'</option>').join("");
- if(districts.includes(currentDistrict))districtSelect.value=currentDistrict;
- const district=districtSelect.value;
- const cities=[...new Set(areas.filter(area=>!district||area.district===district).map(area=>String(area.city||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- const currentCity=selected?.city||citySelect.value;
- citySelect.innerHTML='<option value="">Choose city / block</option>'+cities.map(name=>'<option value="'+escapeHTML(name)+'">'+escapeHTML(name)+'</option>').join("");
- if(cities.includes(currentCity))citySelect.value=currentCity;
- citySelect.disabled=!district;
- const city=citySelect.value;
- search.disabled=!district||!city;
- const query=search.value.trim().toLocaleLowerCase();
- const localities=areas.filter(area=>(!district||area.district===district)&&(!city||area.city===city));
- renderCustomerAreaSuggestions(areas,query);
- const active=localities.find(area=>area.id===selectedAreaId);
- if(active){
-  if(!search.value)search.value=active.name||"";
-  message.textContent="Showing services available in "+getCustomerAreaLabel(active)+".";
- }else if(!district)message.textContent="Choose your district to continue.";
- else if(!city)message.textContent="Now choose a city or block in "+district+".";
- else if(!query)message.textContent="Type your locality name to see matching suggestions in "+city+".";
- else message.textContent=suggestions?.childElementCount? "Choose your locality from the suggestions.":"No matching locality found in "+city+".";
-}
-document.getElementById("customerDistrictSelect")?.addEventListener("change",()=>{
- const city=document.getElementById("customerCitySelect");if(city)city.value="";
- const search=document.getElementById("customerAreaSearch");if(search)search.value="";
- const suggestions=document.getElementById("customerAreaSuggestions");if(suggestions)suggestions.replaceChildren();
- saveCustomerArea("");
-});
-document.getElementById("customerCitySelect")?.addEventListener("change",()=>{
- const search=document.getElementById("customerAreaSearch");if(search)search.value="";
- const suggestions=document.getElementById("customerAreaSuggestions");if(suggestions)suggestions.replaceChildren();
- saveCustomerArea("");
-});
 document.getElementById("customerAreaSearch")?.addEventListener("input",()=>{
- selectedAreaId="";
+ const search=document.getElementById("customerAreaSearch");
+ const clear=document.getElementById("customerAreaClear");
+ selectedAreaId="";locationSearchStatus="";locationSearchSelection="";
  try{localStorage.removeItem("sm_preview_area_id");}catch(error){}
- renderCustomerLocationSelector();
+ if(clear)clear.style.display=search?.value?"inline-block":"none";
  renderServices();
+ if(locationSearchTimer)clearTimeout(locationSearchTimer);
+ locationSearchTimer=setTimeout(()=>searchCustomerLocations(search?.value||""),450);
+});
+document.getElementById("customerAreaClear")?.addEventListener("click",()=>{
+ const search=document.getElementById("customerAreaSearch");if(search)search.value="";
+ selectedAreaId="";locationSearchStatus="";locationSearchSelection="";
+ try{localStorage.removeItem("sm_preview_area_id");}catch(error){}
+ const host=document.getElementById("customerAreaSuggestions");if(host){host.replaceChildren();host.style.display="none";}
+ renderCustomerLocationSelector();renderServices();
 });
 document.getElementById("customerAreaSuggestions")?.addEventListener("click",event=>{
- const button=event.target.closest("button[data-area-id]");
+ const button=event.target.closest("button[data-location-record]");
  if(!button)return;
- const area=locationConfig.areas.find(item=>item.id===button.dataset.areaId&&item.enabled!==false);
- if(!area)return;
- const district=document.getElementById("customerDistrictSelect");
- const city=document.getElementById("customerCitySelect");
- if(district)district.value=area.district||"";
- if(city){city.value=area.city||"";}
+ let record;try{record=JSON.parse(button.dataset.locationRecord||"{}");}catch(error){return;}
+ const matchedArea=findAdminAreaForPostalRecord(record);
  const search=document.getElementById("customerAreaSearch");
- if(search)search.value=area.name||"";
- saveCustomerArea(area.id);
+ const host=document.getElementById("customerAreaSuggestions");
+ if(host){host.replaceChildren();host.style.display="none";}
+ if(matchedArea){
+  locationSearchStatus="";
+  if(search)search.value=getCustomerAreaLabel(matchedArea);
+  saveCustomerArea(matchedArea.id);
+ }else{
+  selectedAreaId="";
+  try{localStorage.removeItem("sm_preview_area_id");}catch(error){}
+  locationSearchStatus="দুঃখিত! "+[record.name,record.pincode,record.district].filter(Boolean).join(" · ")+" এলাকায় বর্তমানে ShebaMate-এর কোনো সার্ভিস পাওয়া যাচ্ছে না।";
+  if(search)search.value=[record.name,record.pincode].filter(Boolean).join(" · ");
+  renderCustomerLocationSelector();renderServices();
+ }
 });
 window.addEventListener("shebaMateLocationConfigLoaded",event=>{
  locationConfig={enabled:event.detail?.enabled===true,areas:Array.isArray(event.detail?.areas)?event.detail.areas:[]};
- renderCustomerLocationSelector();
- renderServices();
+ renderCustomerLocationSelector();renderServices();
 });
 let categories = [
  {key:"home",name:"Home",order:1},{key:"festival",name:"Festival",order:2},
