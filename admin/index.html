@@ -454,7 +454,8 @@ const areaServiceEditor=document.getElementById("areaServiceEditor");
 const areaServiceChoices=document.getElementById("areaServiceChoices");
 const locationAreaMessage=document.getElementById("locationAreaMessage");
 function savePreviewLocationConfig(){
- return setDoc(doc(db,"settings","previewLocationConfig"),{enabled:previewLocationConfig.enabled===true,areas:previewLocationConfig.areas,updatedAt:serverTimestamp()},{merge:true});
+ try{localStorage.setItem("sm_preview_location_config",JSON.stringify({enabled:previewLocationConfig.enabled===true,areas:previewLocationConfig.areas,updatedAt:new Date().toISOString()}));return Promise.resolve();}
+ catch(error){return Promise.reject(error);}
 }
 function renderPreviewLocationAreas(){
  locationMasterToggle.textContent="Location Restriction: "+(previewLocationConfig.enabled?"ON":"OFF");
@@ -519,13 +520,15 @@ document.getElementById("addServiceAreaButton").addEventListener("click",async()
  catch(error){previewLocationConfig.areas=previewLocationConfig.areas.filter(area=>area.id!==id);locationAreaMessage.textContent="Add failed: "+(error.code||error.message);}
 });
 function startPreviewLocationSettings(){
- if(locationSettingsUnsubscribe)return;
- locationSettingsUnsubscribe=onSnapshot(doc(db,"settings","previewLocationConfig"),snap=>{
-  const data=snap.exists()?snap.data():{};
+ try{
+  const data=JSON.parse(localStorage.getItem("sm_preview_location_config")||"{}");
   previewLocationConfig={enabled:data.enabled===true,areas:Array.isArray(data.areas)?data.areas.map(area=>({...area,serviceIds:Array.isArray(area.serviceIds)?area.serviceIds:[]})):[]};
-  renderPreviewLocationAreas();
-  if(selectedLocationAreaId)renderAreaServiceEditor();
- },error=>{locationMasterMessage.textContent="Could not load location settings: "+(error.code||error.message);});
+ }catch(error){previewLocationConfig={enabled:false,areas:[]};}
+ renderPreviewLocationAreas();
+ window.addEventListener("storage",event=>{
+  if(event.key!=="sm_preview_location_config")return;
+  try{const data=JSON.parse(event.newValue||"{}");previewLocationConfig={enabled:data.enabled===true,areas:Array.isArray(data.areas)?data.areas:[]};renderPreviewLocationAreas();if(selectedLocationAreaId)renderAreaServiceEditor();}catch(error){}
+ });
 }
 function showAdmin(user) {
   const authorised = user && user.uid === ADMIN_UID &&
