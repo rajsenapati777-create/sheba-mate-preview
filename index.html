@@ -256,7 +256,7 @@ try {
     const top = bannerSnapshot.docs.map(d => ({ id: d.id, ...d.data() }))
       .filter(b => b.position === "top" && b.image)
       .sort((x, y) => (Number(x.order) || 0) - (Number(y.order) || 0)).slice(0, 4);
-    if (top.length) banners = top.map(b => ({ title: "", image: b.image }));
+    if (top.length) banners = top.map(b => ({ title: "", image: b.image, serviceId: b.serviceId || "" }));
     const bottom = bannerSnapshot.docs.find(d => d.id === "bottom");
     if (bottom && bottom.data().image) adImage = bottom.data().image;
     const category = bannerSnapshot.docs.find(d => d.id === "category");
@@ -463,7 +463,15 @@ function renderMotionBannerSlider(){
  if(!mount)return;
  const items=(Array.isArray(banners)?banners:[]).slice(0,4);
  if(!items.length){mount.innerHTML="";return;}
- const slides=items.map((banner,index)=>'<div class="motionBannerSlide">'+(banner.image?'<img src="'+escapeHTML(banner.image)+'" alt="" loading="lazy">':'')+'</div>').join("");
+ const slides=items.map((banner,index)=>{
+  const serviceIndex=services.findIndex(service=>service.id===banner.serviceId);
+  const image=banner.image?'<img src="'+escapeHTML(banner.image)+'" alt="" loading="lazy">':'';
+  const content=image||'<span class="motionBannerFallback">Explore service</span>';
+  const control=serviceIndex>=0
+   ?'<button type="button" class="motionBannerLink" data-featured-service="'+serviceIndex+'" aria-label="Open linked service">'+content+'</button>'
+   :'<div class="motionBannerUnlinked">'+content+'</div>';
+  return '<div class="motionBannerSlide">'+control+'</div>';
+ }).join("");
  mount.innerHTML='<section class="motionBannerSection" aria-label="Featured banners"><div class="motionBannerViewport" id="motionBannerViewport">'+slides+'</div></section>';
  startMotionBannerAutoSlide();
 }
@@ -599,6 +607,10 @@ function closeServiceDetails(){
 }
 window.openServiceDetails=openServiceDetails;
 window.closeServiceDetails=closeServiceDetails;
+document.getElementById("featuredBannerMount").addEventListener("click",event=>{
+ const banner=event.target.closest("[data-featured-service]");
+ if(banner)openServiceDetails(Number(banner.dataset.featuredService));
+});
 document.getElementById("services").addEventListener("click",event=>{
  const poster=event.target.closest("[data-promo-service]");
  if(poster){openServiceDetails(Number(poster.dataset.promoService));return;}
