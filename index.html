@@ -498,7 +498,7 @@ function getCustomerAreaLabel(area){
  return [area.name,area.city,area.district].filter(Boolean).join(" · ");
 }
 function normalizeLocationText(value){
- return String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").trim().toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu," ");
+ return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu," ");
 }
 function renderCustomerAreaSuggestions(areas,query,directoryRows=[]){
  const host=document.getElementById("customerAreaSuggestions");
@@ -596,7 +596,8 @@ document.getElementById("customerAreaSearch")?.addEventListener("input",()=>{
     const body=await response.json();
     const data=body.data;
     const offices=Array.isArray(data)?data:(Array.isArray(data?.offices)?data.offices:[]);
-    rows=offices.filter(row=>row&&row.name&&row.pincode&&String(row.stateCode||"").toUpperCase()==="WB");
+    rows=offices.map(row=>({...row,pincode:row.pincode||data?.pincode||"",stateCode:row.stateCode||data?.stateCode||"",district:row.district||data?.district||""}))
+     .filter(row=>row&&row.name&&String(row.stateCode||"").toUpperCase()==="WB");
     customerAreaDirectoryCache.set(cacheKey,rows);
    }catch(error){
     if(error.name==="AbortError")return;
