@@ -498,7 +498,7 @@ function getCustomerAreaLabel(area){
  return [area.name,area.city,area.district].filter(Boolean).join(" · ");
 }
 function normalizeLocationText(value){
- return String(value||"").normalize("NFKD").replace(/[\u0300-\\u036f]/g,"").trim().toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu," ");
+ return String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").trim().toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu," ");
 }
 function renderCustomerAreaSuggestions(areas,query,directoryRows=[]){
  const host=document.getElementById("customerAreaSuggestions");
@@ -596,6 +596,7 @@ document.getElementById("customerAreaSearch")?.addEventListener("input",()=>{
     return;
    }
   }
+  if((document.getElementById("customerAreaSearch")?.value.trim()||"")!==query)return;
   const activeAreas=locationConfig.areas.filter(area=>area.enabled!==false);
   renderCustomerAreaSuggestions(activeAreas,query,rows);
   const message=document.getElementById("customerAreaMessage");
