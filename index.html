@@ -513,7 +513,8 @@ function renderCustomerAreaSuggestions(areas,query,directoryRows=[]){
   const areaPin=String(area.pinCode||"").replace(/\D/g,"");
   const rowPin=String(row.pincode||"").replace(/\D/g,"");
   const sameDistrict=!area.district||!row.district||normalizeLocationText(area.district)===normalizeLocationText(row.district);
-  return sameDistrict&&((rowName&&areaName===rowName)||(rowPin&&areaPin===rowPin));
+  const sameName=rowName&&areaName&&(rowName===areaName||rowName.startsWith(areaName+" ")||areaName.startsWith(rowName+" "));
+  return sameDistrict&&((sameName)||(rowPin&&areaPin===rowPin));
  }));
  const localMatches=areas.filter(area=>{
   const fields=[area.name,area.city,area.district,area.pinCode].map(value=>String(value||"").toLocaleLowerCase());
@@ -583,11 +584,19 @@ document.getElementById("customerAreaSearch")?.addEventListener("input",()=>{
   if(!rows){
    customerAreaSearchController=new AbortController();
    try{
-    const params=new URLSearchParams({q:query,state:"WB",limit:"15"});
-    const response=await fetch("https://api.dharun.dev/v1/pincode?"+params.toString(),{signal:customerAreaSearchController.signal,headers:{Accept:"application/json"}});
+    let url;
+    if(/^\\d{6}$/.test(query)){
+     url="https://api.dharun.dev/v1/pincode/"+encodeURIComponent(query);
+    }else{
+     const params=new URLSearchParams({q:query,state:"WB",limit:"15"});
+     url="https://api.dharun.dev/v1/pincode?"+params.toString();
+    }
+    const response=await fetch(url,{signal:customerAreaSearchController.signal,headers:{Accept:"application/json"}});
     if(!response.ok)throw new Error("Directory request returned "+response.status);
     const body=await response.json();
-    rows=Array.isArray(body.data)?body.data.filter(row=>row&&row.name&&row.pincode&&String(row.stateCode||"").toUpperCase()==="WB"):[];
+    const data=body.data;
+    const offices=Array.isArray(data)?data:(Array.isArray(data?.offices)?data.offices:[]);
+    rows=offices.filter(row=>row&&row.name&&row.pincode&&String(row.stateCode||"").toUpperCase()==="WB");
     customerAreaDirectoryCache.set(cacheKey,rows);
    }catch(error){
     if(error.name==="AbortError")return;
