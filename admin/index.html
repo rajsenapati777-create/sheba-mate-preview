@@ -159,9 +159,12 @@ small{color:#68758b}
 <p id="locationMasterMessage" role="status"><small>Loading location settings…</small></p>
 <div class="item">
  <strong>Add a Service Area</strong>
- <input id="newServiceAreaDistrict" maxlength="60" placeholder="District (e.g. Howrah)">
- <input id="newServiceAreaCity" maxlength="60" placeholder="City / Block (e.g. Uluberia)">
+ <input id="newServiceAreaDistrict" list="smDistrictSuggestions" maxlength="60" placeholder="District (e.g. Howrah)">
+ <datalist id="smDistrictSuggestions"></datalist>
+ <input id="newServiceAreaCity" list="smBlockSuggestions" maxlength="60" placeholder="City / Block (e.g. Uluberia)">
+ <datalist id="smBlockSuggestions"></datalist>
  <input id="newServiceAreaName" maxlength="60" placeholder="Area / Locality (e.g. Bauria, Fuleswar)">
+ <small id="smAreaDirectoryStatus" role="status" style="display:block;margin:0 0 8px">Loading free government district and block suggestions…</small>
  <input id="newServiceAreaPinCode" inputmode="numeric" maxlength="6" placeholder="PIN Code (optional, 6 digits)">
  <button id="addServiceAreaButton" type="button">＋ Add Area</button>
  <p><small>Customers can search by locality, city, district or PIN Code. Add only the areas where your services operate.</small></p>
@@ -568,6 +571,59 @@ function showAdmin(user) {
   }
   if (user && !authorised) signOut(auth);
 }
+
+
+// Free Preview-only administrative-area suggestions.
+// Data mirror: Ministry of Panchayati Raj LGD, via public community mirror.
+// Manual entry remains available if this optional directory cannot load.
+(async function initFreeAreaDirectory(){
+ const status=document.getElementById("smAreaDirectoryStatus");
+ const districtInput=document.getElementById("newServiceAreaDistrict");
+ const cityInput=document.getElementById("newServiceAreaCity");
+ const districtList=document.getElementById("smDistrictSuggestions");
+ const cityList=document.getElementById("smBlockSuggestions");
+ if(!status||!districtInput||!cityInput||!districtList||!cityList)return;
+ const base="https://raw.githubusercontent.com/shrinivas-sn/india-lgd-index-api/main/backend/data/";
+ const keys={districts:"sm_lgd_wb_districts_v1",subdistricts:"sm_lgd_wb_subdistricts_v1",blocks:"sm_lgd_wb_blocks_v1"};
+ async function loadData(kind){
+  try{const saved=localStorage.getItem(keys[kind]);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.length)return parsed;}}catch(error){}
+  const response=await fetch(base+kind+".json",{cache:"force-cache"});
+  if(!response.ok)throw new Error("Directory download failed ("+response.status+")");
+  const rows=await response.json();
+  if(!Array.isArray(rows))throw new Error("Directory format was not recognised");
+  return rows;
+ }
+ try{
+  const [districtRows,subdistrictRows,blockRows]=await Promise.all([loadData("districts"),loadData("subdistricts"),loadData("blocks")]);
+  const wbDistricts=districtRows.filter(row=>String(row.state_code)==="19").sort((a,b)=>a.name.localeCompare(b.name));
+  if(!wbDistricts.length)throw new Error("West Bengal district list is empty");
+  districtList.replaceChildren(...wbDistricts.map(row=>{const o=document.createElement("option");o.value=row.name;return o;}));
+  const wbDistrictCodes=new Set(wbDistricts.map(row=>String(row.code)));
+  const wbSubdistricts=subdistrictRows.filter(row=>String(row.state_code)==="19"&&wbDistrictCodes.has(String(row.district_code)));
+  const wbBlocks=blockRows.filter(row=>String(row.state_code)==="19"&&wbDistrictCodes.has(String(row.district_code)));
+  try{
+   localStorage.setItem(keys.districts,JSON.stringify(wbDistricts));
+   localStorage.setItem(keys.subdistricts,JSON.stringify(wbSubdistricts));
+   localStorage.setItem(keys.blocks,JSON.stringify(wbBlocks));
+  }catch(error){/* Storage is optional; the current page still has the loaded directory. */}
+  function updateCitySuggestions(){
+   const chosen=wbDistricts.find(row=>row.name.toLowerCase()===districtInput.value.trim().toLowerCase());
+   const districtCode=chosen?String(chosen.code):"";
+   const rows=[...wbSubdistricts,...wbBlocks].filter(row=>!districtCode||String(row.district_code)===districtCode);
+   const unique=new Map();
+   rows.sort((a,b)=>a.name.localeCompare(b.name)).forEach(row=>{const key=row.name.trim().toLowerCase();if(key&&!unique.has(key))unique.set(key,row.name);});
+   cityList.replaceChildren(...[...unique.values()].map(name=>{const o=document.createElement("option");o.value=name;return o;}));
+  }
+  districtInput.addEventListener("input",updateCitySuggestions);
+  districtInput.addEventListener("change",updateCitySuggestions);
+  updateCitySuggestions();
+  status.textContent="Free LGD suggestions ready for District and City / Block. Area / Locality can still be typed manually.";
+  status.style.color="#167044";
+ }catch(error){
+  status.textContent="Area suggestions are temporarily unavailable. You can still type all area details and save manually.";
+  status.style.color="#9a5b16";
+ }
+})();
 
 onAuthStateChanged(auth, showAdmin);
 
