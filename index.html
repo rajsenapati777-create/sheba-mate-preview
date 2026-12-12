@@ -569,15 +569,16 @@ function renderCustomerLocationSelector(){
  const selected=areas.find(area=>area.id===selectedAreaId);
  if(selected){
   const label=getCustomerAreaLabel(selected);
-  message.textContent="Selected: "+label+(selected.pinCode?" · PIN "+selected.pinCode:"")+". Showing services available in this area.";
+  message.textContent="✓ Location selected: "+label+(selected.pinCode?" · PIN "+selected.pinCode:"")+". Services available in this area are shown below.";
   if(!search.value)search.value=selected.name||selected.pinCode||"";
- }else{
-  const query=search.value.trim();
-  if(!query)message.textContent="Type your locality or PIN Code to see matching service areas.";
-  else if(suggestions?.childElementCount)message.textContent="Choose your area from the suggestions.";
+  if(suggestions){suggestions.replaceChildren();suggestions.style.display="none";}
+  return;
  }
+ const query=search.value.trim();
+ if(!query)message.textContent="Type your locality or PIN Code to see matching service areas.";
+ else if(suggestions?.childElementCount)message.textContent="Choose your area from the suggestions.";
  renderCustomerAreaSuggestions(areas,search.value);
- if(!selected&&search.value.trim()&&!suggestions?.childElementCount)message.textContent="No matching service area is configured yet.";
+ if(query&&!suggestions?.childElementCount)message.textContent="No matching service area is configured yet.";
 }
 let customerAreaSearchTimer=null;
 let customerAreaSearchController=null;
