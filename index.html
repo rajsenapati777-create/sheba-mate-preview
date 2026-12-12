@@ -513,8 +513,10 @@ function renderCustomerAreaSuggestions(areas,query,directoryRows=[]){
   const areaPin=String(area.pinCode||"").replace(/\D/g,"");
   const rowPin=String(row.pincode||"").replace(/\D/g,"");
   const sameDistrict=!area.district||!row.district||normalizeLocationText(area.district)===normalizeLocationText(row.district);
+  const sameCity=!area.city||!row.subdistrict||normalizeLocationText(area.city)===normalizeLocationText(row.subdistrict);
   const sameName=rowName&&areaName&&(rowName===areaName||rowName.startsWith(areaName+" ")||areaName.startsWith(rowName+" "));
-  return sameDistrict&&((sameName)||(rowPin&&areaPin===rowPin));
+  const samePin=rowPin&&areaPin===rowPin;
+  return sameDistrict&&sameCity&&((sameName)||(samePin));
  }));
  const localMatches=areas.filter(area=>{
   const fields=[area.name,area.city,area.district,area.pinCode].map(value=>String(value||"").toLocaleLowerCase());
@@ -585,7 +587,7 @@ document.getElementById("customerAreaSearch")?.addEventListener("input",()=>{
    customerAreaSearchController=new AbortController();
    try{
     let url;
-    if(/^\\d{6}$/.test(query)){
+    if(/^\d{6}$/.test(query)){
      url="https://api.dharun.dev/v1/pincode/"+encodeURIComponent(query);
     }else{
      const params=new URLSearchParams({q:query,state:"WB",limit:"15"});
@@ -596,7 +598,7 @@ document.getElementById("customerAreaSearch")?.addEventListener("input",()=>{
     const body=await response.json();
     const data=body.data;
     const offices=Array.isArray(data)?data:(Array.isArray(data?.offices)?data.offices:[]);
-    rows=offices.map(row=>({...row,pincode:row.pincode||data?.pincode||"",stateCode:row.stateCode||data?.stateCode||"",district:row.district||data?.district||""}))
+    rows=offices.map(row=>({...row,pincode:row.pincode||data?.pincode||"",stateCode:row.stateCode||data?.stateCode||"",district:row.district||data?.district||"",subdistrict:row.subdistrict||row.subDistrict||row.taluk||""}))
      .filter(row=>row&&row.name&&String(row.stateCode||"").toUpperCase()==="WB");
     customerAreaDirectoryCache.set(cacheKey,rows);
    }catch(error){
