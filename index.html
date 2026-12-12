@@ -498,7 +498,7 @@ function getCustomerAreaLabel(area){
  return [area.name,area.city,area.district].filter(Boolean).join(" · ");
 }
 function normalizeLocationText(value){
- return String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").trim().toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu," ");
+ return String(value||"").normalize("NFKD").replace(/[\u0300-\\u036f]/g,"").trim().toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu," ");
 }
 function renderCustomerAreaSuggestions(areas,query,directoryRows=[]){
  const host=document.getElementById("customerAreaSuggestions");
@@ -510,8 +510,8 @@ function renderCustomerAreaSuggestions(areas,query,directoryRows=[]){
  const directoryMatches=areas.filter(area=>directoryRows.some(row=>{
   const rowName=normalizeLocationText(row.name);
   const areaName=normalizeLocationText(area.name);
-  const areaPin=String(area.pinCode||"").replace(/\\D/g,"");
-  const rowPin=String(row.pincode||"").replace(/\\D/g,"");
+  const areaPin=String(area.pinCode||"").replace(/\D/g,"");
+  const rowPin=String(row.pincode||"").replace(/\D/g,"");
   const sameDistrict=!area.district||!row.district||normalizeLocationText(area.district)===normalizeLocationText(row.district);
   return sameDistrict&&((rowName&&areaName===rowName)||(rowPin&&areaPin===rowPin));
  }));
@@ -576,7 +576,7 @@ document.getElementById("customerAreaSearch")?.addEventListener("input",()=>{
  const query=document.getElementById("customerAreaSearch")?.value.trim()||"";
  if(query.length<2)return;
  customerAreaSearchTimer=setTimeout(async()=>{
-  const numeric=query.replace(/\\D/g,"");
+  const numeric=query.replace(/\D/g,"");
   if(numeric.length>0&&numeric.length!==6&&!/^[^0-9]+$/.test(query))return;
   const cacheKey=query.toLocaleLowerCase();
   let rows=customerAreaDirectoryCache.get(cacheKey);
