@@ -497,16 +497,29 @@ function isServiceAvailableInSelectedArea(service){
 function getCustomerAreaLabel(area){
  return [area.name,area.city,area.district].filter(Boolean).join(" · ");
 }
-function renderCustomerAreaSuggestions(areas,query){
+function normalizeLocationText(value){
+ return String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").trim().toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu," ");
+}
+function renderCustomerAreaSuggestions(areas,query,directoryRows=[]){
  const host=document.getElementById("customerAreaSuggestions");
  if(!host)return;
  host.replaceChildren();
- const q=String(query||"").trim().toLocaleLowerCase();
+ const raw=String(query||"").trim();
+ const q=raw.toLocaleLowerCase();
  if(!q){host.style.display="none";return;}
- const matched=areas.filter(area=>{
+ const directoryMatches=areas.filter(area=>directoryRows.some(row=>{
+  const rowName=normalizeLocationText(row.name);
+  const areaName=normalizeLocationText(area.name);
+  const areaPin=String(area.pinCode||"").replace(/\\D/g,"");
+  const rowPin=String(row.pincode||"").replace(/\\D/g,"");
+  const sameDistrict=!area.district||!row.district||normalizeLocationText(area.district)===normalizeLocationText(row.district);
+  return sameDistrict&&((rowName&&areaName===rowName)||(rowPin&&areaPin===rowPin));
+ }));
+ const localMatches=areas.filter(area=>{
   const fields=[area.name,area.city,area.district,area.pinCode].map(value=>String(value||"").toLocaleLowerCase());
   return fields.some(value=>value.includes(q));
  });
+ const matched=[...new Map([...localMatches,...directoryMatches].map(area=>[area.id,area])).values()];
  if(!matched.length){
   host.style.display="block";
   const empty=document.createElement("div");
@@ -552,9 +565,44 @@ function renderCustomerLocationSelector(){
  renderCustomerAreaSuggestions(areas,search.value);
  if(!selected&&search.value.trim()&&!suggestions?.childElementCount)message.textContent="No matching service area is configured yet.";
 }
+let customerAreaSearchTimer=null;
+let customerAreaSearchController=null;
+const customerAreaDirectoryCache=new Map();
 document.getElementById("customerAreaSearch")?.addEventListener("input",()=>{
  selectedAreaId="";try{localStorage.removeItem("sm_preview_area_id");}catch(error){}
  renderCustomerLocationSelector();renderServices();
+ clearTimeout(customerAreaSearchTimer);
+ if(customerAreaSearchController)customerAreaSearchController.abort();
+ const query=document.getElementById("customerAreaSearch")?.value.trim()||"";
+ if(query.length<2)return;
+ customerAreaSearchTimer=setTimeout(async()=>{
+  const numeric=query.replace(/\\D/g,"");
+  if(numeric.length>0&&numeric.length!==6&&!/^[^0-9]+$/.test(query))return;
+  const cacheKey=query.toLocaleLowerCase();
+  let rows=customerAreaDirectoryCache.get(cacheKey);
+  if(!rows){
+   customerAreaSearchController=new AbortController();
+   try{
+    const params=new URLSearchParams({q:query,state:"WB",limit:"15"});
+    const response=await fetch("https://api.dharun.dev/v1/pincode?"+params.toString(),{signal:customerAreaSearchController.signal,headers:{Accept:"application/json"}});
+    if(!response.ok)throw new Error("Directory request returned "+response.status);
+    const body=await response.json();
+    rows=Array.isArray(body.data)?body.data.filter(row=>row&&row.name&&row.pincode&&String(row.stateCode||"").toUpperCase()==="WB"):[];
+    customerAreaDirectoryCache.set(cacheKey,rows);
+   }catch(error){
+    if(error.name==="AbortError")return;
+    const message=document.getElementById("customerAreaMessage");
+    if(message)message.textContent="Live directory suggestions are temporarily unavailable. You can still choose an Admin-configured area from the matches above.";
+    return;
+   }
+  }
+  const activeAreas=locationConfig.areas.filter(area=>area.enabled!==false);
+  renderCustomerAreaSuggestions(activeAreas,query,rows);
+  const message=document.getElementById("customerAreaMessage");
+  if(message&&document.getElementById("customerAreaSuggestions")?.childElementCount){
+   message.textContent="Choose an Admin-configured service area. Directory results are matched against enabled areas only.";
+  }
+ },350);
 });
 document.getElementById("customerAreaSuggestions")?.addEventListener("click",event=>{
  const button=event.target.closest("button[data-area-id]");if(!button)return;
