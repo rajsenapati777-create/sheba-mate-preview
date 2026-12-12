@@ -538,12 +538,23 @@ function renderCustomerAreaSuggestions(areas,query,directoryRows=[]){
   const name=document.createElement("strong");name.textContent=area.name||area.city||area.district||"Service area";
   const sub=document.createElement("small");sub.textContent=[area.city,area.district,area.pinCode?"PIN "+area.pinCode:""].filter(Boolean).join(" · ");sub.style.cssText="font-size:11px;font-weight:500;color:#68778e";
   details.append(name,sub);const arrow=document.createElement("span");arrow.textContent="›";arrow.style.fontSize="22px";
-  button.append(details,arrow);host.appendChild(button);
+  button.append(details,arrow);
+  button.addEventListener("click",()=>selectCustomerArea(area.id));
+  host.appendChild(button);
  });
+}
+function selectCustomerArea(areaId){
+ const area=locationConfig.areas.find(item=>item.id===areaId&&item.enabled!==false);
+ if(!area)return;
+ const search=document.getElementById("customerAreaSearch");
+ if(search)search.value=area.name||area.pinCode||"";
+ saveCustomerArea(area.id);
 }
 function saveCustomerArea(areaId){
  selectedAreaId=areaId||"";
  try{if(selectedAreaId)localStorage.setItem("sm_preview_area_id",selectedAreaId);else localStorage.removeItem("sm_preview_area_id");}catch(error){}
+ const suggestions=document.getElementById("customerAreaSuggestions");
+ if(suggestions){suggestions.replaceChildren();suggestions.style.display="none";}
  renderCustomerLocationSelector();renderServices();
 }
 function renderCustomerLocationSelector(){
@@ -619,9 +630,7 @@ document.getElementById("customerAreaSearch")?.addEventListener("input",()=>{
 });
 document.getElementById("customerAreaSuggestions")?.addEventListener("click",event=>{
  const button=event.target.closest("button[data-area-id]");if(!button)return;
- const area=locationConfig.areas.find(item=>item.id===button.dataset.areaId&&item.enabled!==false);if(!area)return;
- const search=document.getElementById("customerAreaSearch");if(search)search.value=area.name||area.pinCode||"";
- saveCustomerArea(area.id);
+ selectCustomerArea(button.dataset.areaId);
 });
 window.addEventListener("shebaMateLocationConfigLoaded",event=>{
  locationConfig={enabled:event.detail?.enabled===true,areas:Array.isArray(event.detail?.areas)?event.detail.areas:[]};
@@ -739,8 +748,10 @@ function renderServices(){
  const visible=getFilteredServices();
  if(locationConfig.enabled&&!selectedAreaId){
   container.innerHTML='<p class="empty">📍 Please select your service area above to see available services.</p>';
- }else if(activeCategory&&!visible.length){
-  container.innerHTML='<p class="empty">No services available in this area for this category.</p>';
+ }else if(!visible.length){
+  container.innerHTML=locationConfig.enabled
+   ? '<p class="empty">No services are enabled for this area yet. Please contact ShebaMate support or choose another service area.</p>'
+   : '<p class="empty">No services are available right now. Please check again soon.</p>';
  }else{
   container.innerHTML=visible.map(({service:s,index:i},position)=>{
     const card=`
