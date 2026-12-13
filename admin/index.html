@@ -10,8 +10,11 @@ body{margin:0;background:#f3f5fa;font-family:Arial,sans-serif;color:#20283a}
 header{background:#172b50;color:white;padding:22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 header h2{margin:0 0 6px}
 header p{margin:0;color:#cbd6e9;font-size:13px}
-nav{display:flex;overflow:auto;background:white;padding:10px;gap:8px}
-nav a{padding:10px 13px;background:#eef2fa;border-radius:9px;color:#253b62;text-decoration:none;white-space:nowrap;font-size:13px}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px;background:transparent}
+nav a.admin-nav-card{display:flex;flex-direction:column;overflow:hidden;background:#fff;border-radius:14px;color:#253b62;text-decoration:none;font-size:13px;font-weight:700;box-shadow:0 3px 14px #172b5015;min-width:0}
+.admin-nav-card img{display:block;width:100%;height:112px;object-fit:cover;background:#e8edf5}
+.admin-nav-card span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:8px}
+@media(max-width:520px){nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px}.admin-nav-card img{height:105px}}
 main{padding:15px;max-width:850px;margin:auto}
 section{background:white;padding:18px;margin:14px 0;border-radius:14px;box-shadow:0 3px 14px #172b5010}
 h3{margin-top:0;color:#20385f}
@@ -56,20 +59,20 @@ small{color:#68758b}
 <div><h2>ShebaMate Admin</h2><p>Management Dashboard</p></div>
 <button id="logoutButton" type="button">Sign Out</button>
 </header>
-<nav>
-<a href="#dashboard">Dashboard</a>
-<a href="#services">Services</a>
-<a href="#categoryManagement">Categories</a>
-<a href="#bookings">Bookings</a>
-<a href="#locations">Locations</a>
-<a href="#featuredServiceBanners">Popular Services Banner</a>
-<a href="#categoryBannerManagement">Category Banner</a>
-<a href="#banners">Other Banners</a>
-<a href="#posters">Promotional Posters</a>
- <a href="#notifications">Notifications</a>
-<a href="#whatsapp">WhatsApp</a>
-<a href="#orders">Customer Orders</a>
-<a href="#settings">Settings</a>
+<nav aria-label="Admin sections">
+<a class="admin-nav-card" href="#dashboard"><img src="https://images.unsplash.com/photo-155 dashboard?auto=format&fit=crop&w=700&q=80" alt=""><span>Dashboard</span></a>
+<a class="admin-nav-card" href="#services"><img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=700&q=80" alt=""><span>Services & Pricing</span></a>
+<a class="admin-nav-card" href="#categoryManagement"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=700&q=80" alt=""><span>Categories</span></a>
+<a class="admin-nav-card" href="#bookings"><img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80" alt=""><span>Bookings & Orders</span></a>
+<a class="admin-nav-card" href="#locations"><img src="https://images.unsplash.com/photo-1524666041070-9a8763f3d7c4?auto=format&fit=crop&w=700&q=80" alt=""><span>Service Areas</span></a>
+<a class="admin-nav-card" href="#featuredServiceBanners"><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=80" alt=""><span>Popular Services Banner</span></a>
+<a class="admin-nav-card" href="#categoryBannerManagement"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=700&q=80" alt=""><span>Category Banner</span></a>
+<a class="admin-nav-card" href="#banners"><img src="https://images.unsplash.com/photo-1545235617-9465d2a55698?auto=format&fit=crop&w=700&q=80" alt=""><span>Other Banners</span></a>
+<a class="admin-nav-card" href="#posters"><img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=700&q=80" alt=""><span>Promotional Posters</span></a>
+<a class="admin-nav-card" href="#notifications"><img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=80" alt=""><span>Notifications</span></a>
+<a class="admin-nav-card" href="#whatsapp"><img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=80" alt=""><span>WhatsApp Settings</span></a>
+<a class="admin-nav-card" href="#orders"><img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=700&q=80" alt=""><span>Customer Orders</span></a>
+<a class="admin-nav-card" href="#settings"><img src="https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=700&q=80" alt=""><span>Admin Settings</span></a>
 </nav>
 <main>
 <section id="dashboard">
@@ -90,16 +93,6 @@ small{color:#68758b}
 <label>Price (₹)</label><input id="servicePrice" type="number" min="0" placeholder="Enter price">
 <label>Pricing Type</label>
 <select id="servicePricingType"><option>Fixed Price</option></select>
-<div class="item" style="margin:8px 0 14px">
- <strong>Manage Pricing Types</strong>
- <p><small>Add your own labels, rename them, or delete them. Example: 1 BHK Flat, 2 BHK Flat, Per Hour.</small></p>
- <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-  <input id="newPricingTypeName" maxlength="40" placeholder="Write a new pricing type" style="flex:1;min-width:170px;margin:5px 0">
-  <button id="addPricingTypeButton" type="button">＋ Add</button>
- </div>
- <div id="pricingTypeRecords"></div>
- <p id="pricingTypeMessage" role="status">Loading pricing types…</p>
-</div>
 <label><input id="serviceQuantityControl" type="checkbox"> Enable Plus (+) / Minus (−) for this service</label>
 <label for="serviceMaxQuantity">Maximum quantity for this service</label><input id="serviceMaxQuantity" type="number" min="1" max="99" step="1" value="5">
 <p><small>Turn this on only for services that customers may add more than once. If off, the service can be added only once.</small></p>
@@ -265,6 +258,16 @@ small{color:#68758b}
 <section id="settings">
 <h3>Admin Settings</h3>
 <p>Signed in as the authorised administrator.</p>
+<div class="item" id="pricingTypesSettings">
+ <h4>Manage Pricing Types</h4>
+ <p><small>Add, rename or delete the pricing labels used when setting service prices. Example: Fixed Price, Per Hour, 1 BHK Flat.</small></p>
+ <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+  <input id="newPricingTypeName" maxlength="40" placeholder="Write a new pricing type" style="flex:1;min-width:170px;margin:5px 0">
+  <button id="addPricingTypeButton" type="button">＋ Add</button>
+ </div>
+ <div id="pricingTypeRecords"></div>
+ <p id="pricingTypeMessage" role="status">Loading pricing types…</p>
+</div>
 <div class="item" id="previewCartSettings">
 <h4>🛒 Customer Cart Settings</h4>
 <p>Control quantity buttons and minimum order value for the Preview Customer App.</p>
