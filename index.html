@@ -992,6 +992,22 @@ function updateShebaCartDockVisibility(){
   field.addEventListener("change",updateShebaCartDockVisibility);
  }
 });
+let smBookingSectionWasVisible=false;
+const smBookingSection=document.getElementById("booking");
+if(smBookingSection&&"IntersectionObserver" in window){
+ const smBookingObserver=new IntersectionObserver(entries=>{
+  const entry=entries[0];
+  if(entry.isIntersecting){
+   smBookingSectionWasVisible=true;
+  }else if(smBookingSectionWasVisible){
+   // Once the booking form scrolls out of view, re-enable the cart button.
+   smBookingDetailsStage=false;
+   smBookingSectionWasVisible=false;
+   updateShebaCartDockVisibility();
+  }
+ },{threshold:0.01});
+ smBookingObserver.observe(smBookingSection);
+}
 
 /* ShebaMate Preview Cart: settings are shared with the Admin Panel through Firestore. */
 let smCart=[];
