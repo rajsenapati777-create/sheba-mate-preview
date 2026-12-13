@@ -11,10 +11,11 @@ header{background:#172b50;color:white;padding:22px;display:flex;justify-content:
 header h2{margin:0 0 6px}
 header p{margin:0;color:#cbd6e9;font-size:13px}
 nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px;background:transparent}
-nav a.admin-nav-card{display:flex;flex-direction:column;overflow:hidden;background:#fff;border-radius:14px;color:#253b62;text-decoration:none;font-size:13px;font-weight:700;box-shadow:0 3px 14px #172b5015;min-width:0}
-.admin-nav-card img{display:block;width:100%;height:112px;object-fit:cover;background:#e8edf5}
-.admin-nav-card span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:8px}
-@media(max-width:520px){nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px}.admin-nav-card img{height:105px}}
+nav a.admin-nav-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;background:#fff;border:1px solid #edf0f7;border-radius:16px;color:#253b62;text-decoration:none;font-size:13px;font-weight:700;box-shadow:0 3px 14px #172b5015;min-width:0;padding:12px 8px;min-height:132px;transition:transform .15s,box-shadow .15s}
+.admin-nav-card:active{transform:scale(.97)}
+.admin-nav-card .admin-nav-illustration{display:flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:23px;font-size:42px;line-height:1;box-shadow:inset 0 0 0 1px #ffffff80}
+.admin-nav-card span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:36px;padding:0 3px}
+@media(max-width:520px){nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px}.admin-nav-card .admin-nav-illustration{width:70px;height:70px;font-size:39px}}
 main{padding:15px;max-width:850px;margin:auto}
 section{background:white;padding:18px;margin:14px 0;border-radius:14px;box-shadow:0 3px 14px #172b5010}
 h3{margin-top:0;color:#20385f}
@@ -60,19 +61,19 @@ small{color:#68758b}
 <button id="logoutButton" type="button">Sign Out</button>
 </header>
 <nav aria-label="Admin sections">
-<a class="admin-nav-card" href="#dashboard"><img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=700&q=80" alt=""><span>Dashboard</span></a>
-<a class="admin-nav-card" href="#services"><img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=700&q=80" alt=""><span>Services & Pricing</span></a>
-<a class="admin-nav-card" href="#categoryManagement"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=700&q=80" alt=""><span>Categories</span></a>
-<a class="admin-nav-card" href="#bookings"><img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80" alt=""><span>Bookings & Orders</span></a>
-<a class="admin-nav-card" href="#locations"><img src="https://images.unsplash.com/photo-1524666041070-9a8763f3d7c4?auto=format&fit=crop&w=700&q=80" alt=""><span>Service Areas</span></a>
-<a class="admin-nav-card" href="#featuredServiceBanners"><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=80" alt=""><span>Popular Services Banner</span></a>
-<a class="admin-nav-card" href="#categoryBannerManagement"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=700&q=80" alt=""><span>Category Banner</span></a>
-<a class="admin-nav-card" href="#banners"><img src="https://images.unsplash.com/photo-1545235617-9465d2a55698?auto=format&fit=crop&w=700&q=80" alt=""><span>Other Banners</span></a>
-<a class="admin-nav-card" href="#posters"><img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=700&q=80" alt=""><span>Promotional Posters</span></a>
-<a class="admin-nav-card" href="#notifications"><img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=80" alt=""><span>Notifications</span></a>
-<a class="admin-nav-card" href="#whatsapp"><img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=80" alt=""><span>WhatsApp Settings</span></a>
-<a class="admin-nav-card" href="#orders"><img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=700&q=80" alt=""><span>Customer Orders</span></a>
-<a class="admin-nav-card" href="#settings"><img src="https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=700&q=80" alt=""><span>Admin Settings</span></a>
+<a class="admin-nav-card" href="#dashboard"><div class="admin-nav-illustration" style="background:#e6f2ff" aria-hidden="true">📊</div><span>Dashboard</span></a>
+<a class="admin-nav-card" href="#services"><div class="admin-nav-illustration" style="background:#fff0df" aria-hidden="true">🧰</div><span>Services & Pricing</span></a>
+<a class="admin-nav-card" href="#categoryManagement"><div class="admin-nav-illustration" style="background:#eeeaff" aria-hidden="true">🗂️</div><span>Categories</span></a>
+<a class="admin-nav-card" href="#bookings"><div class="admin-nav-illustration" style="background:#e4f7ef" aria-hidden="true">📋</div><span>Bookings & Orders</span></a>
+<a class="admin-nav-card" href="#locations"><div class="admin-nav-illustration" style="background:#ffe9ec" aria-hidden="true">📍</div><span>Service Areas</span></a>
+<a class="admin-nav-card" href="#featuredServiceBanners"><div class="admin-nav-illustration" style="background:#fff6d9" aria-hidden="true">🌟</div><span>Popular Services Banner</span></a>
+<a class="admin-nav-card" href="#categoryBannerManagement"><div class="admin-nav-illustration" style="background:#e8f5ff" aria-hidden="true">🖼️</div><span>Category Banner</span></a>
+<a class="admin-nav-card" href="#banners"><div class="admin-nav-illustration" style="background:#f4eaff" aria-hidden="true">🎨</div><span>Other Banners</span></a>
+<a class="admin-nav-card" href="#posters"><div class="admin-nav-illustration" style="background:#ffedf4" aria-hidden="true">🎟️</div><span>Promotional Posters</span></a>
+<a class="admin-nav-card" href="#notifications"><div class="admin-nav-illustration" style="background:#fff0df" aria-hidden="true">🔔</div><span>Notifications</span></a>
+<a class="admin-nav-card" href="#whatsapp"><div class="admin-nav-illustration" style="background:#e2f8e9" aria-hidden="true">💬</div><span>WhatsApp Settings</span></a>
+<a class="admin-nav-card" href="#orders"><div class="admin-nav-illustration" style="background:#e6f2ff" aria-hidden="true">🛒</div><span>Customer Orders</span></a>
+<a class="admin-nav-card" href="#settings"><div class="admin-nav-illustration" style="background:#edf0f7" aria-hidden="true">⚙️</div><span>Admin Settings</span></a>
 </nav>
 <main>
 <section id="dashboard">
