@@ -946,6 +946,7 @@ function loadCustomerProfile(){
   if(profile.phone)document.getElementById("phone").value=profile.phone;
   if(profile.address)document.getElementById("address").value=profile.address;
  }catch(error){console.warn("Could not load saved customer details.",error);}
+ updateShebaCartDockVisibility();
 }
 function saveCustomerProfile(){
  try{
@@ -955,6 +956,7 @@ function saveCustomerProfile(){
    address:document.getElementById("address").value.trim()
   }));
  }catch(error){console.warn("Could not save customer details on this device.",error);}
+ updateShebaCartDockVisibility();
 }
 ["customer","phone","address"].forEach(id=>{
  const field=document.getElementById(id);
@@ -962,6 +964,16 @@ function saveCustomerProfile(){
  field.addEventListener("change",saveCustomerProfile);
 });
 loadCustomerProfile();
+let smBookingDetailsStage=false;
+function hasCompleteBookingProfile(){
+ return ["customer","phone","address"].every(id=>!!document.getElementById(id)?.value.trim());
+}
+function updateShebaCartDockVisibility(){
+ const dock=document.getElementById("smCartDock");
+ if(!dock)return;
+ const hasItems=typeof smCartCount==="function"&&smCartCount()>0;
+ dock.style.display=hasItems&&(!smBookingDetailsStage||hasCompleteBookingProfile())?"block":"none";
+}
 
 /* ShebaMate Preview Cart: settings are shared with the Admin Panel through Firestore. */
 let smCart=[];
@@ -971,8 +983,7 @@ function smCartCount(){return smCart.reduce((sum,item)=>sum+(Number(item.quantit
 function smCartKey(serviceIndex){return String(serviceIndex)}
 function renderShebaCart(){
  const count=smCartCount(),total=smCartTotal();
- const dock=document.getElementById("smCartDock");
- if(dock)dock.style.display=count>0?"block":"none";
+ updateShebaCartDockVisibility();
  const view=document.getElementById("smViewCart");
  if(view)view.textContent="View Cart · "+count+" Items";
  const rows=document.getElementById("smCartRows");
@@ -1030,6 +1041,8 @@ function proceedShebaCartOrder(){
  choice.innerHTML='<option value="'+escapeHTML(summary)+'">'+escapeHTML(summary)+'</option>';
  choice.value=summary;
  window.smPendingCartOrder={items:smCart.map(item=>({...item})),totalPrice:total,itemCount:smCartCount()};
+ smBookingDetailsStage=true;
+ updateShebaCartDockVisibility();
  closeShebaCart();
  document.getElementById("booking").scrollIntoView({behavior:"smooth",block:"start"});
  document.getElementById("bookingMessage").textContent="Your cart is ready. Complete your details to place the order.";
@@ -1092,7 +1105,9 @@ try{
  }
  this.reset();
  if(cartOrder){smCart=[];window.smPendingCartOrder=null;renderShebaCart();}
+ smBookingDetailsStage=false;
  loadCustomerProfile();
+ updateShebaCartDockVisibility();
 }catch(error){
  console.error("Booking submission failed",error);
  const reason=error?.code || error?.message || String(error) || "Unknown error";
