@@ -17,6 +17,7 @@ nav a.admin-nav-card{display:flex;flex-direction:column;align-items:center;justi
 .admin-nav-card span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:36px;padding:0 3px}
 @media(max-width:520px){nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px}.admin-nav-card .admin-nav-illustration{width:70px;height:70px;font-size:39px}}
 main{padding:15px;max-width:850px;margin:auto}
+main > section:not(#dashboard){display:none}
 section{background:white;padding:18px;margin:14px 0;border-radius:14px;box-shadow:0 3px 14px #172b5010}
 h3{margin-top:0;color:#20385f}
 input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #d8deea;border-radius:8px;font-size:14px}
@@ -1447,6 +1448,21 @@ document.getElementById("loginForm").addEventListener("submit", async (event) =>
 
 document.getElementById("logoutButton").addEventListener("click", async () => {
   await signOut(auth);
+});
+</script>
+<script>
+document.querySelectorAll('nav.admin-nav-card, nav a.admin-nav-card').forEach(card => {
+  card.addEventListener('click', event => {
+    const targetId = card.getAttribute('href')?.slice(1);
+    const target = targetId && document.getElementById(targetId);
+    if (!target || !target.matches('main > section')) return;
+    event.preventDefault();
+    document.querySelectorAll('main > section').forEach(section => {
+      section.style.display = section === target ? 'block' : 'none';
+    });
+    history.replaceState(null, '', '#' + targetId);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
 });
 </script>
 </body>
