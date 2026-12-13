@@ -963,7 +963,6 @@ function saveCustomerProfile(){
  field.addEventListener("input",saveCustomerProfile);
  field.addEventListener("change",saveCustomerProfile);
 });
-loadCustomerProfile();
 let smBookingDetailsStage=false;
 function hasCompleteBookingProfile(){
  return ["customer","phone","address"].every(id=>!!document.getElementById(id)?.value.trim());
@@ -977,6 +976,7 @@ function updateShebaCartDockVisibility(){
 
 /* ShebaMate Preview Cart: settings are shared with the Admin Panel through Firestore. */
 let smCart=[];
+loadCustomerProfile();
 let smCartConfig={quantityControl:true,maxQuantity:5,minimumOrder:200};
 function smCartTotal(){return smCart.reduce((sum,item)=>sum+(Number(item.price)||0)*(Number(item.quantity)||0),0)}
 function smCartCount(){return smCart.reduce((sum,item)=>sum+(Number(item.quantity)||0),0)}
