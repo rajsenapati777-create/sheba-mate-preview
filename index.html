@@ -210,45 +210,21 @@ button{cursor:pointer}
 @media(max-width:480px){#smCartDock{bottom:76px}.smCartInner{padding:14px}}
 
 
-/* One-time five-second startup splash; never reappears during Firebase updates. */
-#smPreviewStartup{position:fixed;inset:0;z-index:1000000;background:#08131f;display:flex;align-items:center;justify-content:center;opacity:1;visibility:visible;overflow:hidden;transition:opacity .6s ease,visibility .6s ease}
-#smPreviewStartup img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;display:block;animation:smStartupPhotoMotion 5s cubic-bezier(.2,.7,.2,1) both;will-change:transform,opacity}
-#smPreviewStartup::before{content:"";position:absolute;z-index:3;left:calc(50% - 70px);bottom:max(28px,env(safe-area-inset-bottom));width:140px;height:4px;border-radius:10px;background:linear-gradient(90deg,#ff9933,#fff0bd,#ff9933);box-shadow:0 0 12px #ffb347;transform:scaleX(0);transform-origin:left center;animation:smStartupProgress 4.35s linear both}
-#smPreviewStartup::after{content:"";position:absolute;z-index:2;inset:-30% -80%;pointer-events:none;background:linear-gradient(110deg,transparent 43%,#ffffff35 50%,transparent 57%);transform:translateX(-70%);animation:smStartupGlow 3.8s ease-in-out .35s both}
-#smPreviewStartup.sm-startup-leaving{opacity:0;visibility:hidden;pointer-events:none}
-#smPreviewStartup.sm-ready{display:none}
-@keyframes smStartupPhotoMotion{0%{opacity:.35;transform:scale(1.1)}14%{opacity:1;transform:scale(1.06)}75%{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(1.025)}}
-@keyframes smStartupProgress{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
-@keyframes smStartupGlow{0%{transform:translateX(-70%);opacity:0}25%{opacity:1}100%{transform:translateX(70%);opacity:.15}}
-@media(prefers-reduced-motion:reduce){#smPreviewStartup img,#smPreviewStartup::before,#smPreviewStartup::after{animation:none}#smPreviewStartup::before{transform:scaleX(1)}}
+/* Five-second, non-blocking home-page intro: no separate startup photo or splash. */
+header#logo{isolation:isolate;overflow:hidden}
+header#logo::after{content:"";position:absolute;z-index:0;top:-35%;bottom:-35%;left:-65%;width:38%;pointer-events:none;background:linear-gradient(105deg,transparent,#ffffff72,transparent);transform:skewX(-18deg);opacity:0}
+header#logo>*{position:relative;z-index:1}
+main>.banner{isolation:isolate}
+main>.banner::after{content:"";position:absolute;z-index:2;inset:-20% -65%;pointer-events:none;background:linear-gradient(110deg,transparent 43%,#ffffff85 50%,transparent 57%);transform:translateX(-70%);opacity:0}
+body.sm-home-intro header#logo::after{opacity:1;animation:smHomeHeaderShine 5s ease-in-out both}
+body.sm-home-intro main>.banner::after{opacity:1;animation:smHomeBannerShine 5s ease-in-out .2s both}
+@keyframes smHomeHeaderShine{0%{transform:translateX(0) skewX(-18deg);opacity:0}18%{opacity:1}82%{opacity:.8}100%{transform:translateX(470%) skewX(-18deg);opacity:0}}
+@keyframes smHomeBannerShine{0%{transform:translateX(-70%);opacity:0}18%{opacity:1}85%{opacity:.75}100%{transform:translateX(70%);opacity:0}}
+@media(prefers-reduced-motion:reduce){body.sm-home-intro header#logo::after,body.sm-home-intro main>.banner::after{animation:none;opacity:0}}
 
 </style>
 </head>
 <body>
-<div id="smPreviewStartup" aria-label="Updating Sheba Mate home page" role="status"><img id="smPreviewStartupImage" alt="Sheba Mate loading"></div>
-
-<script>
-(function(){
- const shield=document.getElementById("smPreviewStartup");
- const art=document.getElementById("smPreviewStartupImage");
- if(!shield||!art)return;
- let clockStarted=false;
- function startFiveSecondSplash(){
-  if(clockStarted)return;
-  clockStarted=true;
-  window.setTimeout(()=>{
-   shield.classList.add("sm-startup-leaving");
-   window.setTimeout(()=>shield.classList.add("sm-ready"),600);
-  },5000);
- }
- art.addEventListener("load",startFiveSecondSplash,{once:true});
- fetch("assets/sheba-preview-loading.webp.b64",{cache:"no-cache"})
-  .then(r=>{if(!r.ok)throw new Error("Loading artwork unavailable");return r.text();})
-  .then(b64=>{art.src="data:image/webp;base64,"+b64.trim();})
-  .catch(err=>{console.warn("Preview startup artwork unavailable",err);startFiveSecondSplash();});
- window.setTimeout(startFiveSecondSplash,1500);
-})();
-</script>
 <div id="welcomeScreen" role="dialog" aria-label="Welcome to ShebaMate">
 <div class="welcomeGlow"></div><div class="welcomeGlow two"></div>
 <div class="welcomeContent">
@@ -1305,6 +1281,11 @@ try{
 }
 window.startShebaMate = function(){
  const welcome=document.getElementById("welcomeScreen"); if(welcome) welcome.style.display="none";
+ // Reveal the real home page first, then play a five-second decorative animation over it.
+ document.body.classList.remove("sm-home-intro");
+ void document.body.offsetWidth;
+ document.body.classList.add("sm-home-intro");
+ window.setTimeout(()=>document.body.classList.remove("sm-home-intro"),5000);
  if(localStorage.getItem("sm2_guest_choice")!=="guest") window.openLoginGate();
 };
 window.openLoginGate = function(){const gate=document.getElementById("loginGate");if(gate)gate.classList.add("open");};
