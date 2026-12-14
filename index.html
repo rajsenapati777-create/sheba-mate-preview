@@ -159,6 +159,21 @@ button{cursor:pointer}
 #welcomeScreen.leaving{opacity:0;visibility:hidden;pointer-events:none}
 .welcomeGlow{position:absolute;width:270px;height:270px;border-radius:50%;background:#f4c84b38;filter:blur(12px);top:8%;right:-90px;animation:welcomeFloat 5s ease-in-out infinite alternate}
 .welcomeGlow.two{width:220px;height:220px;top:auto;right:auto;bottom:-90px;left:-60px;background:#e9a92b30;animation-delay:1s}
+/* Welcome cleaning animation layer — Preview only */
+.welcomeDecor{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.welcomeContent{z-index:2}
+.welcomeOrb{position:absolute;display:grid;place-items:center;width:58px;height:58px;border-radius:19px;background:#ffffffd9;border:1px solid #f4d98b;box-shadow:0 8px 22px #7d5a1820;font-size:30px;animation:cleanBob 3.2s ease-in-out infinite}
+.welcomeOrb.bucket{left:7%;top:17%;animation-delay:-.5s}.welcomeOrb.broom{right:8%;top:18%;animation:cleanTilt 3.6s ease-in-out infinite}.welcomeOrb.mop{left:9%;bottom:19%;animation:cleanTilt 4s ease-in-out infinite reverse}.welcomeOrb.paint{right:8%;bottom:20%;animation-delay:-1.1s}.welcomeOrb.spray{right:17%;top:42%;width:50px;height:50px;font-size:26px;animation:cleanBob 2.8s ease-in-out infinite reverse}.welcomeOrb.sponge{left:16%;top:43%;width:48px;height:48px;font-size:25px;animation-delay:-1.7s}.welcomeOrb.gloves{right:26%;top:8%;width:44px;height:44px;font-size:23px;animation-delay:-.9s}
+.welcomeBubble{position:absolute;bottom:-35px;width:13px;height:13px;border:1.5px solid #8dddf4;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0 18%,#b9f0ff88 45%,#6dcbe833 100%);box-shadow:inset -2px -2px 4px #7ed8ed55,0 0 8px #8ee7ff66;animation:bubbleRise 6s linear infinite}
+.welcomeBubble:nth-child(8){left:12%;animation-delay:-1s}.welcomeBubble:nth-child(9){left:29%;width:9px;height:9px;animation-delay:-4s}.welcomeBubble:nth-child(10){left:49%;width:17px;height:17px;animation-delay:-2.5s}.welcomeBubble:nth-child(11){left:68%;width:11px;height:11px;animation-delay:-5s}.welcomeBubble:nth-child(12){left:86%;width:15px;height:15px;animation-delay:-3.5s}
+.welcomeSpark{position:absolute;color:#f2bd35;font-size:22px;text-shadow:0 0 12px #ffd76b;animation:sparkTwinkle 2s ease-in-out infinite}.welcomeSpark.one{left:27%;top:22%}.welcomeSpark.two{right:25%;top:31%;animation-delay:-.8s}.welcomeSpark.three{left:25%;bottom:25%;animation-delay:-1.3s}
+@keyframes cleanBob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-13px) rotate(5deg)}}
+@keyframes cleanTilt{0%,100%{transform:rotate(-9deg) translateY(0)}50%{transform:rotate(9deg) translateY(-9px)}}
+@keyframes bubbleRise{0%{transform:translateY(0) scale(.65);opacity:0}15%{opacity:.8}85%{opacity:.75}100%{transform:translateY(-110vh) scale(1.25);opacity:0}}
+@keyframes sparkTwinkle{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(25deg)}}
+@media(max-width:420px){.welcomeOrb{width:48px;height:48px;font-size:25px;border-radius:15px}.welcomeOrb.bucket{left:3%;top:14%}.welcomeOrb.broom{right:3%;top:15%}.welcomeOrb.mop{left:3%;bottom:16%}.welcomeOrb.paint{right:3%;bottom:17%}.welcomeOrb.spray{right:11%;top:40%}.welcomeOrb.sponge{left:10%;top:41%}.welcomeOrb.gloves{right:24%;top:7%}.welcomeName{font-size:clamp(32px,9vw,43px)}.welcomeLine{font-size:15px;max-width:290px}}
+@media(prefers-reduced-motion:reduce){.welcomeOrb,.welcomeBubble,.welcomeSpark{animation:none!important}}
+
 .welcomeContent{position:relative;z-index:1;width:min(100%,430px);animation:welcomeRise .9s ease both}
 .welcomeMark{width:150px;height:104px;margin:0 auto 22px;border:0;border-radius:18px;background:transparent;box-shadow:none;display:grid;place-items:center;animation:welcomePulse 2.8s ease-in-out infinite}.welcomeMark svg{width:100px;height:100px;overflow:visible}.headerIconWrap{width:38px;height:38px;display:inline-grid;place-items:center;flex:none}.headerIconWrap svg{width:38px;height:38px}.headerBrandTitle>span:last-child{display:inline-block}
 .welcomeName{font-size:clamp(37px,10vw,49px);font-weight:900;letter-spacing:.4px;margin:0;text-shadow:0 2px 10px #173b7020}#welcomeScreen .welcomeName .brandSheba{color:#000000!important}#welcomeScreen .welcomeName .brandMate{color:#e87516!important}header#logo .headerBrandTitle .brandSheba{color:#000000!important}header#logo .headerBrandTitle .brandMate{color:#e87516!important}
@@ -211,7 +226,7 @@ button{cursor:pointer}
 </head>
 <body>
 <div id="welcomeScreen" role="dialog" aria-label="Welcome to ShebaMate">
-<div class="welcomeGlow"></div><div class="welcomeGlow two"></div>
+<div class="welcomeGlow"></div><div class="welcomeGlow two"></div><div class="welcomeDecor" aria-hidden="true"><span class="welcomeOrb bucket">🪣</span><span class="welcomeOrb broom">🧹</span><span class="welcomeOrb mop">🧽</span><span class="welcomeOrb paint">🖌️</span><span class="welcomeOrb spray">🧴</span><span class="welcomeOrb sponge">🧼</span><span class="welcomeOrb gloves">🧤</span><i class="welcomeBubble"></i><i class="welcomeBubble"></i><i class="welcomeBubble"></i><i class="welcomeBubble"></i><i class="welcomeBubble"></i><b class="welcomeSpark one">✦</b><b class="welcomeSpark two">✧</b><b class="welcomeSpark three">✦</b></div>
 <div class="welcomeContent">
 <div class="welcomeMark" aria-hidden="true"><svg class="shebaHouseIcon" viewBox="0 0 88 72" role="img" aria-label="ShebaMate S M monogram with simple traditional broom" xmlns="http://www.w3.org/2000/svg">
 <path d="M31 12C25 7 15 7 9 12C2 18 6 26 16 29L25 32C35 35 35 43 27 49C19 55 9 52 4 46" fill="none" stroke="#FF9933" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
