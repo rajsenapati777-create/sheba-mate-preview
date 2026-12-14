@@ -210,21 +210,43 @@ button{cursor:pointer}
 @media(max-width:480px){#smCartDock{bottom:76px}.smCartInner{padding:14px}}
 
 
-/* Five-second, non-blocking home-page intro: no separate startup photo or splash. */
-header#logo{isolation:isolate;overflow:hidden}
-header#logo::after{content:"";position:absolute;z-index:0;top:-35%;bottom:-35%;left:-65%;width:38%;pointer-events:none;background:linear-gradient(105deg,transparent,#ffffff72,transparent);transform:skewX(-18deg);opacity:0}
-header#logo>*{position:relative;z-index:1}
-main>.banner{isolation:isolate}
-main>.banner::after{content:"";position:absolute;z-index:2;inset:-20% -65%;pointer-events:none;background:linear-gradient(110deg,transparent 43%,#ffffff85 50%,transparent 57%);transform:translateX(-70%);opacity:0}
-body.sm-home-intro header#logo::after{opacity:1;animation:smHomeHeaderShine 5s ease-in-out both}
-body.sm-home-intro main>.banner::after{opacity:1;animation:smHomeBannerShine 5s ease-in-out .2s both}
-@keyframes smHomeHeaderShine{0%{transform:translateX(0) skewX(-18deg);opacity:0}18%{opacity:1}82%{opacity:.8}100%{transform:translateX(470%) skewX(-18deg);opacity:0}}
-@keyframes smHomeBannerShine{0%{transform:translateX(-70%);opacity:0}18%{opacity:1}85%{opacity:.75}100%{transform:translateX(70%);opacity:0}}
-@media(prefers-reduced-motion:reduce){body.sm-home-intro header#logo::after,body.sm-home-intro main>.banner::after{animation:none;opacity:0}}
+/* Preview transition cover: appears only while switching from the old home view to updated content. */
+#smPreviewStartup{position:fixed;inset:0;z-index:1000000;background:#08131f;display:none;align-items:center;justify-content:center;opacity:1;visibility:visible}
+#smPreviewStartup img{width:100%;height:100%;object-fit:contain;display:block}
+#smPreviewStartup.sm-transition-active{display:flex}
+#smPreviewStartup.sm-ready{display:none}
 
 </style>
 </head>
 <body>
+<div id="smPreviewStartup" aria-label="Updating Sheba Mate home page" role="status"><img id="smPreviewStartupImage" alt="Sheba Mate loading"></div>
+
+<script>
+(function(){
+ const shield=document.getElementById("smPreviewStartup");
+ const art=document.getElementById("smPreviewStartupImage");
+ if(!shield||!art)return;
+ fetch("assets/sheba-preview-loading.webp.b64",{cache:"no-cache"})
+  .then(r=>{if(!r.ok)throw new Error("Loading artwork unavailable");return r.text();})
+  .then(b64=>{art.src="data:image/webp;base64,"+b64.trim();})
+  .catch(err=>console.warn("Preview transition artwork unavailable",err));
+ window.__smPreviewCoverHomeUpdate=function(){
+  const welcome=document.getElementById("welcomeScreen");
+  const login=document.getElementById("loginGate");
+  const homeVisible=(!welcome||getComputedStyle(welcome).display==="none") &&
+                    (!login||!login.classList.contains("open"));
+  if(!homeVisible)return false;
+  shield.classList.remove("sm-ready");
+  shield.classList.add("sm-transition-active");
+  return true;
+ };
+ window.__smPreviewRevealUpdatedHome=function(){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   window.setTimeout(()=>shield.classList.remove("sm-transition-active"),1100);
+  }));
+ };
+})();
+</script>
 <div id="welcomeScreen" role="dialog" aria-label="Welcome to ShebaMate">
 <div class="welcomeGlow"></div><div class="welcomeGlow two"></div>
 <div class="welcomeContent">
@@ -461,12 +483,14 @@ let services=defaultServices.map(service=>({...service,description:service.descr
 let promoPosters=[];
 window.addEventListener("shebaMateServicesLoaded", (event) => {
   if (!Array.isArray(event.detail) || !event.detail.length) return;
-  // Update live content in place. Never show the startup photo again after app launch.
+  // Cover only the visible customer Home while the live Firestore version replaces its older/default content.
+  const covered = typeof window.__smPreviewCoverHomeUpdate==="function" && window.__smPreviewCoverHomeUpdate();
   services = event.detail;
   renderServices();
   renderBanners();
   renderMotionBannerSlider();
   renderSavedBookingIds();
+  if(covered && typeof window.__smPreviewRevealUpdatedHome==="function") window.__smPreviewRevealUpdatedHome();
 });
 services=services.map(s=>({...s,description:s.description||"Service details will be confirmed during booking."}));
 let banners=[
@@ -1281,11 +1305,6 @@ try{
 }
 window.startShebaMate = function(){
  const welcome=document.getElementById("welcomeScreen"); if(welcome) welcome.style.display="none";
- // Reveal the real home page first, then play a five-second decorative animation over it.
- document.body.classList.remove("sm-home-intro");
- void document.body.offsetWidth;
- document.body.classList.add("sm-home-intro");
- window.setTimeout(()=>document.body.classList.remove("sm-home-intro"),5000);
  if(localStorage.getItem("sm2_guest_choice")!=="guest") window.openLoginGate();
 };
 window.openLoginGate = function(){const gate=document.getElementById("loginGate");if(gate)gate.classList.add("open");};
