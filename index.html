@@ -226,19 +226,24 @@ button{cursor:pointer}
  const shield=document.getElementById("smPreviewStartup");
  const art=document.getElementById("smPreviewStartupImage");
  if(!shield||!art)return;
- fetch("assets/sheba-preview-loading.webp.b64",{cache:"force-cache"})
+ fetch("assets/sheba-preview-loading.webp.b64",{cache:"no-cache"})
   .then(r=>{if(!r.ok)throw new Error("Loading artwork unavailable");return r.text();})
   .then(b64=>{art.src="data:image/webp;base64,"+b64.trim();})
-  .catch(err=>console.warn("Preview loading artwork could not be loaded",err));
- window.__smPreviewServicesReady=false;
- window.__smPreviewShowTransition=function(){
+  .catch(err=>console.warn("Preview transition artwork unavailable",err));
+ window.__smPreviewCoverHomeUpdate=function(){
+  const welcome=document.getElementById("welcomeScreen");
+  const login=document.getElementById("loginGate");
+  const homeVisible=(!welcome||getComputedStyle(welcome).display==="none") &&
+                    (!login||!login.classList.contains("open"));
+  if(!homeVisible)return false;
   shield.classList.remove("sm-ready");
   shield.classList.add("sm-transition-active");
-  if(window.__smPreviewServicesReady){
-   requestAnimationFrame(()=>requestAnimationFrame(()=>shield.classList.add("sm-ready")));
-  }else{
-   window.setTimeout(()=>shield.classList.add("sm-ready"),15000);
-  }
+  return true;
+ };
+ window.__smPreviewRevealUpdatedHome=function(){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   window.setTimeout(()=>shield.classList.remove("sm-transition-active"),1100);
+  }));
  };
 })();
 </script>
@@ -478,17 +483,14 @@ let services=defaultServices.map(service=>({...service,description:service.descr
 let promoPosters=[];
 window.addEventListener("shebaMateServicesLoaded", (event) => {
   if (!Array.isArray(event.detail) || !event.detail.length) return;
+  // Cover only the visible customer Home while the live Firestore version replaces its older/default content.
+  const covered = typeof window.__smPreviewCoverHomeUpdate==="function" && window.__smPreviewCoverHomeUpdate();
   services = event.detail;
   renderServices();
   renderBanners();
   renderMotionBannerSlider();
   renderSavedBookingIds();
-  window.__smPreviewServicesReady = true;
-  // If the user is in the old-to-new home transition, uncover only after updated content paints.
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    const shield=document.getElementById("smPreviewStartup");
-    if(shield && shield.classList.contains("sm-transition-active")) shield.classList.add("sm-ready");
-  }));
+  if(covered && typeof window.__smPreviewRevealUpdatedHome==="function") window.__smPreviewRevealUpdatedHome();
 });
 services=services.map(s=>({...s,description:s.description||"Service details will be confirmed during booking."}));
 let banners=[
@@ -1302,7 +1304,6 @@ try{
 }
 }
 window.startShebaMate = function(){
- if(typeof window.__smPreviewShowTransition==="function") window.__smPreviewShowTransition();
  const welcome=document.getElementById("welcomeScreen"); if(welcome) welcome.style.display="none";
  if(localStorage.getItem("sm2_guest_choice")!=="guest") window.openLoginGate();
 };
