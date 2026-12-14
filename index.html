@@ -175,9 +175,6 @@ button{cursor:pointer}
 @media(min-width:650px){.services{grid-template-columns:repeat(4,1fr)}.categories{grid-template-columns:repeat(6,1fr)}.banner{height:280px}}
 
 .notificationBell{position:absolute;right:15px;top:14px;border:1px solid #ffffff66;background:#ffffff20;color:#fff;border-radius:30px;padding:9px 12px;font-size:19px;cursor:pointer}
-/* Keep the notification bell pinned to the right side of the home header. */
-header#logo{position:relative}
-header#logo #notificationBell{position:absolute!important;right:15px!important;left:auto!important;top:14px!important;bottom:auto!important;margin:0!important;transform:none!important;align-self:auto!important}
 .notificationBell .notificationCount{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:#ffcf33;color:#15223b;font-size:10px;font-weight:900;vertical-align:top}
 .notificationInbox{position:fixed;inset:0;z-index:20000;background:#0008;display:none;align-items:flex-end;justify-content:center;padding:12px}
 .notificationInbox.open{display:flex}
@@ -211,7 +208,6 @@ header#logo #notificationBell{position:absolute!important;right:15px!important;l
 #smCartTotal{display:flex;justify-content:space-between;margin-top:16px;font-size:18px;font-weight:900}
 .serviceDetailFooter .smAddBtn{background:#07834b}
 @media(max-width:480px){#smCartDock{bottom:76px}.smCartInner{padding:14px}}
-
 
 </style>
 </head>
@@ -452,11 +448,11 @@ let services=defaultServices.map(service=>({...service,description:service.descr
 let promoPosters=[];
 window.addEventListener("shebaMateServicesLoaded", (event) => {
   if (!Array.isArray(event.detail) || !event.detail.length) return;
-  // Update live content directly; never show a transition photo.
   services = event.detail;
   renderServices();
   renderBanners();
   renderMotionBannerSlider();
+  // Refresh saved-order photos when Firebase service photos finish loading.
   renderSavedBookingIds();
 });
 services=services.map(s=>({...s,description:s.description||"Service details will be confirmed during booking."}));
