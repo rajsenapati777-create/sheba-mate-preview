@@ -213,43 +213,9 @@ header#logo #notificationBell{position:absolute!important;right:15px!important;l
 @media(max-width:480px){#smCartDock{bottom:76px}.smCartInner{padding:14px}}
 
 
-/* Preview transition cover: appears only while switching from the old home view to updated content. */
-#smPreviewStartup{position:fixed;inset:0;z-index:1000000;background:#08131f;display:none;align-items:center;justify-content:center;opacity:1;visibility:visible}
-#smPreviewStartup img{width:100%;height:100%;object-fit:contain;display:block}
-#smPreviewStartup.sm-transition-active{display:flex}
-#smPreviewStartup.sm-ready{display:none}
-
 </style>
 </head>
 <body>
-<div id="smPreviewStartup" aria-label="Updating Sheba Mate home page" role="status"><img id="smPreviewStartupImage" alt="Sheba Mate loading"></div>
-
-<script>
-(function(){
- const shield=document.getElementById("smPreviewStartup");
- const art=document.getElementById("smPreviewStartupImage");
- if(!shield||!art)return;
- fetch("assets/sheba-preview-loading.webp.b64",{cache:"no-cache"})
-  .then(r=>{if(!r.ok)throw new Error("Loading artwork unavailable");return r.text();})
-  .then(b64=>{art.src="data:image/webp;base64,"+b64.trim();})
-  .catch(err=>console.warn("Preview transition artwork unavailable",err));
- window.__smPreviewCoverHomeUpdate=function(){
-  const welcome=document.getElementById("welcomeScreen");
-  const login=document.getElementById("loginGate");
-  const homeVisible=(!welcome||getComputedStyle(welcome).display==="none") &&
-                    (!login||!login.classList.contains("open"));
-  if(!homeVisible)return false;
-  shield.classList.remove("sm-ready");
-  shield.classList.add("sm-transition-active");
-  return true;
- };
- window.__smPreviewRevealUpdatedHome=function(){
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   window.setTimeout(()=>shield.classList.remove("sm-transition-active"),1100);
-  }));
- };
-})();
-</script>
 <div id="welcomeScreen" role="dialog" aria-label="Welcome to ShebaMate">
 <div class="welcomeGlow"></div><div class="welcomeGlow two"></div>
 <div class="welcomeContent">
@@ -486,14 +452,12 @@ let services=defaultServices.map(service=>({...service,description:service.descr
 let promoPosters=[];
 window.addEventListener("shebaMateServicesLoaded", (event) => {
   if (!Array.isArray(event.detail) || !event.detail.length) return;
-  // Cover only the visible customer Home while the live Firestore version replaces its older/default content.
-  const covered = typeof window.__smPreviewCoverHomeUpdate==="function" && window.__smPreviewCoverHomeUpdate();
+  // Update live content directly; never show a transition photo.
   services = event.detail;
   renderServices();
   renderBanners();
   renderMotionBannerSlider();
   renderSavedBookingIds();
-  if(covered && typeof window.__smPreviewRevealUpdatedHome==="function") window.__smPreviewRevealUpdatedHome();
 });
 services=services.map(s=>({...s,description:s.description||"Service details will be confirmed during booking."}));
 let banners=[
