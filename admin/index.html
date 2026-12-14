@@ -210,7 +210,7 @@ small{color:#68758b}
  <button id="saveCategoryBannerTextButton" type="button">Save Animated Text</button>
  <p id="categoryBannerTextMessage" role="status"></p>
  <button id="saveBannersButton" type="button">Save Banner Changes</button>
-<p id="bannerMessage" role="status"></p>
+<p id="bannerMessage" role="status"></p>\n<button id="optimizeExistingImagesButton" type="button">Optimize Existing Images</button>\n<p id="optimizeExistingImagesMessage" role="status">This safely reduces existing image sizes without changing service or booking settings. Run once if existing homepage images still load slowly.</p>
 <small>Choose images from your phone gallery. Images are compressed and saved in Firestore (not Firebase Storage); each image is limited to fit Firestore's document size limit.</small>
 
 </section>
@@ -1217,41 +1217,118 @@ async function compressServiceDetailPhotos(files) {
       context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       for (let quality = 0.70; quality >= 0.30; quality -= 0.08) {
         dataUrl = canvas.toDataURL("image/jpeg", quality);
-        if (dataUrl.length <= 150000) break;
+        if (dataUrl.length <= 110000) break;
       }
-      if (dataUrl.length <= 150000) break;
+      if (dataUrl.length <= 110000) break;
       scale *= 0.75;
     }
     bitmap.close();
-    if (dataUrl.length > 150000) throw new Error("One photo is too large. Please choose a smaller image.");
+    if (dataUrl.length > 110000) throw new Error("One photo is too large. Please choose a smaller image.");
     photos.push(dataUrl);
   }
   return photos;
+}
+
+async function compressImageDataUrl(source, maxChars = 260000) {
+  if (typeof source !== "string" || !/^data:image\\//i.test(source) || source.length <= maxChars) return source;
+  const response = await fetch(source);
+  if (!response.ok) throw new Error("Could not read an existing image.");
+  const bitmap = await createImageBitmap(await response.blob());
+  const canvas = document.createElement("canvas");
+  let scale = Math.min(1, 1000 / bitmap.width, 700 / bitmap.height);
+  let result = "";
+  try {
+    for (let resize = 0; resize < 7; resize++) {
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      for (let quality = 0.74; quality >= 0.34; quality -= 0.08) {
+        result = canvas.toDataURL("image/jpeg", quality);
+        if (result.length <= maxChars) return result;
+      }
+      scale *= 0.78;
+    }
+  } finally {
+    bitmap.close();
+  }
+  throw new Error("Could not safely compress an image below the size limit.");
 }
 
 async function compressBannerImage(file) {
   if (!file || !file.type.startsWith("image/")) throw new Error("Please choose a valid image.");
   const bitmap = await createImageBitmap(file);
   const canvas = document.createElement("canvas");
-  let scale = Math.min(1, 1280 / bitmap.width, 900 / bitmap.height);
+  let scale = Math.min(1, 1000 / bitmap.width, 700 / bitmap.height);
   let dataUrl = "";
-  for (let resize = 0; resize < 5; resize++) {
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    const context = canvas.getContext("2d");
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    for (let quality = 0.78; quality >= 0.42; quality -= 0.09) {
-      dataUrl = canvas.toDataURL("image/jpeg", quality);
-      if (dataUrl.length <= 820000) {
-        bitmap.close();
-        return dataUrl;
+  try {
+    for (let resize = 0; resize < 7; resize++) {
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      for (let quality = 0.74; quality >= 0.34; quality -= 0.08) {
+        dataUrl = canvas.toDataURL("image/jpeg", quality);
+        if (dataUrl.length <= 260000) return dataUrl;
       }
+      scale *= 0.78;
     }
-    scale *= 0.78;
+  } finally {
+    bitmap.close();
   }
-  bitmap.close();
   throw new Error("This image is too large even after compression. Please choose a smaller image.");
+}
+
+const optimizeExistingImagesButton = document.getElementById("optimizeExistingImagesButton");
+const optimizeExistingImagesMessage = document.getElementById("optimizeExistingImagesMessage");
+if (optimizeExistingImagesButton) {
+  optimizeExistingImagesButton.addEventListener("click", async () => {
+    if (!confirm("Optimize existing banner, service and poster photos? Names, prices, bookings and all other settings will remain unchanged. Images will be compressed in place; originals are not separately backed up in Firestore. Continue?")) return;
+    optimizeExistingImagesButton.disabled = true;
+    let updated = 0, unchanged = 0, failed = 0;
+    const collections = ["banners", "services", "promoPosters"];
+    try {
+      for (const collectionName of collections) {
+        const snapshot = await getDocs(collection(db, collectionName));
+        for (const item of snapshot.docs) {
+          optimizeExistingImagesMessage.textContent = "Optimizing " + collectionName + ": " + (updated + unchanged + failed + 1) + "…";
+          const data = item.data();
+          const changes = {};
+          try {
+            const imageField = collectionName === "services" ? "image" : (collectionName === "promoPosters" ? "imageUrl" : "image");
+            if (typeof data[imageField] === "string" && /^data:image\\//i.test(data[imageField])) {
+              const smaller = await compressImageDataUrl(data[imageField], 260000);
+              if (smaller !== data[imageField]) changes[imageField] = smaller;
+            }
+            if (collectionName === "services" && Array.isArray(data.serviceImages)) {
+              const smallerPhotos = [];
+              let photosChanged = false;
+              for (const photo of data.serviceImages) {
+                const smaller = await compressImageDataUrl(photo, 110000);
+                smallerPhotos.push(smaller);
+                if (smaller !== photo) photosChanged = true;
+              }
+              if (photosChanged) changes.serviceImages = smallerPhotos;
+            }
+            if (Object.keys(changes).length) {
+              await updateDoc(doc(db, collectionName, item.id), changes);
+              updated++;
+            } else unchanged++;
+          } catch (error) {
+            failed++;
+            console.warn("Image optimization skipped for " + collectionName + "/" + item.id, error);
+          }
+        }
+      }
+      optimizeExistingImagesMessage.textContent = "Finished. Updated " + updated + " records; " + unchanged + " already optimized; " + failed + " could not be optimized. All other fields were left unchanged.";
+    } catch (error) {
+      optimizeExistingImagesMessage.textContent = "Stopped safely: " + (error.code || error.message || "unknown error") + ". Updated " + updated + " records; no other fields were changed.";
+    } finally {
+      optimizeExistingImagesButton.disabled = false;
+    }
+  });
 }
 
 async function loadCategoryBannerEffects() {
