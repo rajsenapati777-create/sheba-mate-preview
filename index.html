@@ -175,6 +175,9 @@ button{cursor:pointer}
 @media(min-width:650px){.services{grid-template-columns:repeat(4,1fr)}.categories{grid-template-columns:repeat(6,1fr)}.banner{height:280px}}
 
 .notificationBell{position:absolute;right:15px;top:14px;border:1px solid #ffffff66;background:#ffffff20;color:#fff;border-radius:30px;padding:9px 12px;font-size:19px;cursor:pointer}
+/* Keep the notification bell pinned to the right side of the home header. */
+header#logo{position:relative}
+header#logo #notificationBell{position:absolute!important;right:15px!important;left:auto!important;top:14px!important;bottom:auto!important;margin:0!important;transform:none!important;align-self:auto!important}
 .notificationBell .notificationCount{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:#ffcf33;color:#15223b;font-size:10px;font-weight:900;vertical-align:top}
 .notificationInbox{position:fixed;inset:0;z-index:20000;background:#0008;display:none;align-items:flex-end;justify-content:center;padding:12px}
 .notificationInbox.open{display:flex}
