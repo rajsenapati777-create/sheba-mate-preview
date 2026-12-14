@@ -210,15 +210,16 @@ button{cursor:pointer}
 @media(max-width:480px){#smCartDock{bottom:76px}.smCartInner{padding:14px}}
 
 
-/* Preview startup shield: cover any cached/old customer UI until live services render. */
-#smPreviewStartup{position:fixed;inset:0;z-index:1000000;background:#08131f;display:flex;align-items:center;justify-content:center;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
+/* Preview transition cover: appears only while switching from the old home view to updated content. */
+#smPreviewStartup{position:fixed;inset:0;z-index:1000000;background:#08131f;display:none;align-items:center;justify-content:center;opacity:1;visibility:visible}
 #smPreviewStartup img{width:100%;height:100%;object-fit:contain;display:block}
-#smPreviewStartup.sm-ready{opacity:0;visibility:hidden;pointer-events:none}
-@media(prefers-reduced-motion:reduce){#smPreviewStartup{transition:none}}
+#smPreviewStartup.sm-transition-active{display:flex}
+#smPreviewStartup.sm-ready{display:none}
+
 </style>
 </head>
 <body>
-<div id="smPreviewStartup" aria-label="Loading latest Sheba Mate update" role="status"><img id="smPreviewStartupImage" alt="Sheba Mate loading"></div>
+<div id="smPreviewStartup" aria-label="Updating Sheba Mate home page" role="status"><img id="smPreviewStartupImage" alt="Sheba Mate loading"></div>
 
 <script>
 (function(){
@@ -229,14 +230,16 @@ button{cursor:pointer}
   .then(r=>{if(!r.ok)throw new Error("Loading artwork unavailable");return r.text();})
   .then(b64=>{art.src="data:image/webp;base64,"+b64.trim();})
   .catch(err=>console.warn("Preview loading artwork could not be loaded",err));
- // If Firebase cannot return a services snapshot, reveal the existing Welcome screen as a safe fallback.
- window.setTimeout(()=>{
-  if(!window.__smPreviewServicesRendered){
-   const welcome=document.getElementById("welcomeScreen");
-   if(welcome) welcome.style.display="flex";
-   shield.classList.add("sm-ready");
+ window.__smPreviewServicesReady=false;
+ window.__smPreviewShowTransition=function(){
+  shield.classList.remove("sm-ready");
+  shield.classList.add("sm-transition-active");
+  if(window.__smPreviewServicesReady){
+   requestAnimationFrame(()=>requestAnimationFrame(()=>shield.classList.add("sm-ready")));
+  }else{
+   window.setTimeout(()=>shield.classList.add("sm-ready"),15000);
   }
- },15000);
+ };
 })();
 </script>
 <div id="welcomeScreen" role="dialog" aria-label="Welcome to ShebaMate">
@@ -474,20 +477,18 @@ function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fa
 let services=defaultServices.map(service=>({...service,description:service.description||"Service details will be confirmed during booking."}));
 let promoPosters=[];
 window.addEventListener("shebaMateServicesLoaded", (event) => {
-  // Remove the startup shield only after the live services have rendered and the browser painted them.
-  window.__smPreviewServicesRendered = true;
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    const shield = document.getElementById("smPreviewStartup");
-    if (shield) shield.classList.add("sm-ready");
-    window.__smPreviewStartupReady = true;
-  }));
   if (!Array.isArray(event.detail) || !event.detail.length) return;
   services = event.detail;
   renderServices();
   renderBanners();
   renderMotionBannerSlider();
-  // Refresh saved-order photos when Firebase service photos finish loading.
   renderSavedBookingIds();
+  window.__smPreviewServicesReady = true;
+  // If the user is in the old-to-new home transition, uncover only after updated content paints.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const shield=document.getElementById("smPreviewStartup");
+    if(shield && shield.classList.contains("sm-transition-active")) shield.classList.add("sm-ready");
+  }));
 });
 services=services.map(s=>({...s,description:s.description||"Service details will be confirmed during booking."}));
 let banners=[
@@ -1301,6 +1302,7 @@ try{
 }
 }
 window.startShebaMate = function(){
+ if(typeof window.__smPreviewShowTransition==="function") window.__smPreviewShowTransition();
  const welcome=document.getElementById("welcomeScreen"); if(welcome) welcome.style.display="none";
  if(localStorage.getItem("sm2_guest_choice")!=="guest") window.openLoginGate();
 };
