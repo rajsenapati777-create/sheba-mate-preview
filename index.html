@@ -210,11 +210,17 @@ button{cursor:pointer}
 @media(max-width:480px){#smCartDock{bottom:76px}.smCartInner{padding:14px}}
 
 
-/* Preview transition cover: appears only while switching from the old home view to updated content. */
-#smPreviewStartup{position:fixed;inset:0;z-index:1000000;background:#08131f;display:none;align-items:center;justify-content:center;opacity:1;visibility:visible}
-#smPreviewStartup img{width:100%;height:100%;object-fit:contain;display:block}
-#smPreviewStartup.sm-transition-active{display:flex}
+/* One-time five-second startup splash; never reappears during Firebase updates. */
+#smPreviewStartup{position:fixed;inset:0;z-index:1000000;background:#08131f;display:flex;align-items:center;justify-content:center;opacity:1;visibility:visible;overflow:hidden;transition:opacity .6s ease,visibility .6s ease}
+#smPreviewStartup img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;display:block;animation:smStartupPhotoMotion 5s cubic-bezier(.2,.7,.2,1) both;will-change:transform,opacity}
+#smPreviewStartup::before{content:"";position:absolute;z-index:3;left:calc(50% - 70px);bottom:max(28px,env(safe-area-inset-bottom));width:140px;height:4px;border-radius:10px;background:linear-gradient(90deg,#ff9933,#fff0bd,#ff9933);box-shadow:0 0 12px #ffb347;transform:scaleX(0);transform-origin:left center;animation:smStartupProgress 4.35s linear both}
+#smPreviewStartup::after{content:"";position:absolute;z-index:2;inset:-30% -80%;pointer-events:none;background:linear-gradient(110deg,transparent 43%,#ffffff35 50%,transparent 57%);transform:translateX(-70%);animation:smStartupGlow 3.8s ease-in-out .35s both}
+#smPreviewStartup.sm-startup-leaving{opacity:0;visibility:hidden;pointer-events:none}
 #smPreviewStartup.sm-ready{display:none}
+@keyframes smStartupPhotoMotion{0%{opacity:.35;transform:scale(1.1)}14%{opacity:1;transform:scale(1.06)}75%{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(1.025)}}
+@keyframes smStartupProgress{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes smStartupGlow{0%{transform:translateX(-70%);opacity:0}25%{opacity:1}100%{transform:translateX(70%);opacity:.15}}
+@media(prefers-reduced-motion:reduce){#smPreviewStartup img,#smPreviewStartup::before,#smPreviewStartup::after{animation:none}#smPreviewStartup::before{transform:scaleX(1)}}
 
 </style>
 </head>
@@ -226,25 +232,21 @@ button{cursor:pointer}
  const shield=document.getElementById("smPreviewStartup");
  const art=document.getElementById("smPreviewStartupImage");
  if(!shield||!art)return;
+ let clockStarted=false;
+ function startFiveSecondSplash(){
+  if(clockStarted)return;
+  clockStarted=true;
+  window.setTimeout(()=>{
+   shield.classList.add("sm-startup-leaving");
+   window.setTimeout(()=>shield.classList.add("sm-ready"),600);
+  },5000);
+ }
+ art.addEventListener("load",startFiveSecondSplash,{once:true});
  fetch("assets/sheba-preview-loading.webp.b64",{cache:"no-cache"})
   .then(r=>{if(!r.ok)throw new Error("Loading artwork unavailable");return r.text();})
   .then(b64=>{art.src="data:image/webp;base64,"+b64.trim();})
-  .catch(err=>console.warn("Preview transition artwork unavailable",err));
- window.__smPreviewCoverHomeUpdate=function(){
-  const welcome=document.getElementById("welcomeScreen");
-  const login=document.getElementById("loginGate");
-  const homeVisible=(!welcome||getComputedStyle(welcome).display==="none") &&
-                    (!login||!login.classList.contains("open"));
-  if(!homeVisible)return false;
-  shield.classList.remove("sm-ready");
-  shield.classList.add("sm-transition-active");
-  return true;
- };
- window.__smPreviewRevealUpdatedHome=function(){
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   window.setTimeout(()=>shield.classList.remove("sm-transition-active"),1100);
-  }));
- };
+  .catch(err=>{console.warn("Preview startup artwork unavailable",err);startFiveSecondSplash();});
+ window.setTimeout(startFiveSecondSplash,1500);
 })();
 </script>
 <div id="welcomeScreen" role="dialog" aria-label="Welcome to ShebaMate">
@@ -483,14 +485,12 @@ let services=defaultServices.map(service=>({...service,description:service.descr
 let promoPosters=[];
 window.addEventListener("shebaMateServicesLoaded", (event) => {
   if (!Array.isArray(event.detail) || !event.detail.length) return;
-  // Cover only the visible customer Home while the live Firestore version replaces its older/default content.
-  const covered = typeof window.__smPreviewCoverHomeUpdate==="function" && window.__smPreviewCoverHomeUpdate();
+  // Update live content in place. Never show the startup photo again after app launch.
   services = event.detail;
   renderServices();
   renderBanners();
   renderMotionBannerSlider();
   renderSavedBookingIds();
-  if(covered && typeof window.__smPreviewRevealUpdatedHome==="function") window.__smPreviewRevealUpdatedHome();
 });
 services=services.map(s=>({...s,description:s.description||"Service details will be confirmed during booking."}));
 let banners=[
