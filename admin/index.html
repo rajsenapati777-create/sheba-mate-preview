@@ -851,9 +851,35 @@ function findBookingServiceImage(serviceImages, serviceValue, serviceId) {
   if (!booked) return "";
   if (serviceImages.has(booked)) return serviceImages.get(booked);
   const match = [...serviceImages.entries()]
+    .filter(([name]) => !name.startsWith("id:"))
     .sort((a, b) => b[0].length - a[0].length)
-    .find(([name]) => booked === name || booked.startsWith(name + " - "));
+    .find(([name]) => booked === name || booked.startsWith(name + " - ") || booked.startsWith(name + " × "));
   return match ? match[1] : "";
+}
+function findBookingServicePhotos(serviceImages, serviceValue, serviceId) {
+  const direct = findBookingServiceImage(serviceImages, serviceValue, serviceId);
+  if (direct) {
+    const name = [...serviceImages.keys()].filter(key => !key.startsWith("id:") && serviceImages.get(key) === direct)
+      .sort((a,b)=>b.length-a.length)[0] || String(serviceValue || "Booked service");
+    return [{name, photo:direct}];
+  }
+  const entries = [...serviceImages.entries()]
+    .filter(([name]) => !name.startsWith("id:"))
+    .sort((a,b) => b[0].length-a[0].length);
+  const segments = String(serviceValue || "").split(";").map(value => value.trim()).filter(Boolean);
+  const found = [];
+  const seen = new Set();
+  for (const segment of segments) {
+    const normalized = segment.replace(/\s+/g, " ").toLowerCase();
+    const match = entries.find(([name]) =>
+      normalized === name || normalized.startsWith(name + " - ") || normalized.startsWith(name + " × ")
+    );
+    if (match && !seen.has(match[0])) {
+      seen.add(match[0]);
+      found.push({name:match[0],photo:match[1]});
+    }
+  }
+  return found;
 }
 
 function loadAdminBookings() {
@@ -875,15 +901,21 @@ function loadAdminBookings() {
       const item = bookingDoc.data();
       const row = document.createElement("div");
       row.className = "item";
-      const servicePhoto = findBookingServiceImage(serviceImages, item.service, item.serviceId);
-      if (servicePhoto) {
+      const servicePhotos = findBookingServicePhotos(serviceImages, item.service, item.serviceId);
+      servicePhotos.forEach(servicePhoto => {
+        const photoWrap = document.createElement("div");
+        photoWrap.style.cssText = "display:inline-block;vertical-align:top;margin:0 10px 10px 0;max-width:180px;";
         const image = document.createElement("img");
-        image.src = servicePhoto;
-        image.alt = (item.service || "Booked service") + " photo";
+        image.src = servicePhoto.photo;
+        image.alt = servicePhoto.name + " photo";
         image.loading = "lazy";
-        image.style.cssText = "display:block;width:100%;max-width:180px;height:112px;object-fit:cover;border-radius:10px;margin:0 0 10px;";
-        row.appendChild(image);
-      }
+        image.style.cssText = "display:block;width:100%;max-width:180px;height:112px;object-fit:cover;border-radius:10px;";
+        const caption = document.createElement("small");
+        caption.textContent = servicePhoto.name;
+        caption.style.cssText = "display:block;margin-top:4px;color:#34445e;font-weight:600;";
+        photoWrap.append(image,caption);
+        row.appendChild(photoWrap);
+      });
       const details = document.createElement("div");
       details.className = "booking-details";
       const bookingFields = [
