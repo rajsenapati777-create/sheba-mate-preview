@@ -833,7 +833,14 @@ async function getBookingServiceImages() {
   snapshot.forEach(serviceDoc => {
     const service = serviceDoc.data();
     const key = String(service.name || "").trim().replace(/\\s+/g, " ").toLowerCase();
-    if (key && service.image) bookingServiceImageCache.set(key, service.image);
+    const detailPhoto = Array.isArray(service.serviceImages)
+      ? service.serviceImages.find(photo => typeof photo === "string" && /^(data:image\/|https?:\/\/)/i.test(photo.trim()))
+      : "";
+    const homePhoto = typeof service.image === "string" && /^(data:image\/|https?:\/\/)/i.test(service.image.trim())
+      ? service.image.trim()
+      : "";
+    const photo = homePhoto || (typeof detailPhoto === "string" ? detailPhoto.trim() : "");
+    if (key && photo) bookingServiceImageCache.set(key, photo);
   });
   return bookingServiceImageCache;
 }
