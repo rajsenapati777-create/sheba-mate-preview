@@ -852,7 +852,7 @@ function findBookingServiceImage(serviceImages, serviceValue, serviceId) {
   if (serviceImages.has(booked)) return serviceImages.get(booked);
   const match = [...serviceImages.entries()]
     .sort((a, b) => b[0].length - a[0].length)
-    .find(([name]) => booked === name || booked.startsWith(name + " - "));
+    .find(([name]) => booked === name || booked.startsWith(name + " - ") || booked.startsWith(name + " × ") || booked.startsWith(name + ";"));
   return match ? match[1] : "";
 }
 
