@@ -280,7 +280,7 @@ button{cursor:pointer}
 
 <script type="module">
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getFirestore, collection, onSnapshot, addDoc, serverTimestamp, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, onSnapshot, addDoc, serverTimestamp, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 const firebaseConfig = {
   apiKey: "AIzaSyBNjnh1VTQWG5NzRbHZgFBqhdS1jT7QtGA",
@@ -293,7 +293,17 @@ const firebaseConfig = {
 };
 try {
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+  let db;
+  try {
+    // Keep the latest Firestore snapshot on this device so returning customers
+    // can see previously loaded services and banners immediately while live updates sync.
+    db = initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+    });
+  } catch (cacheError) {
+    console.warn("ShebaMate persistent cache unavailable; using standard Firestore.", cacheError);
+    db = getFirestore(app);
+  }
   const auth = getAuth(app);
   window.shebaMateFirebase = { app, db, auth, addDoc, collection, serverTimestamp, doc, getDoc, RecaptchaVerifier, signInWithPhoneNumber };
   onAuthStateChanged(auth,user=>{window.shebaMateUser=user||null;const account=document.getElementById("accountLogin");if(account&&user){account.textContent=user.phoneNumber||"Logged in";localStorage.removeItem("sm2_guest_choice");const gate=document.getElementById("loginGate");if(gate)gate.classList.remove("open");}else if(account&&localStorage.getItem("sm2_guest_choice")==="guest"){account.textContent="Guest";}});
