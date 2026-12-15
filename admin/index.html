@@ -832,13 +832,22 @@ async function getBookingServiceImages() {
   bookingServiceImageCache = new Map();
   snapshot.forEach(serviceDoc => {
     const service = serviceDoc.data();
-    const key = String(service.name || "").trim().replace(/\\s+/g, " ").toLowerCase();
-    if (key && service.image) bookingServiceImageCache.set(key, service.image);
+    const key = String(service.name || "").trim().replace(/\s+/g, " ").toLowerCase();
+    const detailPhoto = Array.isArray(service.serviceImages)
+      ? service.serviceImages.find(photo => typeof photo === "string" && /^(data:image\/|https?:\/\/)/i.test(photo.trim()))
+      : "";
+    const homePhoto = typeof service.image === "string" && /^(data:image\/|https?:\/\/)/i.test(service.image.trim())
+      ? service.image.trim()
+      : "";
+    const photo = homePhoto || (typeof detailPhoto === "string" ? detailPhoto.trim() : "");
+    if (key && photo) bookingServiceImageCache.set(key, photo);
+    if (serviceDoc.id && photo) bookingServiceImageCache.set("id:" + serviceDoc.id, photo);
   });
   return bookingServiceImageCache;
 }
-function findBookingServiceImage(serviceImages, serviceValue) {
-  const booked = String(serviceValue || "").trim().replace(/\\s+/g, " ").toLowerCase();
+function findBookingServiceImage(serviceImages, serviceValue, serviceId) {
+  if (serviceId && serviceImages.has("id:" + String(serviceId))) return serviceImages.get("id:" + String(serviceId));
+  const booked = String(serviceValue || "").trim().replace(/\s+/g, " ").toLowerCase();
   if (!booked) return "";
   if (serviceImages.has(booked)) return serviceImages.get(booked);
   const match = [...serviceImages.entries()]
@@ -866,7 +875,7 @@ function loadAdminBookings() {
       const item = bookingDoc.data();
       const row = document.createElement("div");
       row.className = "item";
-      const servicePhoto = findBookingServiceImage(serviceImages, item.service);
+      const servicePhoto = findBookingServiceImage(serviceImages, item.service, item.serviceId);
       if (servicePhoto) {
         const image = document.createElement("img");
         image.src = servicePhoto;
@@ -883,6 +892,7 @@ function loadAdminBookings() {
         ["Phone", item.phone, false],
         ["Service", item.service, false],
         ["Date & Time", [item.date, item.time].filter(Boolean).join(" · "), false],
+        ["Service Area", item.serviceArea, false],
         ["Address", item.address, true],
         ["Additional Note", item.extra, true]
       ];
