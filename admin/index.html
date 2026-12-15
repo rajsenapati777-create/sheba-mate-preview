@@ -841,10 +841,12 @@ async function getBookingServiceImages() {
       : "";
     const photo = homePhoto || (typeof detailPhoto === "string" ? detailPhoto.trim() : "");
     if (key && photo) bookingServiceImageCache.set(key, photo);
+    if (serviceDoc.id && photo) bookingServiceImageCache.set("id:" + serviceDoc.id, photo);
   });
   return bookingServiceImageCache;
 }
-function findBookingServiceImage(serviceImages, serviceValue) {
+function findBookingServiceImage(serviceImages, serviceValue, serviceId) {
+  if (serviceId && serviceImages.has("id:" + String(serviceId))) return serviceImages.get("id:" + String(serviceId));
   const booked = String(serviceValue || "").trim().replace(/\s+/g, " ").toLowerCase();
   if (!booked) return "";
   if (serviceImages.has(booked)) return serviceImages.get(booked);
@@ -873,7 +875,7 @@ function loadAdminBookings() {
       const item = bookingDoc.data();
       const row = document.createElement("div");
       row.className = "item";
-      const servicePhoto = findBookingServiceImage(serviceImages, item.service);
+      const servicePhoto = findBookingServiceImage(serviceImages, item.service, item.serviceId);
       if (servicePhoto) {
         const image = document.createElement("img");
         image.src = servicePhoto;
