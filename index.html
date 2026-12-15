@@ -305,7 +305,11 @@ try {
     db = getFirestore(app);
   }
   const auth = getAuth(app);
-  window.shebaMateFirebase = { app, db, auth, addDoc, collection, serverTimestamp, doc, getDoc, RecaptchaVerifier, signInWithPhoneNumber };
+  // Guest booking writes use a separate unauthenticated client, matching the existing guest-create Firestore Rules.
+  const bookingApp = getApps().find(existingApp => existingApp.name === "ShebaMateBookingGuest")
+    || initializeApp(firebaseConfig, "ShebaMateBookingGuest");
+  const bookingDb = getFirestore(bookingApp);
+  window.shebaMateFirebase = { app, db, bookingDb, auth, addDoc, collection, serverTimestamp, doc, getDoc, RecaptchaVerifier, signInWithPhoneNumber };
   onAuthStateChanged(auth,user=>{window.shebaMateUser=user||null;const account=document.getElementById("accountLogin");if(account&&user){account.textContent=user.phoneNumber||"Logged in";localStorage.removeItem("sm2_guest_choice");const gate=document.getElementById("loginGate");if(gate)gate.classList.remove("open");}else if(account&&localStorage.getItem("sm2_guest_choice")==="guest"){account.textContent="Guest";}});
   let previewLocationConfig={enabled:false,areas:[]};
   try{previewLocationConfig=JSON.parse(localStorage.getItem("sm_preview_location_config")||"{\"enabled\":false,\"areas\":[]}");}catch(error){}
@@ -1095,15 +1099,13 @@ const button=this.querySelector("button");
 if(!window.shebaMateFirebase?.db){message.textContent="Booking could not be sent. Please check your connection.";return;}
 button.disabled=true; message.textContent="Sending your booking...";
 try{
- const cartOrder=null; // Direct single-service booking; cart orders are disabled in this Preview.
  const chosenArea=locationConfig.areas.find(area=>area.id===selectedAreaId&&area.enabled!==false);
  if(locationConfig.enabled&&!chosenArea){message.textContent="Please select an available service area before booking.";return;}
- if(false&&locationConfig.enabled&&cartOrder&&cartOrder.items.some(item=>!isServiceAvailableInSelectedArea(services[item.serviceIndex]||{}))){message.textContent="A service in your cart is no longer available in this area. Please review your cart.";return;}
- const booking={name:document.getElementById("customer").value.trim().slice(0,80),phone:document.getElementById("phone").value.trim().slice(0,20),service:document.getElementById("serviceChoice").value.trim().slice(0,160),date:document.getElementById("date").value,time:document.getElementById("time").value,address:document.getElementById("address").value.trim().slice(0,500),extra:document.getElementById("extra").value.trim().slice(0,1000),status:"Pending",...(locationConfig.enabled?{serviceAreaId:String(chosenArea.id).slice(0,200),serviceAreaName:String(chosenArea.name).slice(0,120)}:{}),createdAt:window.shebaMateFirebase.serverTimestamp()};
+ const booking={name:document.getElementById("customer").value.trim().slice(0,80),phone:document.getElementById("phone").value.trim().slice(0,20),service:document.getElementById("serviceChoice").value.trim().slice(0,160),date:document.getElementById("date").value,time:document.getElementById("time").value,address:document.getElementById("address").value.trim().slice(0,500),extra:document.getElementById("extra").value.trim().slice(0,1000),status:"Pending",...(locationConfig.enabled?{serviceArea:String(chosenArea.name).slice(0,120)}:{}),createdAt:window.shebaMateFirebase.serverTimestamp()};
  if(booking.name.length<2||booking.phone.length<7||!booking.service||!booking.date||!booking.time||booking.address.length<5){message.textContent="Please check: name (2+ characters), mobile (7+ digits), service, date, time and address (5+ characters) are required.";return;}
  // Persist customer details at submission time as a reliable fallback to input events.
  try{localStorage.setItem(customerProfileKey,JSON.stringify({name:booking.name,phone:booking.phone,address:booking.address}));}catch(profileError){console.warn("Could not save customer details.",profileError);}
- const saved=await window.shebaMateFirebase.addDoc(window.shebaMateFirebase.collection(window.shebaMateFirebase.db,"bookings"),booking);
+ const saved=await window.shebaMateFirebase.addDoc(window.shebaMateFirebase.collection(window.shebaMateFirebase.bookingDb,"bookings"),booking);
  message.replaceChildren();
  message.className="bookingSuccessBox";
  message.style.cssText="display:block;margin:14px 0;padding:14px;border:1px solid #a8dfbf;border-left:5px solid #159653;border-radius:12px;background:#effbf3;color:#174d31;";
@@ -1140,7 +1142,6 @@ try{
    console.warn("Booking saved to Firebase, but local order history could not be cached.",cacheError);
  }
  this.reset();
- if(cartOrder){smCart=[];window.smPendingCartOrder=null;renderShebaCart();}
  smBookingDetailsStage=false;
  loadCustomerProfile();
  updateShebaCartDockVisibility();
