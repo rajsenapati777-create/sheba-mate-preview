@@ -1282,6 +1282,7 @@ window.verifyLoginOtp = async function(){const code=(document.getElementById("lo
 window.continueAsGuest = function(){localStorage.setItem("sm2_guest_choice","guest");const gate=document.getElementById("loginGate");if(gate)gate.classList.remove("open");const account=document.getElementById("accountLogin");if(account)account.textContent="Guest";};
 if(localStorage.getItem("sm2_guest_choice")==="guest"){const account=document.getElementById("accountLogin");if(account)account.textContent="Guest";}
 renderSavedBookingIds();
+if(localStorage.getItem("sm2_guest_choice")!=="guest"&&!window.shebaMateUser){window.openLoginGate();}
 </script>
 
 
