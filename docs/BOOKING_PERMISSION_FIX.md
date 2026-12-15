@@ -63,11 +63,11 @@ function validBooking() {
   && (!keys.hasAny(['items'])
       || (data.items is list && data.items.size() > 0 && data.items.size() <= 50))
   && (!keys.hasAny(['totalPrice'])
-      || (data.totalPrice is number && data.totalPrice >= 0))
+      || ((data.totalPrice is int || data.totalPrice is float) && data.totalPrice >= 0))
   && (!keys.hasAny(['itemCount'])
       || (data.itemCount is int && data.itemCount > 0))
   && (!keys.hasAny(['price'])
-      || (data.price is number && data.price >= 0));
+      || ((data.price is int || data.price is float) && data.price >= 0));
 }
 ```
 
