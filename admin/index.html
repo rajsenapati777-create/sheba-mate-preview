@@ -832,7 +832,7 @@ async function getBookingServiceImages() {
   bookingServiceImageCache = new Map();
   snapshot.forEach(serviceDoc => {
     const service = serviceDoc.data();
-    const key = String(service.name || "").trim().replace(/\\s+/g, " ").toLowerCase();
+    const key = String(service.name || "").trim().replace(/\s+/g, " ").toLowerCase();
     const detailPhoto = Array.isArray(service.serviceImages)
       ? service.serviceImages.find(photo => typeof photo === "string" && /^(data:image\/|https?:\/\/)/i.test(photo.trim()))
       : "";
@@ -845,7 +845,7 @@ async function getBookingServiceImages() {
   return bookingServiceImageCache;
 }
 function findBookingServiceImage(serviceImages, serviceValue) {
-  const booked = String(serviceValue || "").trim().replace(/\\s+/g, " ").toLowerCase();
+  const booked = String(serviceValue || "").trim().replace(/\s+/g, " ").toLowerCase();
   if (!booked) return "";
   if (serviceImages.has(booked)) return serviceImages.get(booked);
   const match = [...serviceImages.entries()]
