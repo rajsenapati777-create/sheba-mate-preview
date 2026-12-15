@@ -1096,7 +1096,7 @@ document.getElementById("bookingForm").addEventListener("submit", async function
 e.preventDefault();
 const message=document.getElementById("bookingMessage");
 const button=this.querySelector("button");
-if(!window.shebaMateFirebase?.db){message.textContent="Booking could not be sent. Please check your connection.";return;}
+if(!window.shebaMateFirebase?.bookingDb){message.textContent="Booking could not be sent. Please check your connection.";return;}
 button.disabled=true; message.textContent="Sending your booking...";
 try{
  const chosenArea=locationConfig.areas.find(area=>area.id===selectedAreaId&&area.enabled!==false);
