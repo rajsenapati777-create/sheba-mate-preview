@@ -302,6 +302,7 @@ button{cursor:pointer}
 <script type="module">
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, onSnapshot, addDoc, serverTimestamp, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBNjnh1VTQWG5NzRbHZgFBqhdS1jT7QtGA",
@@ -325,7 +326,9 @@ try {
     console.warn("ShebaMate persistent cache unavailable; using standard Firestore.", cacheError);
     db = getFirestore(app);
   }
-  window.shebaMateFirebase = { app, db, addDoc, collection, serverTimestamp, doc, getDoc };
+  const auth = getAuth(app);
+  window.shebaMateFirebase = { app, db, auth, addDoc, collection, serverTimestamp, doc, getDoc };
+  onAuthStateChanged(auth,user=>{window.shebaMateUser=user||null;});
   let previewLocationConfig={enabled:false,areas:[]};
   try{previewLocationConfig=JSON.parse(localStorage.getItem("sm_preview_location_config")||"{\"enabled\":false,\"areas\":[]}");}catch(error){}
   window.dispatchEvent(new CustomEvent("shebaMateLocationConfigLoaded",{detail:previewLocationConfig}));
