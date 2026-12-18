@@ -2,6 +2,15 @@ name: Build Sheba Mate Preview APKs
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "admin/index.html"
+      - "package.json"
+      - "capacitor.config.json"
+      - ".github/workflows/build-preview-apks.yml"
 
 permissions:
   contents: read
