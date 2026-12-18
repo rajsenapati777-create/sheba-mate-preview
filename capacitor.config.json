@@ -1,0 +1,8 @@
+{
+  "appId": "com.shebamate.app",
+  "appName": "ShebaMate",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
