@@ -41,6 +41,14 @@ jobs:
       - name: Build Customer APK
         run: |
           npm run build:web
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.shebamate.preview.customer",
+            "appName": "ShebaMate Preview",
+            "webDir": "www",
+            "server": { "androidScheme": "https" }
+          }
+          EOF
           npx cap add android
           sed -i 's/versionCode 1/versionCode 2/; s/versionName "1.0"/versionName "2.0"/' android/app/build.gradle
           cd android && ./gradlew assembleDebug
