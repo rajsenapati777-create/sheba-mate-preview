@@ -583,8 +583,8 @@ function renderCustomerLocationSelector(){
   return;
  }
  const query=search.value.trim();
- if(!query)message.textContent="Type your locality or PIN Code to see matching service areas.";
- else if(suggestions?.childElementCount)message.textContent="Choose your area from the suggestions.";
+ if(!query)message.textContent="You can browse all services now. Select your area before booking to check local availability.";
+ else if(suggestions?.childElementCount)message.textContent="Choose your area to filter services by local availability.";
  renderCustomerAreaSuggestions(areas,search.value);
  if(query&&!suggestions?.childElementCount)message.textContent="No matching service area is configured yet.";
 }
@@ -755,11 +755,9 @@ function startMotionBannerAutoSlide(){
 function renderServices(){
  const container=document.getElementById("services");
  const visible=getFilteredServices();
- if(locationConfig.enabled&&!selectedAreaId){
-  container.innerHTML='<p class="empty">📍 Please select your service area above to see available services.</p>';
- }else if(!visible.length){
-  container.innerHTML=locationConfig.enabled
-   ? '<p class="empty">No services are enabled for this area yet. Please contact ShebaMate support or choose another service area.</p>'
+ if(!visible.length){
+  container.innerHTML=locationConfig.enabled&&selectedAreaId
+   ? '<p class="empty">No services are enabled for this area yet. Please contact Sheba Mate support or choose another service area.</p>'
    : '<p class="empty">No services are available right now. Please check again soon.</p>';
  }else{
   container.innerHTML=visible.map(({service:s,index:i},position)=>{
