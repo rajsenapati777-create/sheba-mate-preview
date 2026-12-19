@@ -188,26 +188,6 @@ button{cursor:pointer}
 .notificationCard small{display:block;margin-top:8px;color:#8792a4}
 
 
-/* Preview Cart System */
-#smCartDock{display:none;position:fixed;z-index:9000;left:12px;right:12px;bottom:78px;max-width:620px;margin:auto}
-#smViewCart{width:100%;border:0;border-radius:16px;padding:14px 18px;background:linear-gradient(120deg,#0755c9,#0878ed);color:#fff;font-size:15px;font-weight:800;box-shadow:0 8px 24px #0755c955}
-#smViewCart:disabled{opacity:.42;filter:grayscale(.65);cursor:not-allowed;box-shadow:none}
-#smCartModal{display:none;position:fixed;inset:0;z-index:11000;background:#f5f7fb;overflow:auto;padding:18px 14px 30px}
-#smCartModal.open{display:block}
-.smCartInner{max-width:620px;margin:0 auto;background:#fff;border-radius:18px;padding:18px;box-shadow:0 8px 30px #17274718}
-#smCartNotice{display:none;margin:0 0 14px;padding:13px;border-radius:12px;background:#fff2d9;color:#805000;font-weight:700;line-height:1.45}
-.smCartRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #edf0f5}
-.smCartRow strong{display:block;color:#172747}.smCartRow small{color:#68778e}
-.smQty{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.smQty button{width:32px;height:32px;border:0;border-radius:9px;background:#eaf1ff;color:#0755c9;font-size:19px;font-weight:900}
-.smQty button[aria-label="Remove service"]{flex:0 0 32px;background:#ffe9e9;color:#c62828;font-size:22px;line-height:1}
-.smCartActions{display:flex;gap:8px;margin-top:16px}.smCartActions button{flex:1;padding:13px;border:0;border-radius:11px;font-weight:800}
-#smPlaceOrder{background:#07834b;color:#fff}#smCloseCart{background:#edf1f7;color:#26364f}
-#smCartTotal{display:flex;justify-content:space-between;margin-top:16px;font-size:18px;font-weight:900}
-.serviceDetailFooter .smAddBtn{background:#07834b}
-@media(max-width:480px){#smCartDock{bottom:76px}.smCartInner{padding:14px}}
-
-
 /* Welcome Page video: keep existing palette and Get Started flow */
 #welcomeScreen{flex-direction:column;gap:14px}
 #welcomeScreen{padding:0!important;gap:0!important;background:#000!important}
@@ -329,14 +309,17 @@ try {
   const auth = getAuth(app);
   window.shebaMateFirebase = { app, db, auth, addDoc, collection, serverTimestamp, doc, getDoc };
   onAuthStateChanged(auth,user=>{window.shebaMateUser=user||null;});
-  let previewLocationConfig={enabled:false,areas:[]};
-  try{previewLocationConfig=JSON.parse(localStorage.getItem("sm_preview_location_config")||"{\"enabled\":false,\"areas\":[]}");}catch(error){}
-  window.dispatchEvent(new CustomEvent("shebaMateLocationConfigLoaded",{detail:previewLocationConfig}));
-  window.addEventListener("storage",event=>{
-    if(event.key!=="sm_preview_location_config")return;
-    try{window.dispatchEvent(new CustomEvent("shebaMateLocationConfigLoaded",{detail:JSON.parse(event.newValue||"{\"enabled\":false,\"areas\":[]}")}));}catch(error){}
-  });
-   onSnapshot(doc(db,"settings","cartConfigPreview"), snap=>{window.dispatchEvent(new CustomEvent("shebaMateCartConfigLoaded",{detail:snap.exists()?snap.data():{}}));},error=>console.error("Cart settings listener failed",error));
+  onSnapshot(doc(db,"settings","serviceCoverage"),coverageSnap=>{
+    const config={enabled:coverageSnap.exists()&&coverageSnap.data().enabled===true,areas:window.__shebaMateServiceAreas||[]};
+    window.dispatchEvent(new CustomEvent("shebaMateLocationConfigLoaded",{detail:config}));
+  },error=>console.error("Service coverage listener failed",error));
+  onSnapshot(collection(db,"serviceAreas"),areaSnap=>{
+    window.__shebaMateServiceAreas=areaSnap.docs.map(d=>({id:d.id,...d.data()}));
+    getDoc(doc(db,"settings","serviceCoverage")).then(coverageSnap=>{
+      const config={enabled:coverageSnap.exists()&&coverageSnap.data().enabled===true,areas:window.__shebaMateServiceAreas};
+      window.dispatchEvent(new CustomEvent("shebaMateLocationConfigLoaded",{detail:config}));
+    }).catch(error=>console.error("Service coverage refresh failed",error));
+  },error=>console.error("Service areas listener failed",error));
    onSnapshot(doc(db,"settings","tickerGlow"), (glowDoc) => { const ticker=document.querySelector(".ticker"); if(ticker) ticker.classList.toggle("rubyGlow", !glowDoc.exists() || glowDoc.data().enabled !== false); }, error => console.error("Ticker glow setting listener failed",error));
    onSnapshot(collection(db,"notifications"), (notificationSnapshot) => {
      const now = Date.now();
@@ -515,7 +498,7 @@ let locationConfig = {enabled:false,areas:[]};
 let selectedAreaId = "";
 try{selectedAreaId=localStorage.getItem("sm_preview_area_id")||"";}catch(error){}
 function isServiceAvailableInSelectedArea(service){
- if(!locationConfig.enabled)return true;
+ if(!locationConfig.enabled||!selectedAreaId)return true;
  const area=locationConfig.areas.find(item=>item.id===selectedAreaId&&item.enabled!==false);
  return !!(area&&Array.isArray(area.serviceIds)&&service.id&&area.serviceIds.includes(service.id));
 }
@@ -600,8 +583,8 @@ function renderCustomerLocationSelector(){
   return;
  }
  const query=search.value.trim();
- if(!query)message.textContent="Type your locality or PIN Code to see matching service areas.";
- else if(suggestions?.childElementCount)message.textContent="Choose your area from the suggestions.";
+ if(!query)message.textContent="You can browse all services now. Select your area before booking to check local availability.";
+ else if(suggestions?.childElementCount)message.textContent="Choose your area to filter services by local availability.";
  renderCustomerAreaSuggestions(areas,search.value);
  if(query&&!suggestions?.childElementCount)message.textContent="No matching service area is configured yet.";
 }
@@ -772,11 +755,9 @@ function startMotionBannerAutoSlide(){
 function renderServices(){
  const container=document.getElementById("services");
  const visible=getFilteredServices();
- if(locationConfig.enabled&&!selectedAreaId){
-  container.innerHTML='<p class="empty">📍 Please select your service area above to see available services.</p>';
- }else if(!visible.length){
-  container.innerHTML=locationConfig.enabled
-   ? '<p class="empty">No services are enabled for this area yet. Please contact ShebaMate support or choose another service area.</p>'
+ if(!visible.length){
+  container.innerHTML=locationConfig.enabled&&selectedAreaId
+   ? '<p class="empty">No services are enabled for this area yet. Please contact Sheba Mate support or choose another service area.</p>'
    : '<p class="empty">No services are available right now. Please check again soon.</p>';
  }else{
   container.innerHTML=visible.map(({service:s,index:i},position)=>{
@@ -968,7 +949,7 @@ function loadCustomerProfile(){
   if(profile.phone)document.getElementById("phone").value=profile.phone;
   if(profile.address)document.getElementById("address").value=profile.address;
  }catch(error){console.warn("Could not load saved customer details.",error);}
- updateShebaCartDockVisibility();
+
 }
 function saveCustomerProfile(){
  try{
@@ -978,137 +959,14 @@ function saveCustomerProfile(){
    address:document.getElementById("address").value.trim()
   }));
  }catch(error){console.warn("Could not save customer details on this device.",error);}
- updateShebaCartDockVisibility();
+
 }
 ["customer","phone","address"].forEach(id=>{
  const field=document.getElementById(id);
  field.addEventListener("input",()=>{saveCustomerProfile();});
  field.addEventListener("change",()=>{saveCustomerProfile();});
 });
-let smBookingDetailsStage=false;
-function hasCompleteBookingProfile(){
- // The first six booking fields are mandatory; the seventh (Additional Information) is optional.
- return ["customer","phone","serviceChoice","date","time","address"].every(id=>{
-  const field=document.getElementById(id);
-  return !!field&&!!String(field.value||"").trim();
- });
-}
-function updateShebaCartDockVisibility(){
- const dock=document.getElementById("smCartDock");
- const button=document.getElementById("smViewCart");
- if(!dock)return;
- const hasItems=typeof smCartCount==="function"&&smCartCount()>0;
- dock.style.display=hasItems?"block":"none";
- if(button){
-  const ready=!smBookingDetailsStage||hasCompleteBookingProfile();
-  button.disabled=!ready;
-  button.setAttribute("aria-disabled",String(!ready));
-  button.title=ready?"Open your cart":"Please complete the first six booking fields";
- }
-}
-["customer","phone","serviceChoice","date","time","address"].forEach(id=>{
- const field=document.getElementById(id);
- if(field){
-  field.addEventListener("input",updateShebaCartDockVisibility);
-  field.addEventListener("change",updateShebaCartDockVisibility);
- }
-});
-let smBookingSectionWasVisible=false;
-const smBookingSection=document.getElementById("booking");
-if(smBookingSection&&"IntersectionObserver" in window){
- const smBookingObserver=new IntersectionObserver(entries=>{
-  const entry=entries[0];
-  if(entry.isIntersecting){
-   smBookingSectionWasVisible=true;
-  }else if(smBookingSectionWasVisible){
-   // Once the booking form scrolls out of view, re-enable the cart button.
-   smBookingDetailsStage=false;
-   smBookingSectionWasVisible=false;
-   updateShebaCartDockVisibility();
-  }
- },{threshold:0.01});
- smBookingObserver.observe(smBookingSection);
-}
-
-/* ShebaMate Preview Cart: settings are shared with the Admin Panel through Firestore. */
-let smCart=[];
 loadCustomerProfile();
-let smCartConfig={quantityControl:true,maxQuantity:5,minimumOrder:200};
-function smCartTotal(){return smCart.reduce((sum,item)=>sum+(Number(item.price)||0)*(Number(item.quantity)||0),0)}
-function smCartCount(){return smCart.reduce((sum,item)=>sum+(Number(item.quantity)||0),0)}
-function smCartKey(serviceIndex){return String(serviceIndex)}
-function renderShebaCart(){
- const count=smCartCount(),total=smCartTotal();
- updateShebaCartDockVisibility();
- const view=document.getElementById("smViewCart");
- if(view)view.textContent="View Cart · "+count+" Items";
- const rows=document.getElementById("smCartRows");
- if(rows){
-  rows.innerHTML=smCart.length?smCart.map((item,index)=>'<div class="smCartRow"><div><strong>'+escapeHTML(item.name)+'</strong><small>'+escapeHTML(item.optionName||"Standard")+' · ₹'+item.price+' each</small></div><div class="smQty">'+(item.quantityControl?'<button type="button" onclick="window.changeShebaCartQty('+index+',-1)" aria-label="Decrease">−</button>':'')+'<b>'+item.quantity+'</b>'+(item.quantityControl?'<button type="button" onclick="window.changeShebaCartQty('+index+',1)" aria-label="Increase">＋</button>':'')+'<button type="button" onclick="window.removeShebaCartItem('+index+')" aria-label="Remove service" title="Remove service">×</button></div></div>').join(""):'<p style="color:#68778e;text-align:center;padding:24px 0">Your cart is empty. Add a service to continue.</p>';
- }
- const totalEl=document.getElementById("smCartTotal");
- if(totalEl)totalEl.innerHTML='<span>Total</span><span>₹'+total+'</span>';
- const notice=document.getElementById("smCartNotice");
- const min=Math.max(0,Number(smCartConfig.minimumOrder)||0);
- if(notice){notice.style.display="none";notice.textContent="";}
- const place=document.getElementById("smPlaceOrder");
- if(place){place.disabled=!count;place.style.opacity=place.disabled?".5":"1";place.style.cursor=place.disabled?"not-allowed":"pointer"}
-}
-function openShebaCart(){document.getElementById("smCartModal").classList.add("open");renderShebaCart();document.body.style.overflow="hidden"}
-function closeShebaCart(){document.getElementById("smCartModal").classList.remove("open");document.body.style.overflow=""}
-function addCurrentServiceToCart(){
- const service=services[currentDetailServiceIndex];if(!service)return;
- if(!isServiceAvailableInSelectedArea(service)){alert("This service is not available in your selected area.");return;}
- const option=currentDetailOptionIndex>=0?(service.options||[])[currentDetailOptionIndex]:null;
- const price=Number(option?option.price:service.price)||0;
- const quantityControl=service.quantityControl===true;
- const maxQuantity=Math.max(1,Math.min(99,Number(service.maxQuantity)||5));
- const sameServiceItems=smCart.filter(item=>item.serviceIndex===currentDetailServiceIndex);
- const sameServiceCount=sameServiceItems.reduce((sum,item)=>sum+item.quantity,0);
- const index=smCart.findIndex(item=>item.serviceIndex===currentDetailServiceIndex&&item.optionIndex===currentDetailOptionIndex);
- if(!quantityControl&&sameServiceItems.length){alert("This service can only be added once.");return;}
- if(quantityControl&&sameServiceCount>=maxQuantity){alert("Maximum quantity for this service is "+maxQuantity+".");return;}
- if(index>=0){smCart[index].quantity++;}
- else{smCart.push({serviceIndex:currentDetailServiceIndex,optionIndex:currentDetailOptionIndex,name:service.name,optionName:option?.name||"Standard",price,quantity:1,quantityControl,maxQuantity});}
- renderShebaCart();
-}
-function changeShebaCartQty(index,delta){
- if(!smCart[index]?.quantityControl)return;
- const next=smCart[index].quantity+delta;
- const serviceIndex=smCart[index].serviceIndex;
- const serviceCount=smCart.filter(item=>item.serviceIndex===serviceIndex).reduce((sum,item)=>sum+item.quantity,0);
- if(next<1){smCart.splice(index,1)}
- else if(delta>0&&serviceCount>=Math.max(1,Number(smCart[index].maxQuantity)||5)){return}
- else smCart[index].quantity=next;
- renderShebaCart();
-}
-function removeShebaCartItem(index){if(index<0||index>=smCart.length)return;smCart.splice(index,1);renderShebaCart();}
-function proceedShebaCartOrder(){
- const total=smCartTotal(),min=Math.max(0,Number(smCartConfig.minimumOrder)||0);
- if(!smCart.length){renderShebaCart();return}
- if(total<min){
-  renderShebaCart();
-  const notice=document.getElementById("smCartNotice");
-  if(notice){notice.style.display="block";notice.textContent="⚠️ Minimum order amount is ₹"+min+". Add services worth ₹"+(min-total)+" more to place your order."}
-  return;
- }
- const summary=smCart.map(item=>item.name+(item.optionName!=="Standard"?" - "+item.optionName:"")+" × "+item.quantity+" (₹"+(item.price*item.quantity)+")").join("; ");
- const choice=document.getElementById("serviceChoice");
- choice.innerHTML='<option value="'+escapeHTML(summary)+'">'+escapeHTML(summary)+'</option>';
- choice.value=summary;
- updateShebaCartDockVisibility();
- window.smPendingCartOrder={items:smCart.map(item=>({...item})),totalPrice:total,itemCount:smCartCount()};
- smBookingDetailsStage=true;
- updateShebaCartDockVisibility();
- closeShebaCart();
- document.getElementById("booking").scrollIntoView({behavior:"smooth",block:"start"});
- document.getElementById("bookingMessage").textContent="Your cart is ready. Complete your details to place the order.";
-}
-window.openShebaCart=openShebaCart;window.closeShebaCart=closeShebaCart;
-window.addCurrentServiceToCart=addCurrentServiceToCart;
-window.changeShebaCartQty=changeShebaCartQty;window.removeShebaCartItem=removeShebaCartItem;window.proceedShebaCartOrder=proceedShebaCartOrder;
-window.addEventListener("shebaMateCartConfigLoaded",event=>{smCartConfig={...smCartConfig,...(event.detail||{})};renderShebaCart()});
-renderShebaCart();
 
 document.getElementById("bookingForm").addEventListener("submit", async function(e){
 e.preventDefault();
@@ -1162,9 +1020,9 @@ try{
    console.warn("Booking saved to Firebase, but local order history could not be cached.",cacheError);
  }
  this.reset();
- smBookingDetailsStage=false;
+
  loadCustomerProfile();
- updateShebaCartDockVisibility();
+
 }catch(error){
  console.error("Booking submission failed",error);
  const reason=error?.code || error?.message || String(error) || "Unknown error";
