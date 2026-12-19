@@ -329,14 +329,17 @@ try {
   const auth = getAuth(app);
   window.shebaMateFirebase = { app, db, auth, addDoc, collection, serverTimestamp, doc, getDoc };
   onAuthStateChanged(auth,user=>{window.shebaMateUser=user||null;});
-  let previewLocationConfig={enabled:false,areas:[]};
-  try{previewLocationConfig=JSON.parse(localStorage.getItem("sm_preview_location_config")||"{\"enabled\":false,\"areas\":[]}");}catch(error){}
-  window.dispatchEvent(new CustomEvent("shebaMateLocationConfigLoaded",{detail:previewLocationConfig}));
-  window.addEventListener("storage",event=>{
-    if(event.key!=="sm_preview_location_config")return;
-    try{window.dispatchEvent(new CustomEvent("shebaMateLocationConfigLoaded",{detail:JSON.parse(event.newValue||"{\"enabled\":false,\"areas\":[]}")}));}catch(error){}
-  });
-   onSnapshot(doc(db,"settings","cartConfigPreview"), snap=>{window.dispatchEvent(new CustomEvent("shebaMateCartConfigLoaded",{detail:snap.exists()?snap.data():{}}));},error=>console.error("Cart settings listener failed",error));
+  onSnapshot(doc(db,"settings","serviceCoverage"),coverageSnap=>{
+    const config={enabled:coverageSnap.exists()&&coverageSnap.data().enabled===true,areas:window.__shebaMateServiceAreas||[]};
+    window.dispatchEvent(new CustomEvent("shebaMateLocationConfigLoaded",{detail:config}));
+  },error=>console.error("Service coverage listener failed",error));
+  onSnapshot(collection(db,"serviceAreas"),areaSnap=>{
+    window.__shebaMateServiceAreas=areaSnap.docs.map(d=>({id:d.id,...d.data()}));
+    getDoc(doc(db,"settings","serviceCoverage")).then(coverageSnap=>{
+      const config={enabled:coverageSnap.exists()&&coverageSnap.data().enabled===true,areas:window.__shebaMateServiceAreas};
+      window.dispatchEvent(new CustomEvent("shebaMateLocationConfigLoaded",{detail:config}));
+    }).catch(error=>console.error("Service coverage refresh failed",error));
+  },error=>console.error("Service areas listener failed",error));
    onSnapshot(doc(db,"settings","tickerGlow"), (glowDoc) => { const ticker=document.querySelector(".ticker"); if(ticker) ticker.classList.toggle("rubyGlow", !glowDoc.exists() || glowDoc.data().enabled !== false); }, error => console.error("Ticker glow setting listener failed",error));
    onSnapshot(collection(db,"notifications"), (notificationSnapshot) => {
      const now = Date.now();
@@ -515,7 +518,7 @@ let locationConfig = {enabled:false,areas:[]};
 let selectedAreaId = "";
 try{selectedAreaId=localStorage.getItem("sm_preview_area_id")||"";}catch(error){}
 function isServiceAvailableInSelectedArea(service){
- if(!locationConfig.enabled)return true;
+ if(!locationConfig.enabled||!selectedAreaId)return true;
  const area=locationConfig.areas.find(item=>item.id===selectedAreaId&&item.enabled!==false);
  return !!(area&&Array.isArray(area.serviceIds)&&service.id&&area.serviceIds.includes(service.id));
 }
