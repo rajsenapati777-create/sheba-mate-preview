@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>ShebaMate Premium</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6ff;color:#172747;font-family:Arial,sans-serif}
-header{background:linear-gradient(120deg,#062d83,#0878ed);color:white;text-align:center;padding:17px;position:relative}
-header h1{margin:0;font-size:29px;letter-spacing:.5px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:9px}.brandSheba{color:#ffffff}.brandMate{color:#ffb347}
-header small{letter-spacing:2px}
+header{background:linear-gradient(120deg,#062d83,#0878ed);color:white;text-align:center;padding:6px 17px;min-height:62px;position:relative;display:flex;align-items:center;justify-content:center}.headerBrandLockup{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}.headerLogoCrop{width:58px;height:46px;flex:0 0 58px;overflow:hidden;position:relative;display:block}.headerLogoImage{display:block;width:72px;height:72px;max-width:none;object-fit:cover;object-position:center top;margin:-7px 0 0 -7px;border-radius:0}.headerBrandName{font-size:clamp(20px,5.6vw,25px);font-weight:900;letter-spacing:.1px;line-height:1;white-space:nowrap}.brandSheba{color:#000000}.brandMate{color:#e32626}header small{letter-spacing:2px}
 main{max-width:1000px;margin:auto;padding:13px}
 h2{color:#0745a9;font-size:21px;margin:23px 0 12px}
 .banner{height:190px;border-radius:18px;overflow:hidden;position:relative;background:linear-gradient(120deg,#dceaff,#fff);box-shadow:0 5px 15px #c8d5eb}
@@ -18,9 +19,18 @@ h2{color:#0745a9;font-size:21px;margin:23px 0 12px}
 .dots{text-align:center;padding:8px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:10px;background:#b7c5dd;margin:3px}
 .dot.active{width:22px;background:#0756ce}
-.ticker{background:#ffe600;color:#171717;padding:13px 0;overflow:hidden;white-space:nowrap;border-radius:9px;font-weight:900;margin:10px 0}
-.ticker.rubyGlow{box-shadow:0 0 0 2px #e91e63,0 0 12px 4px #e91e63,0 0 22px 7px #ff8ab6;animation:tickerRubyPulse 1.8s ease-in-out infinite alternate}@keyframes tickerRubyPulse{from{filter:brightness(1);box-shadow:0 0 0 1px #c2185b,0 0 8px 2px #e91e63}to{filter:brightness(1.08);box-shadow:0 0 0 2px #f06292,0 0 16px 5px #ec407a,0 0 24px 8px #ff9fbd}}
-.ticker span{display:inline-block;padding-left:100%;animation:move 18s linear infinite}
+.ticker{background:#ffe600;color:#171717;padding:13px 0;overflow:hidden;white-space:nowrap;border-radius:9px;font-weight:900;margin:10px 0;transition:box-shadow .35s ease,border-color .35s ease;border:1px solid transparent}.ticker.rubyGlow{border:1px solid #e9a8c1;box-shadow:0 0 0 1px #ffe2ed,0 0 5px 2px #f4b5ce,0 0 10px 3px #e8a9c477;position:relative;z-index:2}
+.ticker{position:relative;isolation:isolate}
+.tickerFestiveLights{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;background:none}
+.tickerFestiveLights:before,.tickerFestiveLights:after{content:"";position:absolute;left:0;right:0;height:9px;background:radial-gradient(circle at 4px 4px,#fff 0 2px,#ff4b91 2.5px 3px,transparent 3.8px) 0 0/28px 9px repeat-x;filter:drop-shadow(0 0 4px #ff2f83);animation:chuniBlink .85s steps(2,end) infinite alternate}
+.tickerFestiveLights:before{top:0}
+.tickerFestiveLights:after{bottom:0;animation-delay:-.42s}
+.tickerFestiveFlowers{position:absolute;z-index:4;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 5px;pointer-events:none}
+.tickerFestiveFlowers i{font-style:normal;font-size:22px;display:inline-block;transform-origin:50% 80%;filter:drop-shadow(0 0 5px #ff4b91);animation:flowerSway 2.2s ease-in-out infinite alternate}
+.tickerFestiveFlowers i:nth-child(2){animation-delay:-1.1s}
+@keyframes chuniBlink{from{opacity:.35;filter:brightness(.8) drop-shadow(0 0 2px #ff2f83)}to{opacity:1;filter:brightness(1.8) drop-shadow(0 0 7px #ff2f83)}}
+@keyframes flowerSway{from{transform:rotate(-12deg) translateY(1px)}to{transform:rotate(12deg) translateY(-2px)}}
+.ticker #tickerText{display:inline-block;padding-left:100%;animation:tickerMove 18s linear infinite;will-change:transform}@keyframes tickerMove{to{transform:translateX(-100%)}}
 @keyframes move{to{transform:translateX(-100%)}}
 .categories{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.categoryBanner{margin:14px 0;border-radius:16px;overflow:hidden;box-shadow:0 5px 16px #b9c9df;min-height:95px;height:95px;display:flex;align-items:stretch;background:linear-gradient(115deg,#102d59,#0757a8 58%,#e87524)}.categoryBanner[hidden]{display:none}.categoryBanner img{display:block;flex:0 0 42%;width:42%;height:95px;object-fit:cover}.categoryBannerCopy{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:8px 10px;text-align:center;color:#fff;position:relative;overflow:hidden}.categoryBannerText{display:block;font-size:clamp(13px,3.8vw,17px);line-height:1.25;font-weight:900;letter-spacing:.1px;text-shadow:0 2px 8px #001b42a8;animation:categoryTextIn .65s ease both}.categoryBannerText::after{content:"";display:block;width:30px;height:3px;border-radius:5px;background:#ffd166;margin:7px auto 0;box-shadow:0 0 10px #ffd166aa}@keyframes categoryTextIn{from{opacity:0;transform:translateY(10px);filter:brightness(1.8)}to{opacity:1;transform:translateY(0);filter:brightness(1)}}
 .categoryBanner{position:relative;isolation:isolate}
@@ -41,7 +51,52 @@ h2{color:#0745a9;font-size:21px;margin:23px 0 12px}
 .services{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .card{background:white;border-radius:17px;overflow:hidden;box-shadow:0 4px 12px #d0d9e9}
 .card{cursor:pointer;transition:transform .15s ease}.card:active{transform:scale(.985)}
-.serviceDetail{position:fixed;inset:0;z-index:10000;background:#f3f6ff;display:none;overflow:auto;padding:18px}.serviceDetail.open{display:block}.serviceDetailInner{max-width:620px;margin:0 auto;background:white;border-radius:18px;overflow:hidden;box-shadow:0 5px 22px #17274725}.serviceDetailImage{height:240px;background:#e8effb;display:flex;align-items:center;justify-content:center;font-size:72px;position:relative;overflow:hidden}.serviceDetailImage img{width:100%;height:100%;object-fit:cover}.detailSlideDots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px}.detailSlideDot{width:7px;height:7px;border-radius:50%;background:#ffffff88;border:1px solid #fff}.detailSlideDot.active{width:19px;border-radius:9px;background:#fff}.serviceInfoPanels{display:grid;gap:10px;margin:16px 0}.serviceInfoPanel{background:#f7f9fd;border:1px solid #e1e8f2;border-radius:12px;padding:12px}.serviceInfoPanel h3{margin:0 0 9px;font-size:15px;color:#173b70}.serviceInfoLine{display:flex;gap:9px;align-items:flex-start;padding:5px 0;font-size:14px;line-height:1.4;color:#40516b}.serviceInfoIcon{font-weight:900;flex:none}.serviceInfoIcon.covered{color:#16834a}.serviceInfoIcon.not-covered{color:#c0392b}.serviceDetailBody{padding:18px}.serviceDetailBody h2{margin:0 0 12px}.serviceDetailClose{display:block;margin:0 0 12px auto;background:#172b50;color:white;border:0;border-radius:20px;padding:10px 16px}
+/* Premium service cards only; category styles remain untouched */
+.serviceCardPremium{border:1px solid #edf0f5;border-radius:18px;box-shadow:0 7px 18px #17274712}
+.serviceCardPremium .servicePic{height:116px;position:relative;background:linear-gradient(135deg,#fff1df,#f5f6f8);color:#e87516}
+.serviceCardPremium .servicePic img{display:block}
+.serviceCardTag{position:absolute;left:9px;top:9px;padding:4px 8px;border-radius:20px;background:#111827d9;color:#fff;font-size:9px;font-weight:800;letter-spacing:1px}
+.serviceCardPremium .info{padding:11px 12px 12px}
+.serviceCardPremium .info h3{font-size:15px;line-height:1.3;min-height:38px;margin:0 0 8px;color:#172033}
+.serviceCardBottom{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.serviceStarting{font-size:10px;color:#778196;width:100%}
+.serviceCardPremium .price{background:transparent;color:#111827;padding:0;font-size:17px}
+.serviceCardArrow{margin-left:auto;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#fff0df;color:#e87516;font-size:17px;font-weight:900}
+.serviceDetail{position:fixed;inset:0;z-index:10000;background:#f4f1ec;display:none;overflow:auto;padding:0 0 18px;overscroll-behavior:contain}
+.serviceDetail.open{display:block}
+.serviceDetailInner{max-width:620px;min-height:100%;margin:0 auto;background:#fff;overflow:hidden;box-shadow:0 8px 32px #17171718;display:flex;flex-direction:column}
+.serviceDetailBody{padding:0 0 12px;flex:1}
+.serviceDetailClose{position:fixed;top:14px;right:max(14px,calc((100vw - 590px)/2));z-index:2;background:#171717e8;color:#fff;border:1px solid #ffffff55;border-radius:50px;padding:10px 15px;font-size:12px;font-weight:800;box-shadow:0 4px 14px #0003}
+.serviceDetailHero{height:285px;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff0dd,#e9edf2);font-size:70px;color:#d96b16;overflow:hidden}
+.serviceDetailHero img{width:100%;height:100%;object-fit:cover;display:block}@keyframes detailPhotoMotion{0%{opacity:.35;transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}.serviceDetailHero img.detail-photo-transition{animation:detailPhotoMotion .95s cubic-bezier(.2,.7,.2,1) both;will-change:opacity,transform}.serviceDetailHero .detailSlideDots{position:absolute;bottom:13px;left:0;right:0;display:flex;justify-content:center;gap:7px}.serviceDetailHero .detailSlideDot{width:7px;height:7px;border-radius:20px;background:#ffffff88;box-shadow:0 1px 5px #0005}.serviceDetailHero .detailSlideDot.active{width:20px;background:#fff}.serviceInfoPanels{padding:0 18px 18px}.serviceInfoPanel{padding:18px 0;border-top:8px solid #f5f5f5}.serviceInfoPanel h3{font-size:20px;color:#171717;margin:0 0 16px;font-weight:900}.serviceInfoLine{display:flex;align-items:flex-start;gap:13px;margin:0 0 15px;color:#555;font-size:15px;line-height:1.45}.serviceInfoIcon{flex:none;font-size:23px;line-height:1}.serviceInfoIcon.covered{color:#16815f}.serviceInfoIcon.not-covered{color:#b23a2b}
+.serviceDetailMain{padding:20px 18px 16px}
+.serviceDetailEyebrow{display:inline-flex;align-items:center;font-size:10px;letter-spacing:1.3px;font-weight:900;color:#c45a0b;text-transform:uppercase;margin:0 0 8px;padding:6px 10px;background:#fff1e3;border-radius:30px}
+.serviceDetailMain h2{font-size:26px;line-height:1.18;color:#171717;margin:0 0 9px;font-weight:900}
+.servicePriceIntro{font-size:12px;color:#777;margin-bottom:20px}
+.servicePriceIntro strong{font-size:21px;color:#171717;margin-left:6px;font-weight:900}
+.servicePricingType{font-size:11px;color:#8a8178;font-weight:700;margin-left:5px}
+.serviceOptionHeading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:17px 0 11px;font-weight:900;color:#202020;font-size:14px}
+.serviceOptionHeading small{font-size:10px;font-weight:600;color:#93877d;text-align:right}
+.serviceOptionGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.serviceOptionCard{position:relative;border:1.5px solid #e9e2da;border-radius:15px;padding:13px 9px;background:linear-gradient(160deg,#fff 0%,#faf8f5 100%);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#202020;min-height:82px;box-shadow:0 4px 12px #21170b0a;transition:border-color .18s,background .18s,transform .18s}
+.serviceOptionCard span{font-size:11px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.serviceOptionCard strong{font-size:18px;color:#171717;font-weight:900}
+.serviceOptionCard.selected{border-color:#e87516;background:linear-gradient(160deg,#fff8ef,#ffecd9);box-shadow:0 0 0 2px #e8751620,0 7px 16px #e8751618;transform:translateY(-2px)}
+.serviceOptionCard.selected strong{color:#c85a0b}
+.serviceOptionNative{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.serviceDetailDescription{margin:23px 18px 0;border-top:1px solid #eee8e1;padding:15px 0 0;box-sizing:border-box;max-width:100%;min-width:0}
+.serviceDetailDescription details summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900;color:#29231e;cursor:pointer}
+.serviceDetailDescription details summary::-webkit-details-marker{display:none}
+.serviceDetailDescription details summary span{color:#df6c13;font-size:20px;transition:transform .2s}
+.serviceDetailDescription details[open] summary span{transform:rotate(45deg)}
+.serviceDetailDescription p{font-size:13px;line-height:1.65;color:#756d66;margin:12px 0 3px}
+.serviceDetailFooter{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #eee8e1;box-shadow:0 -7px 22px #20160d12}
+.serviceSelectedPrice{min-width:104px;display:flex;flex-direction:column;gap:3px}
+.serviceSelectedPrice small{font-size:10px;color:#8a8178;font-weight:700}
+.serviceSelectedPrice strong{font-size:21px;color:#171717;font-weight:900}
+.serviceDetailFooter .primary{flex:1;width:auto;background:linear-gradient(100deg,#d95f0b,#f28a24);border-radius:13px;padding:15px;font-size:14px;font-weight:900;box-shadow:0 6px 14px #df6b1933}
+.serviceDetailFooter .primary span{margin-left:8px}
+@media(max-width:380px){.serviceDetailHero{height:250px}.serviceOptionGrid{gap:7px}.serviceOptionCard{padding:11px 6px;min-height:76px}.serviceOptionCard span{font-size:10px}.serviceOptionCard strong{font-size:16px}}
 .servicePic{height:125px;background:#e8effb;display:flex;align-items:center;justify-content:center;font-size:53px}
 .servicePic img{width:100%;height:100%;object-fit:cover}
 .info{padding:11px}
@@ -49,13 +104,43 @@ h2{color:#0745a9;font-size:21px;margin:23px 0 12px}
 .description{font-size:13px;line-height:1.45;color:#52627c;min-height:38px;margin:0 0 10px}
 .price{background:#fff0a0;border-radius:20px;padding:7px 10px;font-weight:bold}
 .add{float:right;border:0;background:#0757ce;color:white;border-radius:50%;width:34px;height:34px;font-size:22px}
-.promoPosterSection{grid-column:1/-1;width:min(100%,600px);margin:12px auto 8px;overflow:hidden}.promoPosterHeading{margin:0 0 12px;color:#0745a9;font-size:20px;font-weight:900}.promoPosterHint{margin:-5px 0 13px;color:#71809a;font-size:12px}.promoPosterViewport{width:100%;padding:0 8%;box-sizing:border-box;overflow-x:auto;display:flex;scroll-snap-type:x mandatory;scroll-padding-inline:8%;scroll-behavior:smooth;gap:12px;border-radius:22px;scrollbar-width:none}.promoPosterViewport::-webkit-scrollbar{display:none}.promoPosterSlide{flex:0 0 84%;min-width:84%;scroll-snap-align:center;display:flex;justify-content:center}.promoPosterButton{position:relative;display:block;width:min(100%,430px);height:min(125vw,540px);min-height:390px;max-height:540px;padding:0;border:0;border-radius:22px;overflow:hidden;text-align:left;color:#fff;background:linear-gradient(145deg,#092b63,#0878c9 55%,#f18a2b);box-shadow:0 12px 28px #102b502b}.promoPosterPhoto,.promoPosterFallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.promoPosterFallback{display:grid;place-items:center;font-size:112px;background:linear-gradient(145deg,#082b63,#0878c9 58%,#e87524)}.promoPosterShade{position:absolute;inset:0;background:linear-gradient(180deg,#071a3510 15%,#071a3555 48%,#06162fee 100%)}.promoPosterCopy{position:absolute;inset:auto 0 0;padding:28px 24px 30px}.promoPosterEyebrow{display:inline-block;padding:7px 12px;border:1px solid #ffffff88;border-radius:30px;background:#ffffff20;font-size:10px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase}.promoPosterCopy h3{margin:15px 0 8px;color:#fff;font-size:clamp(28px,7vw,40px);line-height:1.05;font-weight:900}.promoPosterCopy p{margin:0 0 19px;color:#fff;font-size:14px;line-height:1.45;font-weight:600;max-width:290px}.promoPosterCta{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:30px;background:#fff;color:#102d59;font-size:13px;font-weight:900}.promoPosterDots{display:flex;justify-content:center;gap:8px;padding:13px 0 2px}.promoPosterDot{width:8px;height:8px;padding:0;border:0;border-radius:20px;background:#bdc9d9}.promoPosterDot.active{width:24px;background:#0757ce}@media(min-width:650px){.promoPosterButton{height:540px}}
-.notificationBell{position:absolute;right:14px;top:12px;border:1px solid #ffffff70;background:#ffffff20;color:#fff;border-radius:24px;padding:8px 11px;font-size:18px;cursor:pointer}.notificationBell .notificationCount{display:none;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:#ffcf33;color:#15223b;font-size:10px;font-weight:900;vertical-align:top}.notificationInbox{position:fixed;inset:0;z-index:20000;background:#0008;display:none;align-items:flex-end;justify-content:center;padding:12px}.notificationInbox.open{display:flex}.notificationPanel{width:100%;max-width:560px;max-height:82vh;overflow:auto;background:#fff;border-radius:20px 20px 14px 14px;padding:18px;box-shadow:0 12px 40px #0004}.notificationPanelHead{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-18px;background:#fff;padding:4px 0 12px;z-index:1}.notificationPanelHead h2{margin:0;color:#123d80}.notificationClose{border:0;border-radius:30px;padding:8px 12px;background:#edf2fa;color:#1b3154;font-weight:800}.notificationCard{border:1px solid #e4eaf3;border-radius:14px;padding:12px;margin:10px 0;background:#fbfcff}.notificationCard.unread{border-color:#82aef0;background:#f2f7ff}.notificationCard img{width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:9px}.notificationCard h3{margin:0 0 6px;color:#183b70;font-size:16px}.notificationCard p{margin:0;color:#526078;font-size:14px;line-height:1.45;white-space:pre-wrap}.notificationCard small{display:block;margin-top:8px;color:#8792a4}
 .ad{margin-top:23px;border-radius:17px;overflow:hidden;background:linear-gradient(110deg,#ffdc00,#0753bd);color:white;text-align:center;font-size:22px;font-weight:900;min-height:115px;display:flex;align-items:center;justify-content:center}
-.motionBannerSection{width:100%;margin:12px auto 10px;overflow:hidden}.motionBannerHeading{margin:0 0 10px;color:#173b70;font-size:19px;font-weight:900}.motionBannerViewport{display:flex;gap:11px;overflow-x:auto;padding:2px 7% 9px;scroll-snap-type:x mandatory;scroll-padding-inline:7%;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}.motionBannerViewport::-webkit-scrollbar{display:none}.motionBannerSlide{position:relative;flex:0 0 86%;min-width:86%;height:148px;overflow:hidden;border-radius:17px;scroll-snap-align:center;background:linear-gradient(115deg,#08285d,#0876bd 62%,#e9782b);box-shadow:0 7px 18px #102b5022}.motionBannerSlide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.motionBannerLink{position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:0;background:transparent;cursor:pointer}.motionBannerSlide:before{content:"";position:absolute;z-index:1;inset:-70% -30%;background:linear-gradient(110deg,transparent 42%,#ffffff48 50%,transparent 58%);transform:translateX(-65%) rotate(10deg);animation:motionBannerShine 5s ease-in-out infinite;pointer-events:none}.motionBannerSlide:after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#061c45a8,transparent 78%);pointer-events:none}@keyframes motionBannerShine{0%,30%{transform:translateX(-70%) rotate(10deg)}75%,100%{transform:translateX(70%) rotate(10deg)}}@media(prefers-reduced-motion:reduce){.motionBannerSlide:before{animation:none}}.ad img{width:100%;max-height:190px;object-fit:cover;display:block}
+.promoPosterSection{grid-column:1/-1;width:min(100%,600px);margin:12px auto 8px;padding:0;overflow:hidden}
+.promoPosterHeading{margin:0 0 12px;color:#0745a9;font-size:20px;font-weight:900}
+.promoPosterHint{margin:-5px 0 13px;color:#71809a;font-size:12px}
+.promoPosterViewport{width:100%;padding:0 8%;box-sizing:border-box;overflow-x:auto;display:flex;scroll-snap-type:x mandatory;scroll-padding-inline:8%;scroll-behavior:smooth;overscroll-behavior-x:contain;gap:12px;border-radius:22px;scrollbar-width:none}
+.promoPosterViewport::-webkit-scrollbar{display:none}
+.promoPosterSlide{flex:0 0 84%;min-width:84%;scroll-snap-align:center;display:flex;justify-content:center}
+.promoPosterButton{position:relative;display:block;width:min(100%,430px);height:min(125vw,540px);min-height:390px;max-height:540px;padding:0;border:0;border-radius:22px;overflow:hidden;text-align:left;color:#fff;background:linear-gradient(145deg,#092b63,#0878c9 55%,#f18a2b);box-shadow:0 12px 28px #102b502b}
+.promoPosterPhoto,.promoPosterFallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.promoPosterFallback{display:grid;place-items:center;font-size:112px;background:radial-gradient(circle at 75% 22%,#ffffff40,transparent 30%),linear-gradient(145deg,#082b63,#0878c9 58%,#e87524)}
+.promoPosterShade{position:absolute;inset:0;background:linear-gradient(180deg,#071a3510 15%,#071a3555 48%,#06162fee 100%)}
+.promoPosterCopy{position:absolute;inset:auto 0 0;padding:28px 24px 30px}
+.promoPosterEyebrow{display:inline-block;padding:7px 12px;border:1px solid #ffffff88;border-radius:30px;background:#ffffff20;font-size:10px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase}
+.promoPosterCopy h3{margin:15px 0 8px;color:#fff;font-size:clamp(28px,7vw,40px);line-height:1.05;font-weight:900;text-shadow:0 3px 12px #0007}
+.promoPosterCopy p{margin:0 0 19px;color:#fff;font-size:14px;line-height:1.45;font-weight:600;max-width:290px}
+.promoPosterCta{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:30px;background:#fff;color:#102d59;font-size:13px;font-weight:900;box-shadow:0 5px 16px #0003}
+.promoPosterDots{display:flex;justify-content:center;gap:8px;padding:13px 0 2px}
+.promoPosterDot{width:8px;height:8px;padding:0;border:0;border-radius:20px;background:#bdc9d9;transition:all .2s}
+.promoPosterDot.active{width:24px;background:#0757ce}
+@media(min-width:650px){.promoPosterButton{height:540px}}
+.motionBannerSection{grid-column:1/-1;width:100%;margin:12px auto 10px;overflow:hidden}
+.motionBannerViewport{display:flex;gap:11px;overflow-x:auto;padding:2px 7% 9px;scroll-snap-type:x mandatory;scroll-padding-inline:7%;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.motionBannerViewport::-webkit-scrollbar{display:none}
+.motionBannerSlide{position:relative;flex:0 0 86%;min-width:86%;height:148px;overflow:hidden;border-radius:17px;scroll-snap-align:center;background:linear-gradient(115deg,#08285d,#0876bd 62%,#e9782b);box-shadow:0 7px 18px #102b5022}
+.motionBannerSlide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.motionBannerLink{position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;cursor:pointer}.motionBannerLink:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.motionBannerSlide:before{content:"";position:absolute;z-index:1;inset:-70% -30%;background:linear-gradient(110deg,transparent 42%,#ffffff48 50%,transparent 58%);transform:translateX(-65%) rotate(10deg);animation:motionBannerShine 5s ease-in-out infinite;pointer-events:none}
+.motionBannerSlide:after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#061c45a8,transparent 78%);pointer-events:none}
+.motionBannerText{position:absolute;z-index:2;left:17px;right:17px;top:50%;transform:translateY(-50%);color:#fff;font-size:clamp(17px,4.8vw,23px);line-height:1.13;font-weight:900;text-shadow:0 2px 9px #00132e99}
+.motionBannerSlide:nth-child(even){background:linear-gradient(115deg,#07505a,#0d9b8e 65%,#b4d65a)}
+@keyframes motionBannerShine{0%,30%{transform:translateX(-70%) rotate(10deg)}75%,100%{transform:translateX(70%) rotate(10deg)}}
+@media(prefers-reduced-motion:reduce){.motionBannerSlide:before{animation:none}}
+
+.ad img{width:100%;max-height:190px;object-fit:cover;display:block}
 .appAd{margin:20px 0;background:linear-gradient(120deg,#062d83,#0878ed);color:white;padding:22px 12px;border-radius:18px;text-align:center}
 .appAd img{width:100%;max-height:170px;object-fit:cover;border-radius:12px}
-.appAd h2{color:white;margin:7px}
+.appAd h2{color:white;margin:7px}.appAd h2 .brandSheba{color:#000000;text-shadow:0 1px 2px #ffffffaa}.appAd h2 .brandMate{color:#e32626;text-shadow:0 1px 2px #ffffffaa}
 .booking,.orders{background:white;padding:16px;border-radius:17px;margin-top:20px;box-shadow:0 3px 12px #d0d9e9}
 input,textarea,select{width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:10px;margin:6px 0 12px;font-size:15px}
 .dateTimeWrap{position:relative;width:100%}.dateTimeWrap input{display:block;width:100%;box-sizing:border-box}.dateTimePlaceholder{position:absolute;left:24px;top:calc(50% - 3px);transform:translateY(-50%);color:#777;font-size:15px;pointer-events:none}.dateTimeWrap.has-value .dateTimePlaceholder{display:none}
@@ -65,6 +150,7 @@ button{cursor:pointer}
 .nav{position:sticky;bottom:0;background:white;display:flex;justify-content:space-around;padding:12px 2px;box-shadow:0 -3px 12px #cbd5e6;z-index:4}
 .nav span{text-align:center;font-size:12px;color:#16458d;font-weight:bold;cursor:pointer}
 .orderCard{border:1px solid #d6dfed;border-radius:12px;padding:12px;margin:10px 0}
+.orderSummaryGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}.orderSummaryGrid.orderStatusSummary{grid-template-columns:repeat(3,minmax(0,1fr))}.orderSummaryItem{background:#f3f6ff;border:1px solid #dce5f3;border-radius:12px;padding:10px 7px;text-align:center}.orderSummaryItem strong{display:block;font-size:21px;color:#0745a9}.orderSummaryItem span{display:block;font-size:10px;color:#52627c;font-weight:700;margin-top:4px}.orderStatusBadge{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff0a0;color:#594500;font-size:12px;font-weight:800;margin:5px 0}.orderStatusBadge.accepted{background:#e5f0ff;color:#0755a8}.orderStatusBadge.in-progress{background:#f0e8ff;color:#6534a5}.orderStatusBadge.completed{background:#e4f8eb;color:#147343}.orderStatusBadge.cancelled{background:#ffe8e8;color:#a42b2b}
 .status{display:inline-block;background:#fff0a0;padding:5px 9px;border-radius:15px;font-size:12px;font-weight:bold;margin-top:7px}
 .note{font-size:12px;color:#68778e;line-height:1.45}
 .bookingSuccessBox{margin:14px 0;padding:14px;border:1px solid #a8dfbf;border-left:5px solid #159653;border-radius:12px;background:#effbf3;color:#174d31}.bookingSuccessTitle{margin:0 0 10px;color:#087a43;font-size:17px;font-weight:800;line-height:1.4}.bookingSuccessId{display:block;margin:8px 0 12px;padding:11px 12px;border-radius:9px;background:#eaf2ff;border:1px solid #b9d2ff;color:#064bb5;font-size:18px;font-weight:900;letter-spacing:.4px;overflow-wrap:anywhere;user-select:all}
@@ -86,43 +172,80 @@ button{cursor:pointer}
 @keyframes welcomeFloat{to{transform:translate(-25px,30px) scale(1.12)}}
 @media(min-width:650px){.services{grid-template-columns:repeat(4,1fr)}.categories{grid-template-columns:repeat(6,1fr)}.banner{height:280px}}
 
-/* Welcome video: preserve the full frame and show a light fallback while loading. */
-#welcomeScreen{padding:0!important;background:linear-gradient(145deg,#fffdf0,#fff8dc 55%,#fffbed)!important}
-.welcomeVideoFrame{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:transparent}
-.welcomeVideoFrame video{display:block;width:100%;height:100%;object-fit:contain;background:transparent;opacity:0;transition:opacity .35s ease}
-#welcomeScreen.video-ready .welcomeVideoFrame video{opacity:1}
-.welcomeVideoAction{position:absolute;z-index:3;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));display:flex;justify-content:center;padding:0 18px}
-#welcomeStart{border:0;border-radius:30px;padding:15px 34px;min-width:190px;background:linear-gradient(100deg,#0754bd,#087ee8);color:#fff;font-size:16px;font-weight:900;box-shadow:0 9px 25px #0754bd40;cursor:pointer}
+.notificationBell{position:absolute;right:15px;top:14px;border:1px solid #ffffff66;background:#ffffff20;color:#fff;border-radius:30px;padding:9px 12px;font-size:19px;cursor:pointer}
+.notificationBell .notificationCount{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:#ffcf33;color:#15223b;font-size:10px;font-weight:900;vertical-align:top}
+.notificationInbox{position:fixed;inset:0;z-index:20000;background:#0008;display:none;align-items:flex-end;justify-content:center;padding:12px}
+.notificationInbox.open{display:flex}
+.notificationPanel{width:100%;max-width:560px;max-height:82vh;overflow:auto;background:#fff;border-radius:20px 20px 14px 14px;padding:18px;box-shadow:0 12px 40px #0004}
+.notificationPanelHead{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-18px;background:#fff;padding:4px 0 12px;z-index:1}
+.notificationPanelHead h2{margin:0;color:#123d80}
+.notificationClose{border:0;border-radius:30px;padding:8px 12px;background:#edf2fa;color:#1b3154;font-weight:800}
+.notificationCard{border:1px solid #e4eaf3;border-radius:14px;padding:12px;margin:10px 0;background:#fbfcff}
+.notificationCard.unread{border-color:#82aef0;background:#f2f7ff}
+.notificationCard img{width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:9px}
+.notificationCard h3{margin:0 0 6px;color:#183b70;font-size:16px}
+.notificationCard p{margin:0;color:#526078;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.notificationCard small{display:block;margin-top:8px;color:#8792a4}
 
+
+/* Preview Cart System */
+#smCartDock{display:none;position:fixed;z-index:9000;left:12px;right:12px;bottom:78px;max-width:620px;margin:auto}
+#smViewCart{width:100%;border:0;border-radius:16px;padding:14px 18px;background:linear-gradient(120deg,#0755c9,#0878ed);color:#fff;font-size:15px;font-weight:800;box-shadow:0 8px 24px #0755c955}
+#smViewCart:disabled{opacity:.42;filter:grayscale(.65);cursor:not-allowed;box-shadow:none}
+#smCartModal{display:none;position:fixed;inset:0;z-index:11000;background:#f5f7fb;overflow:auto;padding:18px 14px 30px}
+#smCartModal.open{display:block}
+.smCartInner{max-width:620px;margin:0 auto;background:#fff;border-radius:18px;padding:18px;box-shadow:0 8px 30px #17274718}
+#smCartNotice{display:none;margin:0 0 14px;padding:13px;border-radius:12px;background:#fff2d9;color:#805000;font-weight:700;line-height:1.45}
+.smCartRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #edf0f5}
+.smCartRow strong{display:block;color:#172747}.smCartRow small{color:#68778e}
+.smQty{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.smQty button{width:32px;height:32px;border:0;border-radius:9px;background:#eaf1ff;color:#0755c9;font-size:19px;font-weight:900}
+.smQty button[aria-label="Remove service"]{flex:0 0 32px;background:#ffe9e9;color:#c62828;font-size:22px;line-height:1}
+.smCartActions{display:flex;gap:8px;margin-top:16px}.smCartActions button{flex:1;padding:13px;border:0;border-radius:11px;font-weight:800}
+#smPlaceOrder{background:#07834b;color:#fff}#smCloseCart{background:#edf1f7;color:#26364f}
+#smCartTotal{display:flex;justify-content:space-between;margin-top:16px;font-size:18px;font-weight:900}
+.serviceDetailFooter .smAddBtn{background:#07834b}
+@media(max-width:480px){#smCartDock{bottom:76px}.smCartInner{padding:14px}}
+
+
+/* Welcome Page video: keep existing palette and Get Started flow */
+#welcomeScreen{flex-direction:column;gap:14px}
+#welcomeScreen{padding:0!important;gap:0!important;background:#000!important}
+.welcomeVideoFrame{position:absolute;inset:0;z-index:1;width:100%;height:100%;min-height:0;border:0;border-radius:0;overflow:hidden;background:#000;box-shadow:none}
+.welcomeVideoFrame video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+.welcomeVideoAction{position:absolute;z-index:3;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));display:flex;justify-content:center;padding:0 18px}
 
 </style>
 </head>
 <body>
+
 <div id="welcomeScreen" role="dialog" aria-modal="true" aria-label="Sheba Mate welcome">
+  <div class="welcomeGlow" aria-hidden="true"></div><div class="welcomeGlow two" aria-hidden="true"></div>
   <div class="welcomeVideoFrame">
-    <video id="welcomeVideo" autoplay muted playsinline loop preload="metadata" title="Sheba Mate welcome video">
-      <source src="https://raw.githubusercontent.com/rajsenapati777-create/sheba-mate-preview/main/VID_20261216012132.mp4" type="video/mp4">
+    <video id="welcomeVideo" autoplay muted playsinline loop preload="auto" title="Sheba Mate welcome video">
+      <source src="./VID_20261216012132.mp4" type="video/mp4">
     </video>
   </div>
   <div class="welcomeVideoAction">
-    <button id="welcomeStart" type="button">Get Started</button>
+    <button id="welcomeStart" type="button" onclick="window.startShebaMate()">Get Started</button>
   </div>
 </div>
+
 <header id="logo">
 <button id="notificationBell" class="notificationBell" type="button" aria-label="Open notifications">🔔 <span id="notificationCount" class="notificationCount">0</span></button>
-<h1 class="headerBrandTitle"><span class="headerIconWrap"><svg class="shebaHouseIcon" viewBox="0 0 88 72" role="img" aria-label="ShebaMate S M monogram with simple traditional broom" xmlns="http://www.w3.org/2000/svg">
-<path d="M31 12C25 7 15 7 9 12C2 18 6 26 16 29L25 32C35 35 35 43 27 49C19 55 9 52 4 46" fill="none" stroke="#FF9933" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M36 51V15L49 34L62 15V51" fill="none" stroke="#000000" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M80 8 58 49" fill="none" stroke="#8b542f" stroke-width="4.2" stroke-linecap="round"/>
-<path d="M56 44Q63 45 69 51L62 66Q52 65 46 58Z" fill="#d9a441" stroke="#8b542f" stroke-width="1.7" stroke-linejoin="round"/>
-<path d="M55 48 49 59M60 49 54 63M65 51 59 65M68 53 64 63" fill="none" stroke="#fff1d2" stroke-width="1.4" stroke-linecap="round"/>
-</svg></span><span><span class="brandSheba">Sheba</span><span class="brandMate">Mate</span></span></h1>
-<small>YOUR HOME SERVICE PARTNER</small>
+<div class="headerBrandLockup"><span class="headerLogoCrop"><img class="headerLogoImage" src="data:image/webp;base64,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" alt="Sheba Mate cleaning logo"></span><span class="headerBrandName"><span class="brandSheba">Sheba</span> <span class="brandMate">Mate</span></span></div>
 </header>
 <main>
 <div class="banner" id="topBanner"></div>
 <div class="dots" id="dots"></div>
-<div class="ticker"><span id="tickerText">✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨</span></div>
+<div class="ticker rubyGlow"><span id="tickerText">✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨</span><span class="tickerFestiveFlowers" aria-hidden="true"><i>🌺</i><i>🌸</i></span><span class="tickerFestiveLights" aria-hidden="true"></span></div>
+<section id="customerLocationPanel" style="display:none;margin:14px 0;padding:14px;background:#fff;border:1px solid #dce5f3;border-radius:15px;box-shadow:0 3px 12px #d0d9e9">
+ <strong style="display:block;font-weight:800;color:#173b70;margin-bottom:9px">📍 Select your service location</strong>
+ <label for="customerAreaSearch" style="display:block;font-size:13px;font-weight:700;color:#52627c">Search locality or PIN Code</label>
+ <input id="customerAreaSearch" type="search" placeholder="Type locality name or 6-digit PIN Code…" autocomplete="off" style="width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:10px;font-size:15px;margin:7px 0 8px">
+ <div id="customerAreaSuggestions" style="display:none;flex-direction:column;gap:7px;margin:0 0 9px" aria-live="polite"></div>
+ <p id="customerAreaMessage" style="margin:3px 0 0;color:#68778e;font-size:12px;line-height:1.45">Type your locality or PIN Code to see matching service areas.</p>
+</section>
 <h2>Our Categories</h2>
 <div class="categories" id="categoryButtons">
 <button type="button" class="cat" onclick="filterCategory('home')"><b>🏠</b>Home</button>
@@ -134,11 +257,6 @@ button{cursor:pointer}
 </div>
 <div class="categoryBanner" id="categoryBanner" hidden></div>
 <div id="featuredBannerMount"></div>
-<section id="customerLocationPicker" class="item" hidden style="margin:14px 0;padding:14px;background:#fff;border-radius:14px">
-<strong>📍 Select Your Service Area</strong>
-<p id="customerLocationHint">Choose your area to see available services.</p>
-<select id="customerServiceArea"><option value="">Select your area</option></select>
-</section>
 <h2 id="servicesHeading">Our Services</h2>
 <div class="services" id="services"></div>
 <div id="serviceDetail" class="serviceDetail" role="dialog" aria-modal="true" aria-label="Service details"><div class="serviceDetailInner"><div class="serviceDetailBody"><button type="button" class="serviceDetailClose" onclick="closeServiceDetails()">✕ Close</button><div id="serviceDetailContent"></div></div></div></div>
@@ -147,13 +265,13 @@ button{cursor:pointer}
 <section class="booking" id="booking">
 <h2>📅 Book Your Service</h2>
 <form id="bookingForm">
-<input id="customer" placeholder="Your Name" required>
-<input id="phone" type="tel" placeholder="Mobile Number" required>
+<input id="customer" placeholder="Your Name" maxlength="80" required>
+<input id="phone" type="tel" placeholder="Mobile Number" maxlength="20" required>
 <select id="serviceChoice" required><option value="">Select Service</option></select>
 <div class="dateTimeWrap"><span class="dateTimePlaceholder">Select Date</span><input id="date" type="date" required aria-label="Select Date"></div>
 <div class="dateTimeWrap"><span class="dateTimePlaceholder">Select Time</span><input id="time" type="time" required aria-label="Select Time"></div>
-<textarea id="address" placeholder="Your Address" required></textarea>
-<textarea id="extra" placeholder="Additional Information"></textarea>
+<textarea id="address" placeholder="Your Address" maxlength="500" required></textarea>
+<textarea id="extra" placeholder="Additional Information" maxlength="1000"></textarea>
 <button class="primary">Submit Booking</button>
 </form>
 <p id="bookingMessage"></p>
@@ -164,11 +282,10 @@ button{cursor:pointer}
 <input id="ordersReference" type="text" placeholder="Booking Reference ID" autocomplete="off">
 <button class="primary" onclick="showMyOrders()">Track My Order</button>
 <div id="myOrdersList"></div>
-<div id="myOrderStatusResult" aria-live="polite"></div>
 <p class="note">For privacy, track an order using its unique Booking Reference ID. Only order status is shown here.</p>
 </section>
 <section class="appAd" id="appBanner">
-<h2>📱 ShebaMate App</h2>
+<h2>📱 <span class="brandSheba">Sheba</span> <span class="brandMate">Mate</span> App</h2>
 <p>Your Home, Our Care</p>
 <div>Trusted Home Services at Your Fingertips</div>
 </section>
@@ -184,7 +301,9 @@ button{cursor:pointer}
 
 <script type="module">
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getFirestore, collection, onSnapshot, addDoc, serverTimestamp, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, onSnapshot, addDoc, serverTimestamp, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyBNjnh1VTQWG5NzRbHZgFBqhdS1jT7QtGA",
   authDomain: "shebamate.firebaseapp.com",
@@ -196,59 +315,109 @@ const firebaseConfig = {
 };
 try {
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-  startCustomerLocationListeners(db);
-  window.shebaMateFirebase = { app, db, addDoc, collection, serverTimestamp, doc, getDoc };
+  let db;
+  try {
+    // Keep the latest Firestore snapshot on this device so returning customers
+    // can see previously loaded services and banners immediately while live updates sync.
+    db = initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+    });
+  } catch (cacheError) {
+    console.warn("ShebaMate persistent cache unavailable; using standard Firestore.", cacheError);
+    db = getFirestore(app);
+  }
+  const auth = getAuth(app);
+  window.shebaMateFirebase = { app, db, auth, addDoc, collection, serverTimestamp, doc, getDoc };
+  onAuthStateChanged(auth,user=>{window.shebaMateUser=user||null;});
+  let previewLocationConfig={enabled:false,areas:[]};
+  try{previewLocationConfig=JSON.parse(localStorage.getItem("sm_preview_location_config")||"{\"enabled\":false,\"areas\":[]}");}catch(error){}
+  window.dispatchEvent(new CustomEvent("shebaMateLocationConfigLoaded",{detail:previewLocationConfig}));
+  window.addEventListener("storage",event=>{
+    if(event.key!=="sm_preview_location_config")return;
+    try{window.dispatchEvent(new CustomEvent("shebaMateLocationConfigLoaded",{detail:JSON.parse(event.newValue||"{\"enabled\":false,\"areas\":[]}")}));}catch(error){}
+  });
+   onSnapshot(doc(db,"settings","cartConfigPreview"), snap=>{window.dispatchEvent(new CustomEvent("shebaMateCartConfigLoaded",{detail:snap.exists()?snap.data():{}}));},error=>console.error("Cart settings listener failed",error));
+   onSnapshot(doc(db,"settings","tickerGlow"), (glowDoc) => { const ticker=document.querySelector(".ticker"); if(ticker) ticker.classList.toggle("rubyGlow", !glowDoc.exists() || glowDoc.data().enabled !== false); }, error => console.error("Ticker glow setting listener failed",error));
+   onSnapshot(collection(db,"notifications"), (notificationSnapshot) => {
+     const now = Date.now();
+     const items = notificationSnapshot.docs.map(d => ({id:d.id,...d.data()}))
+       .filter(item => item.enabled !== false && (!item.expiryAt || Number(item.expiryAt) >= now))
+       .sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+     window.dispatchEvent(new CustomEvent("shebaMateNotificationsLoaded",{detail:items}));
+   }, error => console.error("ShebaMate notifications listener failed",error));
   window.shebaMateFirebaseStatus = "connecting";
-  onSnapshot(collection(db, "banners"), (bannerSnapshot) => {
-    const top = bannerSnapshot.docs.map(d => ({ id: d.id, ...d.data() }))
-      .filter(b => b.position === "top" && b.image)
-      .sort((x, y) => (Number(x.order) || 0) - (Number(y.order) || 0)).slice(0, 4);
-    featuredServiceBanners = top.filter(b => b.serviceId).slice(0, 4);
-    if (top.length) banners = top.map(b => ({ title: "", image: b.image }));
+  // Read large banner documents separately so the customer homepage does not
+  // download every full-size banner image in one Firestore collection snapshot.
+  const topBannerSlots = [null, null, null, null];
+  function applyTopBannerSlots() {
+    const loaded = topBannerSlots.filter(Boolean);
+    banners = loaded.length ? loaded : [
+      {title:"Book Your Home Service Today!",image:""},
+      {title:"Trusted Service • Affordable Price",image:""},
+      {title:"Professional Service at Your Doorstep",image:""},
+      {title:"Quality Service at Your Doorstep",image:""}
+    ];
+    current = current % banners.length;
+    renderBanners();
     renderMotionBannerSlider();
-    const bottom = bannerSnapshot.docs.find(d => d.id === "bottom");
-    if (bottom && bottom.data().image) adImage = bottom.data().image;
-    const category = bannerSnapshot.docs.find(d => d.id === "category");
-    categoryBannerImage = category?.data().image || "";
-    const savedMessages = category?.data().messages;
+  }
+  function listenToBannerDocument(id, callback) {
+    onSnapshot(doc(db, "banners", id), { includeMetadataChanges: true }, callback,
+      error => console.error("ShebaMate banner document failed: " + id, error));
+  }
+  listenToBannerDocument("top-1", snapshot => {
+    const data = snapshot.exists() ? snapshot.data() : null;
+    topBannerSlots[0] = data && data.position === "top" && data.image
+      ? {title:"",image:data.image,serviceId:data.serviceId||""} : null;
+    applyTopBannerSlots();
+  });
+  listenToBannerDocument("category", snapshot => {
+    const category = snapshot.exists() ? snapshot.data() : {};
+    categoryBannerImage = category.image || "";
+    const savedEffects = category.effects || {};
+    categoryBannerEffects = {lights:savedEffects.lights !== false,flowers:savedEffects.flowers !== false,speed:["slow","normal","fast"].includes(savedEffects.speed)?savedEffects.speed:"normal"};
+    const savedMessages = category.messages;
     categoryBannerMessages = Array.isArray(savedMessages) && savedMessages.some(message => typeof message === "string" && message.trim())
       ? savedMessages.filter(message => typeof message === "string" && message.trim()).slice(0, 4)
       : defaultCategoryBannerMessages.slice();
-    const savedEffects = category?.data().effects || {};
-    categoryBannerEffects = { lights: savedEffects.lights !== false, flowers: savedEffects.flowers !== false, speed: ["slow","normal","fast"].includes(savedEffects.speed) ? savedEffects.speed : "normal" };
     categoryBannerTextIndex = 0;
-    renderBanners();
-    renderAds();
     renderCategoryBanner();
-  }, (error) => console.error("ShebaMate banner listener failed", error));
+  });
+  setTimeout(() => listenToBannerDocument("bottom", snapshot => {
+    const data = snapshot.exists() ? snapshot.data() : null;
+    if (data && data.image) { adImage = data.image; renderAds(); }
+  }), 900);
+  [2, 3, 4].forEach((number, index) => {
+    setTimeout(() => listenToBannerDocument("top-" + number, snapshot => {
+      const data = snapshot.exists() ? snapshot.data() : null;
+      topBannerSlots[number - 1] = data && data.position === "top" && data.image
+        ? {title:"",image:data.image,serviceId:data.serviceId||""} : null;
+      applyTopBannerSlots();
+    }), 650 * (index + 1));
+  });
 
-  onSnapshot(collection(db, "promoPosters"), (posterSnapshot) => {
-    promoPosters = posterSnapshot.docs.map(d => ({ id:d.id, ...d.data() }))
-      .filter(p => p.enabled !== false && p.imageUrl && p.serviceId &&
-        (String(p.imageUrl).startsWith("data:image/") || /^https?:\/\//i.test(String(p.imageUrl))))
-      .sort((x,y) => (Number(x.order)||0) - (Number(y.order)||0)).slice(0,5);
-    renderServices();
-  }, error => console.error("ShebaMate promotional posters listener failed", error));
-  onSnapshot(doc(db,"banners","tickerGlow"), glowDoc => {
-    const ticker=document.querySelector(".ticker");
-    if(ticker)ticker.classList.toggle("rubyGlow",!glowDoc.exists()||glowDoc.data().enabled!==false);
-  }, error => console.error("Ticker glow setting listener failed",error));
-  onSnapshot(collection(db,"notifications"), snapshot => {
-    const now=Date.now();
-    const items=snapshot.docs.map(d=>({id:d.id,...d.data()}))
-      .filter(item=>item.enabled!==false&&(!item.expiryAt||Number(item.expiryAt)>=now))
-      .sort((x,y)=>(y.createdAt?.toMillis?.()||0)-(x.createdAt?.toMillis?.()||0));
-    window.dispatchEvent(new CustomEvent("shebaMateNotificationsLoaded",{detail:items}));
-  },error=>console.error("ShebaMate notifications listener failed",error));
-  onSnapshot(collection(db, "categories"), (categorySnapshot) => {
+  onSnapshot(collection(db, "categories"), { includeMetadataChanges: true }, (categorySnapshot) => {
     const categories = categorySnapshot.docs.map(d => ({ key: d.id, name: d.data().name || d.id, enabled: d.data().enabled !== false, order: Number(d.data().order) || 0 })).filter(category => category.enabled).sort((x, y) => x.order - y.order);
     window.dispatchEvent(new CustomEvent("shebaMateCategoriesLoaded", { detail: categories }));
   }, (error) => console.error("ShebaMate categories listener failed", error));
 
-  onSnapshot(collection(db, "services"), (servicesSnapshot) => {
+  onSnapshot(collection(db, "promoPosters"), { includeMetadataChanges: true }, (posterSnapshot) => {
+    promoPosters = posterSnapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+      .filter(p => p.enabled !== false && p.imageUrl && p.serviceId)
+      .sort((a,b) => (Number(a.order)||0) - (Number(b.order)||0)).slice(0,5);
+    renderServices();
+  }, (error) => console.error("ShebaMate promotional posters listener failed", error));
+
+  onSnapshot(collection(db, "services"), { includeMetadataChanges: true }, (servicesSnapshot) => {
     const liveServices = servicesSnapshot.docs
-      .map((serviceDoc) => ({ id: serviceDoc.id, ...serviceDoc.data() }))
+      .map((serviceDoc, documentOrder) => ({ id: serviceDoc.id, ...serviceDoc.data(), __documentOrder: documentOrder }))
+      .sort((a, b) => {
+        const timestamp = value => typeof value?.toMillis === "function" ? value.toMillis() : (value instanceof Date ? value.getTime() : Number.NaN);
+        const aTime = timestamp(a.createdAt), bTime = timestamp(b.createdAt);
+        if (Number.isFinite(aTime) && Number.isFinite(bTime) && aTime !== bTime) return aTime - bTime;
+        if (Number.isFinite(aTime) !== Number.isFinite(bTime)) return Number.isFinite(aTime) ? 1 : -1;
+        return a.__documentOrder - b.__documentOrder;
+      })
       .filter((service) => service.enabled !== false)
       .map((service) => ({
         id: service.id,
@@ -259,10 +428,12 @@ try {
         pricingType: service.pricingType || "Fixed Price",
         icon: service.icon || "🧹",
         image: service.image || "",
+        serviceImages: Array.isArray(service.serviceImages) ? service.serviceImages.slice(0,3).map(photo=>typeof photo==="string"?photo.trim():"").filter(photo=>/^data:image\//i.test(photo)||/^https?:\/\//i.test(photo)) : [],
+        covered: Array.isArray(service.covered) ? service.covered.slice(0,20).map(item=>String(item)) : [],
+        notCovered: Array.isArray(service.notCovered) ? service.notCovered.slice(0,20).map(item=>String(item)) : [],
         description: service.description || "Service details will be confirmed during booking.",
-        serviceImages: Array.isArray(service.serviceImages) ? service.serviceImages.slice(0, 3).filter(photo => typeof photo === "string" && (photo.startsWith("data:image/") || /^https?:\/\//i.test(photo))) : [],
-        covered: Array.isArray(service.covered) ? service.covered.filter(item => typeof item === "string" && item.trim()).slice(0, 20) : [],
-        notCovered: Array.isArray(service.notCovered) ? service.notCovered.filter(item => typeof item === "string" && item.trim()).slice(0, 20) : [],
+        quantityControl: service.quantityControl === true,
+        maxQuantity: Math.max(1, Math.min(99, Number(service.maxQuantity) || 5)),
         options: Array.isArray(service.options) ? service.options.slice(0, 3).filter(option => option && String(option.name || "").trim() && Number.isFinite(Number(option.price)) && Number(option.price) >= 0).map(option => ({ name: String(option.name).trim(), price: Number(option.price) })) : []
       }));
     window.shebaMateFirebaseStatus = "connected";
@@ -281,22 +452,7 @@ try {
 }
 </script>
 <script>
-// Keep the welcome video visible until the customer taps Get Started.
-(function(){
- const screen=document.getElementById("welcomeScreen");
- const video=document.getElementById("welcomeVideo");
- const start=document.getElementById("welcomeStart");
- if(video){
-  video.addEventListener("loadeddata",()=>screen.classList.add("video-ready"),{once:true});
-  video.addEventListener("error",()=>screen.classList.remove("video-ready"));
-  const playAttempt=video.play();
-  if(playAttempt&&typeof playAttempt.catch==="function")playAttempt.catch(()=>{});
- }
- start.addEventListener("click",()=>{
-  screen.classList.add("leaving");
-  window.setTimeout(()=>{ screen.style.display="none"; },600);
- });
-})();
+// Home Page opens immediately. Firebase data listeners continue loading in the background.
 const defaultServices=[
 {name:"Home Cleaning",price:250,icon:"🏠",description:"Professional home cleaning service. Details can be confirmed during booking."},
 {name:"Bathroom Cleaning",price:250,icon:"🛁",description:"Bathroom cleaning service to help keep your bathroom fresh and clean."},
@@ -309,7 +465,8 @@ const defaultServices=[
 {name:"Toilet Cleaning",price:250,icon:"🚽",description:"Toilet cleaning service for a cleaner and fresher space."}
 ];
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
-let services=load("sm2_services",defaultServices);
+let services=defaultServices.map(service=>({...service,description:service.description||"Service details will be confirmed during booking."}));
+let promoPosters=[];
 window.addEventListener("shebaMateServicesLoaded", (event) => {
   if (!Array.isArray(event.detail) || !event.detail.length) return;
   services = event.detail;
@@ -320,22 +477,20 @@ window.addEventListener("shebaMateServicesLoaded", (event) => {
   renderSavedBookingIds();
 });
 services=services.map(s=>({...s,description:s.description||"Service details will be confirmed during booking."}));
-let banners=load("sm2_banners",[
+let banners=[
 {title:"Book Your Home Service Today!",image:""},
 {title:"Trusted Service • Affordable Price",image:""},
 {title:"Professional Service at Your Doorstep",image:""},
 {title:"Quality Service at Your Doorstep",image:""}
-]).slice(0,4);
-let adImage=localStorage.getItem("sm2_ad")||"";
-let featuredServiceBanners=[];
-let promoPosters=[];
+];
+let adImage="";
 let categoryBannerImage="";
 const defaultCategoryBannerMessages=["Home care, made easy","Trusted service at your doorstep","Book your service today","Quality care for every home"];
 let categoryBannerMessages=defaultCategoryBannerMessages.slice();
 let categoryBannerEffects={lights:true,flowers:true,speed:"normal"};
-let appImage=localStorage.getItem("sm2_appad")||"";
-let supportNumber=localStorage.getItem("sm2_support")||"918910952519";
-let ticker=localStorage.getItem("sm2_ticker")||"✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨";
+let appImage="";
+let supportNumber="918910952519";
+let ticker="✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨";
 let current=0;
 function escapeHTML(s){
 return String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -346,7 +501,7 @@ banners=banners.slice(0,4);
 current=current%banners.length;
 let b=banners[current];
 document.getElementById("topBanner").innerHTML=b.image?
-`<img src="${b.image}" alt="Banner">`:
+`<img src="${b.image}" alt="Banner" loading="eager" decoding="async" fetchpriority="high">`:
 `<div class="bannerText">${escapeHTML(b.title)}</div>`;
 document.getElementById("dots").innerHTML=banners.map((x,i)=>
 `<span class="dot ${i===current?'active':''}"></span>`).join("");
@@ -354,7 +509,160 @@ document.getElementById("dots").innerHTML=banners.map((x,i)=>
 function nextBanner(){current=(current+1)%banners.length;renderBanners()}
 setInterval(nextBanner,4000);
 renderBanners();
+renderMotionBannerSlider();
 let activeCategory = "";
+let locationConfig = {enabled:false,areas:[]};
+let selectedAreaId = "";
+try{selectedAreaId=localStorage.getItem("sm_preview_area_id")||"";}catch(error){}
+function isServiceAvailableInSelectedArea(service){
+ if(!locationConfig.enabled)return true;
+ const area=locationConfig.areas.find(item=>item.id===selectedAreaId&&item.enabled!==false);
+ return !!(area&&Array.isArray(area.serviceIds)&&service.id&&area.serviceIds.includes(service.id));
+}
+function getCustomerAreaLabel(area){
+ return [area.name,area.city,area.district].filter(Boolean).join(" · ");
+}
+function normalizeLocationText(value){
+ return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu," ");
+}
+function renderCustomerAreaSuggestions(areas,query,directoryRows=[]){
+ const host=document.getElementById("customerAreaSuggestions");
+ if(!host)return;
+ host.replaceChildren();
+ const raw=String(query||"").trim();
+ const q=raw.toLocaleLowerCase();
+ if(!q){host.style.display="none";return;}
+ const directoryMatches=areas.filter(area=>directoryRows.some(row=>{
+  const rowName=normalizeLocationText(row.name);
+  const areaName=normalizeLocationText(area.name);
+  const areaPin=String(area.pinCode||"").replace(/\D/g,"");
+  const rowPin=String(row.pincode||"").replace(/\D/g,"");
+  const sameDistrict=!area.district||!row.district||normalizeLocationText(area.district)===normalizeLocationText(row.district);
+  const sameCity=!area.city||!row.subdistrict||normalizeLocationText(area.city)===normalizeLocationText(row.subdistrict);
+  const sameName=rowName&&areaName&&(rowName===areaName||rowName.startsWith(areaName+" ")||areaName.startsWith(rowName+" "));
+  const samePin=rowPin&&areaPin===rowPin;
+  return sameDistrict&&sameCity&&((sameName)||(samePin));
+ }));
+ const localMatches=areas.filter(area=>{
+  const fields=[area.name,area.city,area.district,area.pinCode].map(value=>String(value||"").toLocaleLowerCase());
+  return fields.some(value=>value.includes(q));
+ });
+ const matched=[...new Map([...localMatches,...directoryMatches].map(area=>[area.id,area])).values()];
+ if(!matched.length){
+  host.style.display="block";
+  const empty=document.createElement("div");
+  empty.textContent="No matching service area is configured yet.";
+  empty.style.cssText="padding:11px 12px;color:#8a4b16;background:#fff7ed;border-radius:10px;font-size:13px";
+  host.appendChild(empty);return;
+ }
+ host.style.display="flex";
+ matched.slice(0,12).forEach(area=>{
+  const button=document.createElement("button");button.type="button";button.dataset.areaId=area.id;
+  button.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid #dce5f3;background:#f7f9fd;color:#173b70;border-radius:11px;padding:11px 12px;font-size:13px;font-weight:700";
+  const details=document.createElement("span");details.style.cssText="display:flex;flex-direction:column;gap:3px;min-width:0";
+  const name=document.createElement("strong");name.textContent=area.name||area.city||area.district||"Service area";
+  const sub=document.createElement("small");sub.textContent=[area.city,area.district,area.pinCode?"PIN "+area.pinCode:""].filter(Boolean).join(" · ");sub.style.cssText="font-size:11px;font-weight:500;color:#68778e";
+  details.append(name,sub);const arrow=document.createElement("span");arrow.textContent="›";arrow.style.fontSize="22px";
+  button.append(details,arrow);
+  button.addEventListener("click",()=>selectCustomerArea(area.id));
+  host.appendChild(button);
+ });
+}
+function selectCustomerArea(areaId){
+ const area=locationConfig.areas.find(item=>item.id===areaId&&item.enabled!==false);
+ if(!area)return;
+ const search=document.getElementById("customerAreaSearch");
+ if(search)search.value=area.name||area.pinCode||"";
+ saveCustomerArea(area.id);
+}
+function saveCustomerArea(areaId){
+ selectedAreaId=areaId||"";
+ try{if(selectedAreaId)localStorage.setItem("sm_preview_area_id",selectedAreaId);else localStorage.removeItem("sm_preview_area_id");}catch(error){}
+ const suggestions=document.getElementById("customerAreaSuggestions");
+ if(suggestions){suggestions.replaceChildren();suggestions.style.display="none";}
+ renderCustomerLocationSelector();renderServices();
+}
+function renderCustomerLocationSelector(){
+ const panel=document.getElementById("customerLocationPanel");
+ const search=document.getElementById("customerAreaSearch");
+ const message=document.getElementById("customerAreaMessage");
+ const suggestions=document.getElementById("customerAreaSuggestions");
+ if(!panel||!search||!message)return;
+ panel.style.display=locationConfig.enabled?"block":"none";
+ if(!locationConfig.enabled){selectedAreaId="";try{localStorage.removeItem("sm_preview_area_id");}catch(error){}return;}
+ const areas=locationConfig.areas.filter(area=>area.enabled!==false);
+ const selected=areas.find(area=>area.id===selectedAreaId);
+ if(selected){
+  const label=getCustomerAreaLabel(selected);
+  message.textContent="✓ Location selected: "+label+(selected.pinCode?" · PIN "+selected.pinCode:"")+". Services available in this area are shown below.";
+  if(!search.value)search.value=selected.name||selected.pinCode||"";
+  if(suggestions){suggestions.replaceChildren();suggestions.style.display="none";}
+  return;
+ }
+ const query=search.value.trim();
+ if(!query)message.textContent="Type your locality or PIN Code to see matching service areas.";
+ else if(suggestions?.childElementCount)message.textContent="Choose your area from the suggestions.";
+ renderCustomerAreaSuggestions(areas,search.value);
+ if(query&&!suggestions?.childElementCount)message.textContent="No matching service area is configured yet.";
+}
+let customerAreaSearchTimer=null;
+let customerAreaSearchController=null;
+const customerAreaDirectoryCache=new Map();
+document.getElementById("customerAreaSearch")?.addEventListener("input",()=>{
+ selectedAreaId="";try{localStorage.removeItem("sm_preview_area_id");}catch(error){}
+ renderCustomerLocationSelector();renderServices();
+ clearTimeout(customerAreaSearchTimer);
+ if(customerAreaSearchController)customerAreaSearchController.abort();
+ const query=document.getElementById("customerAreaSearch")?.value.trim()||"";
+ if(query.length<2)return;
+ customerAreaSearchTimer=setTimeout(async()=>{
+  const numeric=query.replace(/\D/g,"");
+  if(numeric.length>0&&numeric.length!==6&&!/^[^0-9]+$/.test(query))return;
+  const cacheKey=query.toLocaleLowerCase();
+  let rows=customerAreaDirectoryCache.get(cacheKey);
+  if(!rows){
+   customerAreaSearchController=new AbortController();
+   try{
+    let url;
+    if(/^\d{6}$/.test(query)){
+     url="https://api.dharun.dev/v1/pincode/"+encodeURIComponent(query);
+    }else{
+     const params=new URLSearchParams({q:query,state:"WB",limit:"15"});
+     url="https://api.dharun.dev/v1/pincode?"+params.toString();
+    }
+    const response=await fetch(url,{signal:customerAreaSearchController.signal,headers:{Accept:"application/json"}});
+    if(!response.ok)throw new Error("Directory request returned "+response.status);
+    const body=await response.json();
+    const data=body.data;
+    const offices=Array.isArray(data)?data:(Array.isArray(data?.offices)?data.offices:[]);
+    rows=offices.map(row=>({...row,pincode:row.pincode||data?.pincode||"",stateCode:row.stateCode||data?.stateCode||"",district:row.district||data?.district||"",subdistrict:row.subdistrict||row.subDistrict||row.taluk||""}))
+     .filter(row=>row&&row.name&&String(row.stateCode||"").toUpperCase()==="WB");
+    customerAreaDirectoryCache.set(cacheKey,rows);
+   }catch(error){
+    if(error.name==="AbortError")return;
+    const message=document.getElementById("customerAreaMessage");
+    if(message)message.textContent="Live directory suggestions are temporarily unavailable. You can still choose an Admin-configured area from the matches above.";
+    return;
+   }
+  }
+  if((document.getElementById("customerAreaSearch")?.value.trim()||"")!==query)return;
+  const activeAreas=locationConfig.areas.filter(area=>area.enabled!==false);
+  renderCustomerAreaSuggestions(activeAreas,query,rows);
+  const message=document.getElementById("customerAreaMessage");
+  if(message&&document.getElementById("customerAreaSuggestions")?.childElementCount){
+   message.textContent="Choose an Admin-configured service area. Directory results are matched against enabled areas only.";
+  }
+ },350);
+});
+document.getElementById("customerAreaSuggestions")?.addEventListener("click",event=>{
+ const button=event.target.closest("button[data-area-id]");if(!button)return;
+ selectCustomerArea(button.dataset.areaId);
+});
+window.addEventListener("shebaMateLocationConfigLoaded",event=>{
+ locationConfig={enabled:event.detail?.enabled===true,areas:Array.isArray(event.detail?.areas)?event.detail.areas:[]};
+ renderCustomerLocationSelector();
+ renderServices();
+});
 let categories = [
  {key:"home",name:"Home",order:1},{key:"festival",name:"Festival",order:2},
  {key:"cleaning",name:"Cleaning",order:3},{key:"painter",name:"Painter",order:4},
@@ -367,80 +675,20 @@ window.addEventListener("shebaMateCategoriesLoaded", event => {
  const active = categories.find(category => category.key === activeCategory);
  document.getElementById("servicesHeading").textContent = active ? active.name + " Services" : "Our Services";
 });
-
-let customerCoverageEnabled=false, customerCoverageLoaded=false, customerAreasLoaded=false, customerCoverageError=false, customerAreasError=false, customerServiceAreas=[], selectedCustomerAreaId="";
-function isServiceAvailableInSelectedArea(service){
- if(!customerCoverageLoaded||customerCoverageError)return false;
- if(!customerCoverageEnabled)return true;
- if(!customerAreasLoaded||customerAreasError)return false;
- const area=customerServiceAreas.find(x=>x.id===selectedCustomerAreaId&&x.enabled!==false);
- return !!area&&Array.isArray(area.serviceIds)&&area.serviceIds.includes(service.id);
-}
-function updateCustomerAreaUI(){
- const picker=document.getElementById("customerLocationPicker"),select=document.getElementById("customerServiceArea"),hint=document.getElementById("customerLocationHint");
- if(!picker||!select)return;
- if(customerCoverageError||(customerCoverageEnabled&&customerAreasError)){
-  picker.hidden=false;select.disabled=true;
-  hint.textContent=customerCoverageError?"Could not verify service availability. Services are temporarily hidden; please try again.":"Could not load service areas. Please try again.";
-  renderServices();return;
- }
- if(!customerCoverageLoaded||(customerCoverageEnabled&&!customerAreasLoaded)){
-  picker.hidden=false;select.disabled=true;
-  hint.textContent="Checking service availability. Please wait…";
-  renderServices();return;
- }
- select.disabled=false;
- picker.hidden=!customerCoverageEnabled;
- if(!customerCoverageEnabled){selectedCustomerAreaId="";renderServices();return;}
- const available=customerServiceAreas.filter(x=>x.enabled!==false);
- select.innerHTML='<option value="">Select your area</option>'+available.map(x=>'<option value="'+escapeHTML(x.id)+'">'+escapeHTML([x.name,x.city,x.district].filter(Boolean).join(", "))+(x.pinCode?" - "+escapeHTML(x.pinCode):"")+'</option>').join("");
- if(available.some(x=>x.id===selectedCustomerAreaId))select.value=selectedCustomerAreaId;else selectedCustomerAreaId="";
- hint.textContent=selectedCustomerAreaId?"Showing services available in your selected area.":"Please select your area to see available services.";
- renderServices();
-}
-document.getElementById("customerServiceArea").addEventListener("change",event=>{
- selectedCustomerAreaId=event.target.value;
- try{localStorage.setItem("sm2_selected_service_area",selectedCustomerAreaId);}catch(e){}
- updateCustomerAreaUI();
-});
-function startCustomerLocationListeners(db){
- onSnapshot(doc(db,"settings","serviceCoverage"),snap=>{
-  customerCoverageEnabled=snap.exists()&&snap.data().enabled===true;
-  customerCoverageLoaded=true;customerCoverageError=false;
-  updateCustomerAreaUI();
- },error=>{
-  console.error("Service coverage setting unavailable",error);
-  customerCoverageLoaded=false;customerCoverageError=true;
-  updateCustomerAreaUI();
- });
- onSnapshot(collection(db,"serviceAreas"),snap=>{
-  customerServiceAreas=snap.docs.map(d=>({id:d.id,...d.data()}));
-  customerAreasLoaded=true;customerAreasError=false;
-  try{selectedCustomerAreaId=localStorage.getItem("sm2_selected_service_area")||"";}catch(e){}
-  updateCustomerAreaUI();
- },error=>{
-  console.error("Service areas unavailable",error);
-  customerServiceAreas=[];selectedCustomerAreaId="";customerAreasLoaded=false;customerAreasError=true;
-  updateCustomerAreaUI();
- });
-}
-
 function normalizeCategoryValue(value){
   return String(value || "").trim().toLowerCase()
     .replace(/&/g, "and")
-    .replace(/[^\u0980-\u09FFa-z0-9]+/gi, " ")
+    .replace(/[^\\u0980-\\u09FFa-z0-9]+/gi, " ")
     .trim();
 }
 function getFilteredServices(){
-  if(!customerCoverageLoaded)return [];
-  if(customerCoverageEnabled&&!selectedCustomerAreaId)return [];
-  const areaFiltered=services.map((service,index)=>({service,index})).filter(({service})=>isServiceAvailableInSelectedArea(service));
-  if (!activeCategory) return areaFiltered;
+  const available = services.map((service,index)=>({service,index})).filter(({service})=>isServiceAvailableInSelectedArea(service));
+  if (!activeCategory) return available;
   const selected = categories.find(category => category.key === activeCategory);
   if (!selected) return [];
   const selectedName = normalizeCategoryValue(selected.name);
   const selectedKey = normalizeCategoryValue(selected.key);
-  return areaFiltered.filter(({ service }) => {
+  return available.filter(({ service }) => {
     if (service.categoryKey) return service.categoryKey === activeCategory;
     const legacyCategory = normalizeCategoryValue(service.category);
     return !!legacyCategory && (legacyCategory === selectedName || legacyCategory === selectedKey);
@@ -468,40 +716,82 @@ document.getElementById("categoryButtons").addEventListener("click",event=>{
  renderCategoryButtons();
 function getPromoPosterTargets(){
  return promoPosters.filter(p=>p.enabled!==false).map(p=>{
-  const index=services.findIndex(s=>s.id===p.serviceId);if(index<0)return null;
-  return {...p,serviceIndex:index,title:p.title||services[index].name,eyebrow:p.eyebrow||"SHEBAMATE SERVICE",
-   message:p.message||"Book this service today.",image:p.imageUrl||"",icon:services[index].icon||"✨"};
+  const index=services.findIndex(service=>service.id===p.serviceId);
+  if(index<0)return null;
+  return {...p,serviceIndex:index,service:services[index],title:p.title||services[index].name,eyebrow:p.eyebrow||"SHEBAMATE SERVICE",message:p.message||"Book this service today.",image:p.imageUrl||services[index].image||"",icon:services[index].icon||"✨"};
  }).filter(Boolean).slice(0,5);
 }
 function renderPromoPosterCarousel(){
- const posters=getPromoPosterTargets();if(!posters.length)return "";
- const slides=posters.map(p=>'<div class="promoPosterSlide"><button type="button" class="promoPosterButton" data-promo-service="'+p.serviceIndex+'" aria-label="Open '+escapeHTML(p.title)+' details">'+
- (p.image?'<img class="promoPosterPhoto" src="'+escapeHTML(p.image)+'" alt="" loading="lazy">':'<div class="promoPosterFallback">'+escapeHTML(p.icon)+'</div>')+
- '<span class="promoPosterShade"></span><span class="promoPosterCopy"><span class="promoPosterEyebrow">'+escapeHTML(p.eyebrow)+'</span><h3>'+escapeHTML(p.title)+'</h3><p>'+escapeHTML(p.message)+'</p><span class="promoPosterCta">Explore Service →</span></span></button></div>').join("");
+ const posters=getPromoPosterTargets();
+ if(!posters.length)return "";
+ const slides=posters.map(p=>'<div class="promoPosterSlide"><button type="button" class="promoPosterButton" data-promo-service="'+p.serviceIndex+'" aria-label="Open '+escapeHTML(p.title)+' details">'+(p.image?'<img class="promoPosterPhoto" src="'+escapeHTML(p.image)+'" alt="">':'<div class="promoPosterFallback" aria-hidden="true">'+p.icon+'</div>')+'<span class="promoPosterShade"></span><span class="promoPosterCopy"><span class="promoPosterEyebrow">'+escapeHTML(p.eyebrow)+'</span><h3>'+escapeHTML(p.title)+'</h3><p>'+escapeHTML(p.message)+'</p><span class="promoPosterCta">Explore Service <b>→</b></span></span></button></div>').join("");
  const dots=posters.map((p,i)=>'<button type="button" class="promoPosterDot'+(i===0?' active':'')+'" data-promo-dot="'+i+'" aria-label="Show poster '+(i+1)+'"></button>').join("");
- return '<section class="promoPosterSection" aria-label="Explore our services"><h2 class="promoPosterHeading">Explore Our Services</h2><p class="promoPosterHint">Swipe to see more offers</p><div class="promoPosterViewport" id="promoPosterViewport">'+slides+'</div><div class="promoPosterDots">'+dots+'</div></section>';
+ return '<section class="promoPosterSection" aria-label="Explore our services"><h2 class="promoPosterHeading">Explore Our Services</h2><p class="promoPosterHint">Swipe to see more offers</p><div class="promoPosterViewport" id="promoPosterViewport">'+slides+'</div><div class="promoPosterDots" id="promoPosterDots">'+dots+'</div></section>';
+}
+function renderMotionBannerSlider(){
+ const mount=document.getElementById("featuredBannerMount");
+ if(!mount)return;
+ const items=(Array.isArray(banners)?banners:[]).slice(0,4);
+ if(!items.length){mount.innerHTML="";return;}
+ const slides=items.map((banner,index)=>{
+  const serviceIndex=services.findIndex(service=>service.id===banner.serviceId);
+  const image=banner.image?'<img src="'+escapeHTML(banner.image)+'" alt="" loading="'+(index===0?'eager':'lazy')+'" decoding="async" fetchpriority="'+(index===0?'high':'low')+'">':'';
+  const content=image||'<span class="motionBannerFallback">Explore service</span>';
+  const control=serviceIndex>=0
+   ?'<button type="button" class="motionBannerLink" data-featured-service="'+serviceIndex+'" aria-label="Open linked service">'+content+'</button>'
+   :'<div class="motionBannerUnlinked">'+content+'</div>';
+  return '<div class="motionBannerSlide">'+control+'</div>';
+ }).join("");
+ mount.innerHTML='<section class="motionBannerSection" aria-label="Popular Services"><h2 class="motionBannerHeading">Popular Services</h2><div class="motionBannerViewport" id="motionBannerViewport">'+slides+'</div></section>';
+ startMotionBannerAutoSlide();
+}
+function startMotionBannerAutoSlide(){
+ if(window.shebaMateMotionBannerTimer)clearInterval(window.shebaMateMotionBannerTimer);
+ const viewport=document.getElementById("motionBannerViewport");
+ if(!viewport)return;
+ if(!viewport.dataset.manualSwipeReady){
+  const pause=()=>{if(window.shebaMateMotionBannerTimer){clearInterval(window.shebaMateMotionBannerTimer);window.shebaMateMotionBannerTimer=null;}};
+  const resume=()=>{if(window.shebaMateMotionBannerTimer)clearInterval(window.shebaMateMotionBannerTimer);window.shebaMateMotionBannerTimer=setInterval(advance,4500);};
+  viewport.addEventListener("pointerdown",pause,{passive:true});
+  viewport.addEventListener("pointerup",resume,{passive:true});
+  viewport.addEventListener("pointercancel",resume,{passive:true});
+  viewport.addEventListener("mouseleave",resume,{passive:true});
+  viewport.dataset.manualSwipeReady="true";
+ }
+ function advance(){
+  const active=document.getElementById("motionBannerViewport");
+  if(!active||active.scrollWidth<=active.clientWidth)return;
+  const slide=active.querySelector(".motionBannerSlide");
+  if(!slide)return;
+  const step=slide.getBoundingClientRect().width+11;
+  const max=active.scrollWidth-active.clientWidth;
+  active.scrollTo({left:active.scrollLeft+step>=max-4?0:active.scrollLeft+step,behavior:"smooth"});
+ }
+ window.shebaMateMotionBannerTimer=setInterval(advance,4500);
 }
 function renderServices(){
  const container=document.getElementById("services");
  const visible=getFilteredServices();
- if(customerCoverageEnabled&&!selectedCustomerAreaId){container.innerHTML='<p class="empty">Please select your service area above to view available services.</p>';
- }else if(activeCategory&&!visible.length){
-  container.innerHTML='<p class="empty">No services in this category yet.</p>';
+ if(locationConfig.enabled&&!selectedAreaId){
+  container.innerHTML='<p class="empty">📍 Please select your service area above to see available services.</p>';
+ }else if(!visible.length){
+  container.innerHTML=locationConfig.enabled
+   ? '<p class="empty">No services are enabled for this area yet. Please contact ShebaMate support or choose another service area.</p>'
+   : '<p class="empty">No services are available right now. Please check again soon.</p>';
  }else{
   container.innerHTML=visible.map(({service:s,index:i},position)=>{
-   const card=`
-    <div class="card" role="button" tabindex="0" data-service-index="${i}">
-     <div class="servicePic">${s.image?`<img src="${s.image}" alt="">`:escapeHTML(s.icon||"🧹")}</div>
-     <div class="info"><h3>${escapeHTML(s.name)}</h3><p class="description">${escapeHTML(s.description)}</p>
-     <span class="price">₹${Number(s.price)||0}</span>
-     <button class="add" type="button" onclick="event.stopPropagation();chooseService(${i})" aria-label="Book ${escapeHTML(s.name)}">+</button></div>
+    const card=`
+    <div class="card serviceCardPremium" role="button" tabindex="0" data-service-index="${i}">
+     <div class="servicePic">${s.image?`<img src="${s.image}" alt="" loading="${position<2?"eager":"lazy"}" decoding="async" fetchpriority="${position<2?"high":"low"}">`:escapeHTML(s.icon||"🧹")}</div>
+     <div class="info"><h3>${escapeHTML(s.name)}</h3>
+     <div class="serviceCardBottom"><span class="serviceStarting">Starting at</span><strong class="price">₹${Number(s.price)||0}</strong><span class="serviceCardArrow" aria-hidden="true">↗</span></div></div>
     </div>`;
-   return card+(!activeCategory&&position===7?renderPromoPosterCarousel():"");
+    return card+(!activeCategory&&position===Math.min(7,visible.length-1)?renderPromoPosterCarousel():"");
   }).join("");
+  if(!activeCategory)startMotionBannerAutoSlide();
  }
- const selectableServices=services.filter(s=>isServiceAvailableInSelectedArea(s));
  document.getElementById("serviceChoice").innerHTML=
- '<option value="">Select Service</option>'+selectableServices.map((s)=>{
+ '<option value="">Select Service</option>'+services.filter(s=>isServiceAvailableInSelectedArea(s)).map((s,i)=>{
    const basePrice=Number(s.price)||0;
    const baseValue=s.name+" - ₹"+basePrice;
    return '<option value="'+escapeHTML(baseValue)+'">'+escapeHTML(baseValue)+'</option>'+
@@ -522,10 +812,12 @@ function updateDetailOption(){
  currentDetailOptionIndex=select?Number(select.value):-1;
  const option=currentDetailOptionIndex>=0?(s.options||[])[currentDetailOptionIndex]:null;
  document.getElementById("detailPrice").textContent=option?String(option.price):String(Number(s.price)||0);
+ document.querySelectorAll(".serviceOptionCard").forEach((card,index)=>card.classList.toggle("selected",index===currentDetailOptionIndex+1));
 }
 function chooseService(index, optionIndex){
  const service=services[index];
  if(!service)return;
+ if(!isServiceAvailableInSelectedArea(service)){alert("This service is not available in your selected area.");return;}
  const selectedIndex=Number.isInteger(optionIndex)?optionIndex:-1;
  const option=selectedIndex>=0?(service.options||[])[selectedIndex]:null;
  const price=option?option.price:(Number(service.price)||0);
@@ -537,22 +829,30 @@ function chooseService(index, optionIndex){
 function openServiceDetails(index){
  const s=services[index];
  if(!s)return;
+ if(!isServiceAvailableInSelectedArea(s)){alert("This service is not available in your selected area.");return;}
  currentDetailServiceIndex=index;
  currentDetailOptionIndex=-1;
+ const optionCards='<button type="button" class="serviceOptionCard selected" onclick="document.getElementById(\'serviceOptionSelect\').value=-1;updateDetailOption()"><span>Standard</span><strong>₹'+(Number(s.price)||0)+'</strong></button>'+
+  (s.options||[]).map((option,i)=>'<button type="button" class="serviceOptionCard" onclick="document.getElementById(\'serviceOptionSelect\').value='+i+';updateDetailOption()"><span>'+escapeHTML(option.name)+'</span><strong>₹'+option.price+'</strong></button>').join("");
  const optionsMarkup=(s.options||[]).length?
-  '<label for="serviceOptionSelect">Choose an option (price changes)</label><select id="serviceOptionSelect" onchange="updateDetailOption()"><option value="-1">Standard · ₹'+(Number(s.price)||0)+'</option>'+
-  s.options.map((option,i)=>'<option value="'+i+'">'+escapeHTML(option.name)+' · ₹'+option.price+'</option>').join("")+'</select>':'';
+  '<div class="serviceOptionHeading"><span>Choose your service option</span><small>Price updates automatically</small></div><div class="serviceOptionGrid">'+optionCards+'</div><select id="serviceOptionSelect" class="serviceOptionNative" aria-hidden="true" tabindex="-1"><option value="-1">Standard</option>'+
+  s.options.map((option,i)=>'<option value="'+i+'">'+escapeHTML(option.name)+'</option>').join("")+'</select>':
+  '<div class="serviceOptionHeading"><span>Service price</span><small>Standard service</small></div>';
  const content=document.getElementById("serviceDetailContent");
  content.innerHTML=`
-  <div class="serviceDetailImage" id="serviceDetailHero">${(Array.isArray(s.serviceImages)&&s.serviceImages.length?s.serviceImages:(s.image?[s.image]:[])).length?'<img src="'+(Array.isArray(s.serviceImages)&&s.serviceImages.length?s.serviceImages[0]:s.image)+'" alt="'+escapeHTML(s.name)+'">':escapeHTML(s.icon||"🧹")}</div>
-  <h2>${escapeHTML(s.name)}</h2>
-  <p class="description" style="min-height:0;font-size:15px">${escapeHTML(s.description||"Service details will be confirmed during booking.")}</p>
-  ${optionsMarkup}
-  <p class="price">Price: ₹<span id="detailPrice">${Number(s.price)||0}</span>${s.pricingType&&s.pricingType!=="Fixed Price"?" · "+escapeHTML(s.pricingType):""}</p>
-  <button type="button" class="primary" onclick="chooseService(${index},currentDetailOptionIndex);closeServiceDetails();setTimeout(()=>document.getElementById('booking')?.scrollIntoView({behavior:'smooth',block:'start'}),120)">Book This Service</button>
+  <div class="serviceDetailHero" id="serviceDetailHero">${(Array.isArray(s.serviceImages)&&s.serviceImages.length?s.serviceImages:(s.image?[s.image]:[])).length?`<img src="${(Array.isArray(s.serviceImages)&&s.serviceImages.length?s.serviceImages:[s.image])[0]}" alt="${escapeHTML(s.name)}">`:escapeHTML(s.icon||"🧹")}</div>
+  <div class="serviceDetailMain">
+   <div class="serviceDetailEyebrow">${escapeHTML(s.category||"HOME SERVICE")}</div>
+   <h2>${escapeHTML(s.name)}</h2>
+   <div class="servicePriceIntro">Starting price <strong>₹${Number(s.price)||0}</strong>${s.pricingType&&s.pricingType!=="Fixed Price"?'<span class="servicePricingType"> · '+escapeHTML(s.pricingType)+'</span>':""}</div>
+   ${optionsMarkup}
+  </div>
+  <div class="serviceDetailFooter"><div class="serviceSelectedPrice"><small>Selected price</small><strong>₹<span id="detailPrice">${Number(s.price)||0}</span></strong></div><button type="button" class="primary" onclick="chooseService(currentDetailServiceIndex,currentDetailOptionIndex);closeServiceDetails();setTimeout(()=>document.getElementById('booking')?.scrollIntoView({behavior:'smooth',block:'start'}),120)">Book This Service <span>→</span></button></div>
   <div class="serviceInfoPanels">
-   ${(Array.isArray(s.covered)&&s.covered.length)?'<section class="serviceInfoPanel"><h3>What is covered</h3>'+s.covered.map(item=>'<div class="serviceInfoLine"><span class="serviceInfoIcon covered">✓</span><span>'+escapeHTML(item)+'</span></div>').join("")+'</section>':""}
-   ${(Array.isArray(s.notCovered)&&s.notCovered.length)?'<section class="serviceInfoPanel"><h3>What isn’t covered</h3>'+s.notCovered.map(item=>'<div class="serviceInfoLine"><span class="serviceInfoIcon not-covered">×</span><span>'+escapeHTML(item)+'</span></div>').join("")+'</section>':""}</div>`;
+   ${(Array.isArray(s.covered)&&s.covered.length)?`<section class="serviceInfoPanel"><h3>What is covered</h3>${s.covered.map(item=>`<div class="serviceInfoLine"><span class="serviceInfoIcon covered">✓</span><span>${escapeHTML(item)}</span></div>`).join("")}</section>`:""}
+   ${(Array.isArray(s.notCovered)&&s.notCovered.length)?`<section class="serviceInfoPanel"><h3>What isn’t covered</h3>${s.notCovered.map(item=>`<div class="serviceInfoLine"><span class="serviceInfoIcon not-covered">×</span><span>${escapeHTML(item)}</span></div>`).join("")}</section>`:""}
+  </div>
+   <div class="serviceDetailDescription"><details><summary>About this service <span>＋</span></summary><p>${escapeHTML(s.description||"Service details will be confirmed during booking.")}</p></details></div>`;
  const detailScreen=document.getElementById("serviceDetail");
  detailScreen.classList.add("open");
  detailScreen.style.display="block";
@@ -561,20 +861,27 @@ function openServiceDetails(index){
  document.body.style.overflow="hidden";
 }
 function startServiceDetailSlideshow(service){
- if(serviceDetailSlideTimer){clearInterval(serviceDetailSlideTimer);serviceDetailSlideTimer=null;}
- serviceDetailSlideIndex=0;
- const photos=(Array.isArray(service.serviceImages)?service.serviceImages:[]).filter(photo=>typeof photo==="string"&&(photo.startsWith("data:image/")||/^https?:\/\//i.test(photo))).slice(0,3);
+ if(serviceDetailSlideTimer)clearInterval(serviceDetailSlideTimer);
+ serviceDetailSlideTimer=null;serviceDetailSlideIndex=0;
+ const photos=(Array.isArray(service.serviceImages)?service.serviceImages:[])
+  .map(photo=>typeof photo==="string"?photo.trim():"")
+  .filter(photo=>photo.startsWith("data:image/")||/^https?:\/\//i.test(photo))
+  .slice(0,3);
  if(!photos.length&&service.image)photos.push(service.image);
  const hero=document.getElementById("serviceDetailHero");
- if(!hero||photos.length<2)return;
+ if(!hero||photos.length<2){console.info("ShebaMate detail slideshow: available photos",photos.length);return;}
  const img=hero.querySelector("img");
  if(!img)return;
  const dots=document.createElement("div");dots.className="detailSlideDots";
- photos.forEach((photo,index)=>{const dot=document.createElement("span");dot.className="detailSlideDot"+(index===0?" active":"");dots.appendChild(dot);});
- hero.appendChild(dots);
+ photos.forEach((photo,index)=>{const dot=document.createElement("span");dot.className="detailSlideDot"+(index===0?" active":"");dots.appendChild(dot);});hero.appendChild(dots);
+ console.info("ShebaMate detail slideshow started with",photos.length,"photos");
  serviceDetailSlideTimer=setInterval(()=>{
   serviceDetailSlideIndex=(serviceDetailSlideIndex+1)%photos.length;
+  img.classList.remove("detail-photo-transition");
   img.src=photos[serviceDetailSlideIndex];
+  void img.offsetWidth;
+  img.classList.add("detail-photo-transition");
+  setTimeout(()=>img.classList.remove("detail-photo-transition"),1000);
   dots.querySelectorAll(".detailSlideDot").forEach((dot,index)=>dot.classList.toggle("active",index===serviceDetailSlideIndex));
  },2800);
 }
@@ -588,15 +895,29 @@ function closeServiceDetails(){
 }
 window.openServiceDetails=openServiceDetails;
 window.closeServiceDetails=closeServiceDetails;
-const servicesContainer=document.getElementById("services");
-servicesContainer.addEventListener("click",event=>{
+document.getElementById("featuredBannerMount").addEventListener("click",event=>{
+ const banner=event.target.closest("[data-featured-service]");
+ if(banner)openServiceDetails(Number(banner.dataset.featuredService));
+});
+document.getElementById("services").addEventListener("click",event=>{
  const poster=event.target.closest("[data-promo-service]");
  if(poster){openServiceDetails(Number(poster.dataset.promoService));return;}
  const dot=event.target.closest("[data-promo-dot]");
- if(dot){const slide=document.getElementById("promoPosterViewport")?.children[Number(dot.dataset.promoDot)];if(slide)slide.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});return;}
- const addButton=event.target.closest(".add");if(addButton)return;
+ if(dot){const viewport=document.getElementById("promoPosterViewport");if(viewport)viewport.scrollTo({left:viewport.clientWidth*Number(dot.dataset.promoDot),behavior:"smooth"});}
+});
+const promoHost=document.getElementById("services");
+promoHost.addEventListener("scroll",()=>{
+ const viewport=document.getElementById("promoPosterViewport"),dots=document.querySelectorAll(".promoPosterDot");
+ if(!viewport||!dots.length)return;
+ const active=Math.round(viewport.scrollLeft/Math.max(1,viewport.clientWidth));
+ dots.forEach((dot,index)=>dot.classList.toggle("active",index===active));
+},{passive:true});
+const servicesContainer=document.getElementById("services");
+servicesContainer.addEventListener("click",event=>{
+ const addButton=event.target.closest(".add");
+ if(addButton)return;
  const card=event.target.closest("[data-service-index]");
- if(card)openServiceDetails(Number(card.dataset.serviceIndex));
+ if(card) openServiceDetails(Number(card.dataset.serviceIndex));
 });
 servicesContainer.addEventListener("keydown",event=>{
  if(event.key!=="Enter"&&event.key!==" ")return;
@@ -605,43 +926,12 @@ servicesContainer.addEventListener("keydown",event=>{
 });
 renderServices();
 let categoryBannerTextIndex=0;
-function renderMotionBannerSlider(){
- const mount=document.getElementById("featuredBannerMount");
- if(!mount)return;
- const items=featuredServiceBanners.filter(b=>services.some(s=>s.id===b.serviceId));
- if(!items.length){mount.innerHTML="";return;}
- const slides=items.map((banner,index)=>{
-  const serviceIndex=services.findIndex(service=>service.id===banner.serviceId);
-  return '<div class="motionBannerSlide">'+(banner.image?'<img src="'+escapeHTML(banner.image)+'" alt="" loading="'+(index===0?'eager':'lazy')+'">':'')+'<button type="button" class="motionBannerLink" data-featured-service="'+serviceIndex+'" aria-label="Open linked service"></button></div>';
- }).join("");
- mount.innerHTML='<section class="motionBannerSection" aria-label="Popular Services"><h2 class="motionBannerHeading">Popular Services</h2><div class="motionBannerViewport" id="motionBannerViewport">'+slides+'</div></section>';
- const viewport=document.getElementById("motionBannerViewport");
- if(viewport&&!viewport.dataset.swipeReady){
-  viewport.dataset.swipeReady="true";
-  let timer=null;
-  const stop=()=>{if(timer){clearInterval(timer);timer=null;}};
-  const start=()=>{stop();timer=setInterval(()=>{
-   const slide=viewport.querySelector(".motionBannerSlide");
-   if(!slide||viewport.scrollWidth<=viewport.clientWidth)return;
-   const step=slide.getBoundingClientRect().width+11,max=viewport.scrollWidth-viewport.clientWidth;
-   viewport.scrollTo({left:viewport.scrollLeft+step>=max-4?0:viewport.scrollLeft+step,behavior:"smooth"});
-  },4500);};
-  viewport.addEventListener("pointerdown",stop,{passive:true});
-  viewport.addEventListener("pointerup",start,{passive:true});
-  viewport.addEventListener("pointercancel",start,{passive:true});
-  start();
- }
-}
-document.getElementById("featuredBannerMount").addEventListener("click",event=>{
- const button=event.target.closest("[data-featured-service]");
- if(button)openServiceDetails(Number(button.dataset.featuredService));
-});
 function renderCategoryBanner(){
  const container=document.getElementById("categoryBanner");
  if(!container)return;
  container.hidden=!categoryBannerImage;
  container.dataset.speed=categoryBannerEffects.speed || "normal";
- container.innerHTML=categoryBannerImage?`<img src="${categoryBannerImage}" alt="Category banner" loading="eager" decoding="async"><div class="categoryBannerCopy"><span class="categoryBannerText"></span></div><div class="categoryBannerEffects" aria-hidden="true">${categoryBannerEffects.lights?'<span class="categoryBannerLights"></span>':""}${categoryBannerEffects.flowers?'<span class="categoryBannerGarland"><span>🌼</span><span>🌸</span><span>🌼</span><span>🌺</span><span>🌼</span><span>🌸</span><span>🌼</span></span>':""}</div>`:"";
+ container.innerHTML=categoryBannerImage?`<img src="${categoryBannerImage}" alt="Category banner" loading="eager" decoding="async" fetchpriority="high"><div class="categoryBannerCopy"><span class="categoryBannerText"></span></div><div class="categoryBannerEffects" aria-hidden="true">${categoryBannerEffects.lights?'<span class="categoryBannerLights"></span>':""}${categoryBannerEffects.flowers?'<span class="categoryBannerGarland"><span>🌼</span><span>🌸</span><span>🌼</span><span>🌺</span><span>🌼</span><span>🌸</span><span>🌼</span></span>':""}</div>`:"";
  const text=container.querySelector(".categoryBannerText");
  if(text) text.textContent=categoryBannerMessages[categoryBannerTextIndex] || "";
 }
@@ -656,7 +946,7 @@ setInterval(()=>{
 },2800);
 function renderAds(){
 document.getElementById("adBanner").innerHTML=adImage?
-`<img src="${adImage}" alt="Advertisement">`:
+`<img src="${adImage}" alt="Advertisement" loading="lazy" decoding="async" fetchpriority="low">`:
 "📢 Special Offers – Book Your Service Today!";
 document.getElementById("appBanner").innerHTML=
 (appImage?`<img src="${appImage}" alt="App promotion">`:"")+
@@ -678,6 +968,7 @@ function loadCustomerProfile(){
   if(profile.phone)document.getElementById("phone").value=profile.phone;
   if(profile.address)document.getElementById("address").value=profile.address;
  }catch(error){console.warn("Could not load saved customer details.",error);}
+ updateShebaCartDockVisibility();
 }
 function saveCustomerProfile(){
  try{
@@ -687,46 +978,151 @@ function saveCustomerProfile(){
    address:document.getElementById("address").value.trim()
   }));
  }catch(error){console.warn("Could not save customer details on this device.",error);}
+ updateShebaCartDockVisibility();
 }
 ["customer","phone","address"].forEach(id=>{
  const field=document.getElementById(id);
- field.addEventListener("input",saveCustomerProfile);
- field.addEventListener("change",saveCustomerProfile);
+ field.addEventListener("input",()=>{saveCustomerProfile();});
+ field.addEventListener("change",()=>{saveCustomerProfile();});
 });
+let smBookingDetailsStage=false;
+function hasCompleteBookingProfile(){
+ // The first six booking fields are mandatory; the seventh (Additional Information) is optional.
+ return ["customer","phone","serviceChoice","date","time","address"].every(id=>{
+  const field=document.getElementById(id);
+  return !!field&&!!String(field.value||"").trim();
+ });
+}
+function updateShebaCartDockVisibility(){
+ const dock=document.getElementById("smCartDock");
+ const button=document.getElementById("smViewCart");
+ if(!dock)return;
+ const hasItems=typeof smCartCount==="function"&&smCartCount()>0;
+ dock.style.display=hasItems?"block":"none";
+ if(button){
+  const ready=!smBookingDetailsStage||hasCompleteBookingProfile();
+  button.disabled=!ready;
+  button.setAttribute("aria-disabled",String(!ready));
+  button.title=ready?"Open your cart":"Please complete the first six booking fields";
+ }
+}
+["customer","phone","serviceChoice","date","time","address"].forEach(id=>{
+ const field=document.getElementById(id);
+ if(field){
+  field.addEventListener("input",updateShebaCartDockVisibility);
+  field.addEventListener("change",updateShebaCartDockVisibility);
+ }
+});
+let smBookingSectionWasVisible=false;
+const smBookingSection=document.getElementById("booking");
+if(smBookingSection&&"IntersectionObserver" in window){
+ const smBookingObserver=new IntersectionObserver(entries=>{
+  const entry=entries[0];
+  if(entry.isIntersecting){
+   smBookingSectionWasVisible=true;
+  }else if(smBookingSectionWasVisible){
+   // Once the booking form scrolls out of view, re-enable the cart button.
+   smBookingDetailsStage=false;
+   smBookingSectionWasVisible=false;
+   updateShebaCartDockVisibility();
+  }
+ },{threshold:0.01});
+ smBookingObserver.observe(smBookingSection);
+}
+
+/* ShebaMate Preview Cart: settings are shared with the Admin Panel through Firestore. */
+let smCart=[];
 loadCustomerProfile();
+let smCartConfig={quantityControl:true,maxQuantity:5,minimumOrder:200};
+function smCartTotal(){return smCart.reduce((sum,item)=>sum+(Number(item.price)||0)*(Number(item.quantity)||0),0)}
+function smCartCount(){return smCart.reduce((sum,item)=>sum+(Number(item.quantity)||0),0)}
+function smCartKey(serviceIndex){return String(serviceIndex)}
+function renderShebaCart(){
+ const count=smCartCount(),total=smCartTotal();
+ updateShebaCartDockVisibility();
+ const view=document.getElementById("smViewCart");
+ if(view)view.textContent="View Cart · "+count+" Items";
+ const rows=document.getElementById("smCartRows");
+ if(rows){
+  rows.innerHTML=smCart.length?smCart.map((item,index)=>'<div class="smCartRow"><div><strong>'+escapeHTML(item.name)+'</strong><small>'+escapeHTML(item.optionName||"Standard")+' · ₹'+item.price+' each</small></div><div class="smQty">'+(item.quantityControl?'<button type="button" onclick="window.changeShebaCartQty('+index+',-1)" aria-label="Decrease">−</button>':'')+'<b>'+item.quantity+'</b>'+(item.quantityControl?'<button type="button" onclick="window.changeShebaCartQty('+index+',1)" aria-label="Increase">＋</button>':'')+'<button type="button" onclick="window.removeShebaCartItem('+index+')" aria-label="Remove service" title="Remove service">×</button></div></div>').join(""):'<p style="color:#68778e;text-align:center;padding:24px 0">Your cart is empty. Add a service to continue.</p>';
+ }
+ const totalEl=document.getElementById("smCartTotal");
+ if(totalEl)totalEl.innerHTML='<span>Total</span><span>₹'+total+'</span>';
+ const notice=document.getElementById("smCartNotice");
+ const min=Math.max(0,Number(smCartConfig.minimumOrder)||0);
+ if(notice){notice.style.display="none";notice.textContent="";}
+ const place=document.getElementById("smPlaceOrder");
+ if(place){place.disabled=!count;place.style.opacity=place.disabled?".5":"1";place.style.cursor=place.disabled?"not-allowed":"pointer"}
+}
+function openShebaCart(){document.getElementById("smCartModal").classList.add("open");renderShebaCart();document.body.style.overflow="hidden"}
+function closeShebaCart(){document.getElementById("smCartModal").classList.remove("open");document.body.style.overflow=""}
+function addCurrentServiceToCart(){
+ const service=services[currentDetailServiceIndex];if(!service)return;
+ if(!isServiceAvailableInSelectedArea(service)){alert("This service is not available in your selected area.");return;}
+ const option=currentDetailOptionIndex>=0?(service.options||[])[currentDetailOptionIndex]:null;
+ const price=Number(option?option.price:service.price)||0;
+ const quantityControl=service.quantityControl===true;
+ const maxQuantity=Math.max(1,Math.min(99,Number(service.maxQuantity)||5));
+ const sameServiceItems=smCart.filter(item=>item.serviceIndex===currentDetailServiceIndex);
+ const sameServiceCount=sameServiceItems.reduce((sum,item)=>sum+item.quantity,0);
+ const index=smCart.findIndex(item=>item.serviceIndex===currentDetailServiceIndex&&item.optionIndex===currentDetailOptionIndex);
+ if(!quantityControl&&sameServiceItems.length){alert("This service can only be added once.");return;}
+ if(quantityControl&&sameServiceCount>=maxQuantity){alert("Maximum quantity for this service is "+maxQuantity+".");return;}
+ if(index>=0){smCart[index].quantity++;}
+ else{smCart.push({serviceIndex:currentDetailServiceIndex,optionIndex:currentDetailOptionIndex,name:service.name,optionName:option?.name||"Standard",price,quantity:1,quantityControl,maxQuantity});}
+ renderShebaCart();
+}
+function changeShebaCartQty(index,delta){
+ if(!smCart[index]?.quantityControl)return;
+ const next=smCart[index].quantity+delta;
+ const serviceIndex=smCart[index].serviceIndex;
+ const serviceCount=smCart.filter(item=>item.serviceIndex===serviceIndex).reduce((sum,item)=>sum+item.quantity,0);
+ if(next<1){smCart.splice(index,1)}
+ else if(delta>0&&serviceCount>=Math.max(1,Number(smCart[index].maxQuantity)||5)){return}
+ else smCart[index].quantity=next;
+ renderShebaCart();
+}
+function removeShebaCartItem(index){if(index<0||index>=smCart.length)return;smCart.splice(index,1);renderShebaCart();}
+function proceedShebaCartOrder(){
+ const total=smCartTotal(),min=Math.max(0,Number(smCartConfig.minimumOrder)||0);
+ if(!smCart.length){renderShebaCart();return}
+ if(total<min){
+  renderShebaCart();
+  const notice=document.getElementById("smCartNotice");
+  if(notice){notice.style.display="block";notice.textContent="⚠️ Minimum order amount is ₹"+min+". Add services worth ₹"+(min-total)+" more to place your order."}
+  return;
+ }
+ const summary=smCart.map(item=>item.name+(item.optionName!=="Standard"?" - "+item.optionName:"")+" × "+item.quantity+" (₹"+(item.price*item.quantity)+")").join("; ");
+ const choice=document.getElementById("serviceChoice");
+ choice.innerHTML='<option value="'+escapeHTML(summary)+'">'+escapeHTML(summary)+'</option>';
+ choice.value=summary;
+ updateShebaCartDockVisibility();
+ window.smPendingCartOrder={items:smCart.map(item=>({...item})),totalPrice:total,itemCount:smCartCount()};
+ smBookingDetailsStage=true;
+ updateShebaCartDockVisibility();
+ closeShebaCart();
+ document.getElementById("booking").scrollIntoView({behavior:"smooth",block:"start"});
+ document.getElementById("bookingMessage").textContent="Your cart is ready. Complete your details to place the order.";
+}
+window.openShebaCart=openShebaCart;window.closeShebaCart=closeShebaCart;
+window.addCurrentServiceToCart=addCurrentServiceToCart;
+window.changeShebaCartQty=changeShebaCartQty;window.removeShebaCartItem=removeShebaCartItem;window.proceedShebaCartOrder=proceedShebaCartOrder;
+window.addEventListener("shebaMateCartConfigLoaded",event=>{smCartConfig={...smCartConfig,...(event.detail||{})};renderShebaCart()});
+renderShebaCart();
+
 document.getElementById("bookingForm").addEventListener("submit", async function(e){
 e.preventDefault();
 const message=document.getElementById("bookingMessage");
 const button=this.querySelector("button");
 if(!window.shebaMateFirebase?.db){message.textContent="Booking could not be sent. Please check your connection.";return;}
-if(!customerCoverageLoaded||customerCoverageError){message.textContent="Service availability could not be verified. Please wait and try again.";return;}
-if(customerCoverageEnabled&&(!customerAreasLoaded||customerAreasError)){message.textContent="Your service areas are still loading or unavailable. Please wait and try again.";return;}
 button.disabled=true; message.textContent="Sending your booking...";
 try{
- if(customerCoverageEnabled&&!selectedCustomerAreaId){message.textContent="Please select your service area before booking.";button.disabled=false;document.getElementById("customerLocationPicker").scrollIntoView({behavior:"smooth",block:"center"});return;}
- const selectedArea=customerServiceAreas.find(x=>x.id===selectedCustomerAreaId&&x.enabled!==false);
- if(customerCoverageEnabled&&!selectedArea){
-  message.textContent="Your selected area is no longer available. Please choose an active service area.";
-  button.disabled=false;
-  document.getElementById("customerLocationPicker").scrollIntoView({behavior:"smooth",block:"center"});
-  return;
- }
- const selectedServiceValue=document.getElementById("serviceChoice").value;
- const matchingService=services.find(service=>{
-  if(customerCoverageEnabled&&!isServiceAvailableInSelectedArea(service))return false;
-  const standard=service.name+" - ₹"+(Number(service.price)||0);
-  if(selectedServiceValue===standard)return true;
-  return (service.options||[]).some(option=>selectedServiceValue===service.name+" - "+option.name+" - ₹"+option.price);
- });
- if(!matchingService){
-  message.textContent=customerCoverageEnabled
-   ?"That service is not available in your selected area. Please choose another service."
-   :"Please select a valid service before booking.";
-  document.getElementById("serviceChoice").focus();
-  button.disabled=false;
-  return;
- }
- const booking={name:document.getElementById("customer").value.trim(),phone:document.getElementById("phone").value.trim(),service:selectedServiceValue,date:document.getElementById("date").value,time:document.getElementById("time").value,address:document.getElementById("address").value.trim(),extra:document.getElementById("extra").value.trim(),status:"Pending",createdAt:window.shebaMateFirebase.serverTimestamp(),...(customerCoverageEnabled?{serviceArea:[selectedArea.name,selectedArea.city,selectedArea.district].filter(Boolean).join(", ")}:{})};
+ const chosenArea=locationConfig.areas.find(area=>area.id===selectedAreaId&&area.enabled!==false);
+ if(locationConfig.enabled&&!chosenArea){message.textContent="Please select an available service area before booking.";return;}
+ const selectedServiceValue=document.getElementById("serviceChoice").value.trim().slice(0,160);
+ const selectedService=services.find(service=>{const name=String(service.name||"").trim().replace(/\\s+/g," ");const value=selectedServiceValue.replace(/\\s+/g," ");return name&&(value===name||value.startsWith(name+" - "));});
+ const booking={name:document.getElementById("customer").value.trim().slice(0,80),phone:document.getElementById("phone").value.trim().slice(0,20),service:selectedServiceValue,...(selectedService?.id?{serviceId:String(selectedService.id).slice(0,200)}:{}),date:document.getElementById("date").value,time:document.getElementById("time").value,address:document.getElementById("address").value.trim().slice(0,500),extra:document.getElementById("extra").value.trim().slice(0,1000),status:"Pending",...(locationConfig.enabled?{serviceAreaId:String(chosenArea.id).slice(0,200),serviceAreaName:String(chosenArea.name).slice(0,120)}:{}),createdAt:window.shebaMateFirebase.serverTimestamp()};
+ if(booking.name.length<2||booking.phone.length<7||!booking.service||!booking.date||!booking.time||booking.address.length<5){message.textContent="Please check: name (2+ characters), mobile (7+ digits), service, date, time and address (5+ characters) are required.";return;}
  // Persist customer details at submission time as a reliable fallback to input events.
  try{localStorage.setItem(customerProfileKey,JSON.stringify({name:booking.name,phone:booking.phone,address:booking.address}));}catch(profileError){console.warn("Could not save customer details.",profileError);}
  const saved=await window.shebaMateFirebase.addDoc(window.shebaMateFirebase.collection(window.shebaMateFirebase.db,"bookings"),booking);
@@ -766,7 +1162,9 @@ try{
    console.warn("Booking saved to Firebase, but local order history could not be cached.",cacheError);
  }
  this.reset();
+ smBookingDetailsStage=false;
  loadCustomerProfile();
+ updateShebaCartDockVisibility();
 }catch(error){
  console.error("Booking submission failed",error);
  const reason=error?.code || error?.message || String(error) || "Unknown error";
@@ -774,59 +1172,95 @@ try{
 }
 finally{button.disabled=false;}
 });
-function renderSavedBookingIds(){
+
+let customerNotifications=[];
+function getReadNotificationIds(){try{return JSON.parse(localStorage.getItem("sm2_read_notifications")||"[]")}catch(e){return[]}}
+function renderCustomerNotifications(){
+ const list=document.getElementById("notificationList"),count=document.getElementById("notificationCount");
+ if(!list||!count)return;
+ const readIds=getReadNotificationIds();
+ const unread=customerNotifications.filter(item=>!readIds.includes(item.id)).length;
+ count.textContent=unread>99?"99+":String(unread);count.style.display=unread?"inline-grid":"none";
+ list.innerHTML="";
+ if(!customerNotifications.length){list.textContent="No new notifications right now.";return;}
+ customerNotifications.forEach(item=>{
+  const card=document.createElement("article");card.className="notificationCard"+(readIds.includes(item.id)?"":" unread");
+  if(item.image){const image=document.createElement("img");image.src=item.image;image.alt="";image.loading="lazy";card.appendChild(image);}
+  if(item.title){const title=document.createElement("h3");title.textContent=item.title;card.appendChild(title);}
+  if(item.message){const message=document.createElement("p");message.textContent=item.message;card.appendChild(message);}
+  const date=document.createElement("small");date.textContent=item.createdAt?.toDate?item.createdAt.toDate().toLocaleString():"ShebaMate";
+  card.appendChild(date);list.appendChild(card);
+ });
+}
+window.addEventListener("shebaMateNotificationsLoaded",event=>{customerNotifications=Array.isArray(event.detail)?event.detail:[];renderCustomerNotifications();});
+document.getElementById("notificationBell").addEventListener("click",()=>{
+ document.getElementById("notificationInbox").classList.add("open");
+ const ids=customerNotifications.map(item=>item.id);
+ try{localStorage.setItem("sm2_read_notifications",JSON.stringify([...new Set([...getReadNotificationIds(),...ids])].slice(-300)));}catch(e){}
+ renderCustomerNotifications();
+});
+document.getElementById("notificationClose").addEventListener("click",()=>document.getElementById("notificationInbox").classList.remove("open"));
+document.getElementById("notificationInbox").addEventListener("click",event=>{if(event.target.id==="notificationInbox")event.currentTarget.classList.remove("open");});
+
+const orderStatusNames=["Pending","Accepted","In Progress","Completed","Cancelled"];
+function normalizeOrderStatus(value){
+ const status=String(value||"Pending").trim().toLowerCase();
+ if(status==="in progress"||status==="in-progress")return "In Progress";
+ const found=orderStatusNames.find(item=>item.toLowerCase()===status);
+ return found||"Pending";
+}
+function statusClassName(status){return status.toLowerCase().replace(/\\s+/g,"-");}
+async function renderSavedBookingIds(){
  const list=document.getElementById("myOrdersList");
+ if(!list)return;
  list.innerHTML="";
  const localOrders=load("sm2_orders",[]);
- if(!Array.isArray(localOrders)||!localOrders.length){
-  list.textContent="No saved bookings on this device yet.";
-  return;
- }
- const heading=document.createElement("h3");
- heading.textContent="Your Saved Booking IDs";
- list.appendChild(heading);
- localOrders.slice().reverse().forEach(order=>{
-  if(!order||!order.id)return;
-  const card=document.createElement("div");card.className="orderCard";
-  const bookedValue=String(order.serviceName || order.service || "").trim().replace(/\\s+/g," ").toLowerCase();
-  const matchedService=services
-   .slice()
-   .sort((a,b)=>String(b.name||"").length-String(a.name||"").length)
-   .find(service=>{
-    const serviceName=String(service.name||"").trim().replace(/\\s+/g," ").toLowerCase();
-    return serviceName && (bookedValue===serviceName || bookedValue.startsWith(serviceName+" - "));
-   });
+ const orders=Array.isArray(localOrders)?localOrders.filter(order=>order&&order.id):[];
+ if(!orders.length){list.textContent="No saved bookings on this device yet.";return;}
+ const cardsHost=document.createElement("div");cardsHost.id="savedOrderCards";list.appendChild(cardsHost);
+ orders.slice().reverse().forEach(order=>{
+  const card=document.createElement("div");card.className="orderCard";card.dataset.orderId=order.id;
+  const bookedValue=String(order.serviceName||order.service||"").trim().replace(/\\s+/g," ").toLowerCase();
+  const matchedService=services.slice().sort((a,b)=>String(b.name||"").length-String(a.name||"").length).find(service=>{
+   const serviceName=String(service.name||"").trim().replace(/\\s+/g," ").toLowerCase();
+   return serviceName&&(bookedValue===serviceName||bookedValue.startsWith(serviceName+" - "));
+  });
   if(matchedService?.image){
-   const photo=document.createElement("img");
-   photo.src=matchedService.image;
-   photo.alt=(matchedService.name||"Booked service")+" photo";
-   photo.loading="lazy";
-   photo.style.cssText="display:block;width:100%;max-width:180px;height:112px;object-fit:cover;border-radius:10px;margin:0 0 10px;";
-   card.appendChild(photo);
+   const photo=document.createElement("img");photo.src=matchedService.image;photo.alt=(matchedService.name||"Booked service")+" photo";photo.loading="lazy";
+   photo.style.cssText="display:block;width:100%;max-width:180px;height:112px;object-fit:cover;border-radius:10px;margin:0 0 10px;";card.appendChild(photo);
   }
-  const idLine=document.createElement("p");
-  idLine.textContent="Booking ID: "+order.id;
-  const copy=document.createElement("button");copy.type="button";copy.className="primary";copy.textContent="Copy Booking ID";
-  copy.addEventListener("click",async()=>{
-   try{await navigator.clipboard.writeText(order.id);copy.textContent="Copied ✓";}
-   catch(error){window.prompt("Copy your Booking ID:",order.id);}
-  });
-  const track=document.createElement("button");track.type="button";track.className="primary";track.textContent="Track This Booking";
-  track.addEventListener("click",()=>{
-   document.getElementById("ordersReference").value=order.id;
-   showMyOrders();
-  });
-  card.append(idLine,copy,track);
-  if(order.service){const service=document.createElement("p");service.textContent="Service: "+order.service;card.appendChild(service);}
+  const service=document.createElement("p");service.textContent="Service: "+(order.service||order.serviceName||"Service booking");card.appendChild(service);
   if(order.date){const date=document.createElement("p");date.textContent="Date: "+order.date;card.appendChild(date);}
-  list.appendChild(card);
+  if(order.time){const time=document.createElement("p");time.textContent="Time: "+order.time;card.appendChild(time);}
+  const status=document.createElement("span");status.className="orderStatusBadge "+statusClassName(normalizeOrderStatus(order.status));status.textContent=normalizeOrderStatus(order.status);card.appendChild(status);
+  const idLine=document.createElement("p");idLine.textContent="Booking ID: "+order.id;card.appendChild(idLine);
+  const copy=document.createElement("button");copy.type="button";copy.className="primary";copy.textContent="Copy Booking ID";
+  copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.id);copy.textContent="Copied ✓";}catch(error){window.prompt("Copy your Booking ID:",order.id);}});
+  card.appendChild(copy);cardsHost.appendChild(card);
  });
+ // Refresh each saved order's latest status from its public orderTracking document.
+ if(window.shebaMateFirebase?.db&&window.shebaMateFirebase.getDoc&&window.shebaMateFirebase.doc){
+  await Promise.all(orders.map(async order=>{
+   try{
+    const ref=window.shebaMateFirebase.doc(window.shebaMateFirebase.db,"orderTracking",order.id);
+    const snap=await window.shebaMateFirebase.getDoc(ref);
+    if(!snap.exists())return;
+    const latest=normalizeOrderStatus(snap.data().status);
+    order.status=latest;
+    const card=cardsHost.querySelector('[data-order-id="'+CSS.escape(order.id)+'"]');
+    const badge=card?.querySelector(".orderStatusBadge");
+    if(badge){badge.textContent=latest;badge.className="orderStatusBadge "+statusClassName(latest);}
+   }catch(error){console.warn("Could not refresh order status for",order.id,error);}
+  }));
+  try{localStorage.setItem("sm2_orders",JSON.stringify(localOrders));}catch(error){}
+
+ }
 }
 async function showMyOrders(){
 const reference=document.getElementById("ordersReference").value.trim();
-const list=document.getElementById("myOrderStatusResult");
-renderSavedBookingIds();
+const list=document.getElementById("myOrdersList");
 list.innerHTML="";
+renderSavedBookingIds();
 if(!reference){return;}
 if(!window.shebaMateFirebase?.db || !window.shebaMateFirebase.getDoc || !window.shebaMateFirebase.doc){
  list.textContent="Order tracking is unavailable. Please refresh and try again.";return;
@@ -853,36 +1287,12 @@ try{
  list.textContent=error?.code==="permission-denied"?"Order tracking permission was denied. Please contact ShebaMate support.":"Could not check order status. Please try again.";
 }
 }
+window.startShebaMate = function(){
+ const welcome=document.getElementById("welcomeScreen"); if(welcome) welcome.style.display="none";
+};
 renderSavedBookingIds();
-
-let customerNotifications=[];
-function getReadNotificationIds(){try{return JSON.parse(localStorage.getItem("sm2_read_notifications")||"[]")}catch(e){return[]}}
-function renderCustomerNotifications(){
- const list=document.getElementById("notificationList"),count=document.getElementById("notificationCount");
- if(!list||!count)return;
- const readIds=getReadNotificationIds();
- const unread=customerNotifications.filter(item=>!readIds.includes(item.id)).length;
- count.textContent=unread>99?"99+":String(unread);count.style.display=unread?"inline-grid":"none";
- list.innerHTML="";
- if(!customerNotifications.length){list.textContent="No new notifications right now.";return;}
- customerNotifications.forEach(item=>{
-  const card=document.createElement("article");card.className="notificationCard"+(readIds.includes(item.id)?"":" unread");
-  if(item.image){const image=document.createElement("img");image.src=item.image;image.alt="";image.loading="lazy";card.appendChild(image);}
-  if(item.title){const title=document.createElement("h3");title.textContent=item.title;card.appendChild(title);}
-  if(item.message){const message=document.createElement("p");message.textContent=item.message;card.appendChild(message);}
-  const date=document.createElement("small");date.textContent=item.createdAt?.toDate?item.createdAt.toDate().toLocaleString():"Sheba Mate";
-  card.appendChild(date);list.appendChild(card);
- });
-}
-window.addEventListener("shebaMateNotificationsLoaded",event=>{customerNotifications=Array.isArray(event.detail)?event.detail:[];renderCustomerNotifications();});
-document.getElementById("notificationBell").addEventListener("click",()=>{
- document.getElementById("notificationInbox").classList.add("open");
- const ids=customerNotifications.map(item=>item.id);
- try{localStorage.setItem("sm2_read_notifications",JSON.stringify([...new Set([...getReadNotificationIds(),...ids])].slice(-300)));}catch(e){}
- renderCustomerNotifications();
-});
-document.getElementById("notificationClose").addEventListener("click",()=>document.getElementById("notificationInbox").classList.remove("open"));
-document.getElementById("notificationInbox").addEventListener("click",event=>{if(event.target.id==="notificationInbox")event.currentTarget.classList.remove("open");});
 </script>
+
+
 </body>
 </html>
