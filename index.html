@@ -1144,26 +1144,27 @@ try{
  list.textContent=error?.code==="permission-denied"?"Order tracking permission was denied. Please contact ShebaMate support.":"Could not check order status. Please try again.";
 }
 }
-// Android WebView can ignore the autoplay attribute until playback is explicitly requested.
+// Robust muted autoplay for Android WebView and mobile browsers.
 (function(){
  const video=document.getElementById("welcomeVideo");
  if(!video) return;
+ video.autoplay=true;
  video.muted=true;
  video.defaultMuted=true;
  video.playsInline=true;
- video.setAttribute("muted","");
- video.setAttribute("playsinline","");
- video.setAttribute("autoplay","");
- const tryWelcomeAutoplay=()=>{
-   if(video.paused){
-     const attempt=video.play();
-     if(attempt && typeof attempt.catch==="function") attempt.catch(()=>{});
-   }
+ ["autoplay","muted","playsinline","webkit-playsinline"].forEach(a=>video.setAttribute(a,""));
+ const playWelcome=()=>{
+   video.muted=true;
+   const result=video.play();
+   if(result && typeof result.catch==="function") result.catch(()=>{});
  };
- video.addEventListener("canplay",tryWelcomeAutoplay,{once:true});
- video.addEventListener("loadeddata",tryWelcomeAutoplay,{once:true});
- document.addEventListener("visibilitychange",()=>{if(!document.hidden)tryWelcomeAutoplay();});
- tryWelcomeAutoplay();
+ ["loadedmetadata","loadeddata","canplay","canplaythrough"].forEach(eventName=>{
+   video.addEventListener(eventName,playWelcome);
+ });
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)playWelcome();});
+ window.addEventListener("pageshow",playWelcome);
+ try{video.load();}catch(e){}
+ playWelcome();
 })();
 window.startShebaMate = function(){
  const welcome=document.getElementById("welcomeScreen"); if(welcome) welcome.style.display="none";
