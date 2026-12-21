@@ -50,6 +50,22 @@ jobs:
           }
           EOF
           npx cap add android
+          MAIN_ACTIVITY=$(find android/app/src/main/java -name MainActivity.java | head -n 1)
+          PACKAGE_LINE=$(grep '^package ' "$MAIN_ACTIVITY" | head -n 1)
+          cat > "$MAIN_ACTIVITY" <<EOF
+          $PACKAGE_LINE
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+            }
+          }
+          EOF
           sed -i 's/versionCode 1/versionCode 2/; s/versionName "1.0"/versionName "2.0"/' android/app/build.gradle
           cd android && ./gradlew assembleDebug
           mkdir -p ../release
