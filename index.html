@@ -252,6 +252,15 @@ button{cursor:pointer}
 <div class="dateTimeWrap"><input id="time" type="time" required aria-label="Select Time"></div>
 <textarea id="address" placeholder="Your Address" maxlength="500" required></textarea>
 <textarea id="extra" placeholder="Additional Information" maxlength="1000"></textarea>
+<div id="upiPaymentBox" class="item" hidden style="margin:12px 0;padding:14px;border:1px solid #d8deea;border-radius:12px">
+<h3 style="margin-top:0">Payment Method</h3>
+<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="radio" name="paymentMethod" value="cash_on_service" checked> Cash on Service</label>
+<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="radio" name="paymentMethod" value="upi"> Pay by UPI</label>
+<div id="upiPaymentDetails" hidden style="text-align:center;margin-top:12px">
+<p id="upiPayeeName" style="font-weight:700"></p><img id="upiQrCode" alt="UPI payment QR code" width="220" height="220" style="max-width:100%;background:#fff;padding:8px;border-radius:8px">
+<p>UPI ID: <strong id="upiDisplayId"></strong></p><a id="upiPayLink" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#16834a;color:#fff;text-decoration:none" href="#">Open UPI App</a>
+<input id="upiTransactionId" maxlength="80" placeholder="Transaction ID / UTR" style="margin-top:12px" autocomplete="off"><small>After paying, enter the UTR / transaction ID. Payment will be verified manually.</small>
+</div></div>
 <button class="primary">Submit Booking</button>
 </form>
 <p id="bookingMessage"></p>
@@ -308,6 +317,11 @@ try {
   }
   const auth = getAuth(app);
   window.shebaMateFirebase = { app, db, auth, addDoc, collection, serverTimestamp, doc, getDoc };
+  onSnapshot(doc(db,"settings","upiPaymentPreview"),snap=>{
+   const d=snap.exists()?snap.data():{};
+   const config={enabled:d.enabled===true,upiId:String(d.upiId||"").trim(),payeeName:String(d.payeeName||"Sheba Mate").trim()};
+   window.__shebaMateUpiConfig=config;window.dispatchEvent(new CustomEvent("shebaMateUpiSettingsLoaded",{detail:config}));
+  },error=>console.warn("UPI settings listener:",error?.code||error?.message));
   onAuthStateChanged(auth,user=>{window.shebaMateUser=user||null;});
   onSnapshot(doc(db,"settings","serviceCoverage"),coverageSnap=>{
     const config={enabled:coverageSnap.exists()&&coverageSnap.data().enabled===true,areas:window.__shebaMateServiceAreas||[]};
@@ -967,6 +981,26 @@ function saveCustomerProfile(){
 });
 loadCustomerProfile();
 
+let shebaMateUpiConfig={enabled:false,upiId:"",payeeName:"Sheba Mate"};
+function renderShebaMateUpi(config){
+ shebaMateUpiConfig=config||shebaMateUpiConfig;
+ const box=document.getElementById("upiPaymentBox"),details=document.getElementById("upiPaymentDetails");
+ if(!box||!details)return;
+ const enabled=shebaMateUpiConfig.enabled===true&&!!shebaMateUpiConfig.upiId;box.hidden=!enabled;
+ if(!enabled){details.hidden=true;return;}
+ const id=shebaMateUpiConfig.upiId,name=shebaMateUpiConfig.payeeName||"Sheba Mate";
+ const uri="upi://pay?pa="+encodeURIComponent(id)+"&pn="+encodeURIComponent(name)+"&cu=INR";
+ document.getElementById("upiPayeeName").textContent="Pay to "+name;
+ document.getElementById("upiDisplayId").textContent=id;
+ document.getElementById("upiQrCode").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(uri);
+ document.getElementById("upiPayLink").href=uri;
+}
+window.addEventListener("shebaMateUpiSettingsLoaded",e=>renderShebaMateUpi(e.detail));
+if(window.__shebaMateUpiConfig)renderShebaMateUpi(window.__shebaMateUpiConfig);
+document.querySelectorAll('input[name="paymentMethod"]').forEach(el=>el.addEventListener("change",()=>{
+ document.getElementById("upiPaymentDetails").hidden=document.querySelector('input[name="paymentMethod"]:checked')?.value!=="upi";
+}));
+
 document.getElementById("bookingForm").addEventListener("submit", async function(e){
 e.preventDefault();
 const message=document.getElementById("bookingMessage");
@@ -978,7 +1012,10 @@ try{
  if(locationConfig.enabled&&!chosenArea){message.textContent="Please select an available service area before booking.";return;}
  const selectedServiceValue=document.getElementById("serviceChoice").value.trim().slice(0,160);
  const selectedService=services.find(service=>{const name=String(service.name||"").trim().replace(/\\s+/g," ");const value=selectedServiceValue.replace(/\\s+/g," ");return name&&(value===name||value.startsWith(name+" - "));});
- const booking={name:document.getElementById("customer").value.trim().slice(0,80),phone:document.getElementById("phone").value.trim().slice(0,20),service:selectedServiceValue,...(selectedService?.id?{serviceId:String(selectedService.id).slice(0,200)}:{}),date:document.getElementById("date").value,time:document.getElementById("time").value,address:document.getElementById("address").value.trim().slice(0,500),extra:document.getElementById("extra").value.trim().slice(0,1000),status:"Pending",...(locationConfig.enabled?{serviceAreaId:String(chosenArea.id).slice(0,200),serviceAreaName:String(chosenArea.name).slice(0,120)}:{}),createdAt:window.shebaMateFirebase.serverTimestamp()};
+ const paymentMethod=document.querySelector('input[name="paymentMethod"]:checked')?.value==="upi"&&shebaMateUpiConfig.enabled?"upi":"cash_on_service";
+  const transactionId=document.getElementById("upiTransactionId")?.value.trim().slice(0,80)||"";
+  if(paymentMethod==="upi"&&transactionId.length<6){message.textContent="Please enter the UPI Transaction ID / UTR after payment.";return;}
+  const booking={name:document.getElementById("customer").value.trim().slice(0,80),phone:document.getElementById("phone").value.trim().slice(0,20),service:selectedServiceValue,...(selectedService?.id?{serviceId:String(selectedService.id).slice(0,200)}:{}),date:document.getElementById("date").value,time:document.getElementById("time").value,address:document.getElementById("address").value.trim().slice(0,500),extra:document.getElementById("extra").value.trim().slice(0,1000),status:"Pending",paymentMethod,paymentStatus:paymentMethod==="upi"?"pending_verification":"pending",...(paymentMethod==="upi"?{transactionId}:{}),...(locationConfig.enabled?{serviceAreaId:String(chosenArea.id).slice(0,200),serviceAreaName:String(chosenArea.name).slice(0,120)}:{}),createdAt:window.shebaMateFirebase.serverTimestamp()};
  if(booking.name.length<2||booking.phone.length<7||!booking.service||!booking.date||!booking.time||booking.address.length<5){message.textContent="Please check: name (2+ characters), mobile (7+ digits), service, date, time and address (5+ characters) are required.";return;}
  // Persist customer details at submission time as a reliable fallback to input events.
  try{localStorage.setItem(customerProfileKey,JSON.stringify({name:booking.name,phone:booking.phone,address:booking.address}));}catch(profileError){console.warn("Could not save customer details.",profileError);}
