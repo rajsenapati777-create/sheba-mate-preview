@@ -1136,7 +1136,9 @@ async function renderSavedBookingIds(){
   const service=document.createElement("p");service.textContent="Service: "+(order.service||order.serviceName||"Service booking");card.appendChild(service);
   if(order.date){const date=document.createElement("p");date.textContent="Date: "+order.date;card.appendChild(date);}
   if(order.time){const time=document.createElement("p");time.textContent="Time: "+order.time;card.appendChild(time);}
-  const status=document.createElement("span");status.className="orderStatusBadge "+statusClassName(normalizeOrderStatus(order.status));status.textContent=normalizeOrderStatus(order.status);card.appendChild(status);
+  const status=document.createElement("span");status.className="orderStatusBadge "+statusClassName(normalizeOrderStatus(order.status));status.textContent=({Pending:"অপেক্ষা করছে",Accepted:"পার্টনার আসছে","In Progress":"কাজ চলছে",Completed:"কাজ শেষ",Cancelled:"বাতিল"})[normalizeOrderStatus(order.status)];card.appendChild(status);
+  if(order.partnerName){const partner=document.createElement("p");partner.textContent="পার্টনার: "+order.partnerName;card.appendChild(partner);}
+  if(order.partnerPhone){const call=document.createElement("a");call.href="tel:"+order.partnerPhone;call.textContent="পার্টনারকে ফোন করুন: "+order.partnerPhone;call.style.cssText="display:inline-block;margin:6px 0;color:#087a43;font-weight:700;";card.appendChild(call);}
   const idLine=document.createElement("p");idLine.textContent="Booking ID: "+order.id;card.appendChild(idLine);
   const copy=document.createElement("button");copy.type="button";copy.className="primary";copy.textContent="Copy Booking ID";
   copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.id);copy.textContent="Copied ✓";}catch(error){window.prompt("Copy your Booking ID:",order.id);}});
@@ -1149,8 +1151,11 @@ async function renderSavedBookingIds(){
     const ref=window.shebaMateFirebase.doc(window.shebaMateFirebase.db,"orderTracking",order.id);
     const snap=await window.shebaMateFirebase.getDoc(ref);
     if(!snap.exists())return;
-    const latest=normalizeOrderStatus(snap.data().status);
+    const trackingData=snap.data();
+    const latest=normalizeOrderStatus(trackingData.status);
     order.status=latest;
+    if(trackingData.partnerName)order.partnerName=String(trackingData.partnerName);
+    if(trackingData.partnerPhone)order.partnerPhone=String(trackingData.partnerPhone);
     const card=cardsHost.querySelector('[data-order-id="'+CSS.escape(order.id)+'"]');
     const badge=card?.querySelector(".orderStatusBadge");
     if(badge){badge.textContent=latest;badge.className="orderStatusBadge "+statusClassName(latest);}
@@ -1181,7 +1186,10 @@ try{
  const card=document.createElement("div");card.className="orderCard";
  const title=document.createElement("b");title.textContent="ShebaMate Order Status";card.appendChild(title);
  const refLine=document.createElement("p");refLine.textContent="Reference: "+reference;card.appendChild(refLine);
- const status=document.createElement("span");status.className="status";status.textContent="Status: "+(data.status||"Pending");card.appendChild(status);
+ const currentStatus=normalizeOrderStatus(data.status);
+ const status=document.createElement("span");status.className="status";status.textContent="অবস্থা: "+({Pending:"অপেক্ষা করছে",Accepted:"পার্টনার আসছে","In Progress":"কাজ চলছে",Completed:"কাজ শেষ",Cancelled:"বাতিল"})[currentStatus];card.appendChild(status);
+ if(data.partnerName){const partner=document.createElement("p");partner.textContent="পার্টনার: "+data.partnerName;card.appendChild(partner);}
+ if(data.partnerPhone){const call=document.createElement("a");call.href="tel:"+data.partnerPhone;call.textContent="পার্টনারকে ফোন করুন: "+data.partnerPhone;call.style.cssText="display:inline-block;margin:6px 0;color:#087a43;font-weight:700;";card.appendChild(call);}
  if(data.updatedAt?.toDate){
   const updated=document.createElement("p");updated.textContent="Last updated: "+data.updatedAt.toDate().toLocaleString();card.appendChild(updated);
  }
