@@ -807,6 +807,42 @@ function loadAdminBookings() {
         field.append(heading, content);
         details.appendChild(field);
       });
+      const partnerBox = document.createElement("div");
+      partnerBox.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;";
+      const partnerName = document.createElement("input");
+      partnerName.type = "text"; partnerName.maxLength = 80; partnerName.placeholder = "Assigned partner name";
+      partnerName.value = String(item.partnerName || "");
+      partnerName.setAttribute("aria-label", "Assigned partner name");
+      const partnerPhone = document.createElement("input");
+      partnerPhone.type = "tel"; partnerPhone.maxLength = 20; partnerPhone.placeholder = "Partner phone";
+      partnerPhone.value = String(item.partnerPhone || "");
+      partnerPhone.setAttribute("aria-label", "Partner phone");
+      const assignPartner = document.createElement("button");
+      assignPartner.type = "button"; assignPartner.textContent = "Save Partner";
+      assignPartner.addEventListener("click", async () => {
+        const name = partnerName.value.trim().slice(0,80);
+        const phone = partnerPhone.value.trim().slice(0,20);
+        if (!name || phone.replace(/\\D/g,"").length < 7) {
+          serviceMessage.textContent = "Enter partner name and a valid phone number.";
+          return;
+        }
+        assignPartner.disabled = true; assignPartner.textContent = "Saving...";
+        try {
+          await updateDoc(doc(db, "bookings", bookingDoc.id), {
+            partnerName: name, partnerPhone: phone, status: "Accepted", updatedAt: serverTimestamp()
+          });
+          await setDoc(doc(db, "orderTracking", bookingDoc.id), {
+            partnerName: name, partnerPhone: phone, status: "Accepted", updatedAt: serverTimestamp()
+          }, { merge: true });
+          assignPartner.textContent = "Partner Saved ✓";
+        } catch (error) {
+          assignPartner.textContent = "Retry";
+          serviceMessage.textContent = "Partner assignment failed: " + (error.code || error.message || "unknown error");
+        } finally { assignPartner.disabled = false; }
+      });
+      partnerBox.append(partnerName, partnerPhone);
+      row.appendChild(partnerBox);
+      row.appendChild(assignPartner);
       const status = document.createElement("select");
       ["Pending", "Accepted", "In Progress", "Completed", "Cancelled"].forEach((value) => {
         const option = document.createElement("option");
