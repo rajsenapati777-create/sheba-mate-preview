@@ -265,6 +265,7 @@ small{color:#68758b}
  <div id="pricingTypeRecords"></div>
  <p id="pricingTypeMessage" role="status">Loading pricing types…</p>
 </div>
+<div class="item" id="upiPaymentSettings"><h4>UPI QR Payment</h4><p><small>Turn UPI payment on or off for the Customer App. Cash on Service remains available. UPI payments are manually verified using the customer's UTR.</small></p><label for="upiPayeeNameInput">Payee / Account Name</label><input id="upiPayeeNameInput" maxlength="80" placeholder="Sheba Mate"><label for="upiIdInput">UPI ID</label><input id="upiIdInput" maxlength="120" placeholder="yourname@upi" autocomplete="off"><button id="saveUpiSettingsButton" type="button">Save UPI Details</button><button id="upiPaymentToggle" type="button">Loading UPI setting…</button><p id="upiPaymentMessage" role="status">Loading UPI payment settings…</p></div>
 <div class="item"><h4>Festival Running Text Glow</h4><p>Yellow background stays the same. Ruby/pink light appears around its edges. Turn it on for festivals and off for normal days.</p><button id="tickerGlowToggle" type="button">Loading setting…</button><p id="tickerGlowMessage" role="status">Reading current setting…</p></div>
 </section>
 <p><small>Admin sign-in uses Firebase Authentication. Services, banners and customer bookings are read and managed through Firestore. Firestore security rules must allow public booking creation and authorised admin reads/updates.</small></p>
@@ -365,6 +366,14 @@ document.getElementById("addPricingTypeButton").addEventListener("click",async()
 });
 
 tickerGlowToggle.addEventListener("click",async()=>{tickerGlowToggle.disabled=true;try{const next=!tickerGlowEnabled;await setDoc(doc(db,"settings","tickerGlow"),{enabled:next,updatedAt:serverTimestamp()},{merge:true});tickerGlowEnabled=next;renderTickerGlowToggle();}catch(error){tickerGlowMessage.textContent="Save failed: "+(error.code||error.message)}finally{tickerGlowToggle.disabled=false}});
+let upiPaymentEnabled=false;
+const upiToggle=document.getElementById("upiPaymentToggle"),upiMessage=document.getElementById("upiPaymentMessage"),upiIdInput=document.getElementById("upiIdInput"),upiPayeeInput=document.getElementById("upiPayeeNameInput");
+function renderUpiPaymentToggle(){upiToggle.textContent=upiPaymentEnabled?"UPI Payment: ON":"UPI Payment: OFF";upiToggle.style.background=upiPaymentEnabled?"#16834a":"#64748b";upiToggle.style.color="#fff";}
+async function loadUpiPaymentSettings(){try{const snap=await getDoc(doc(db,"settings","upiPaymentPreview"));if(snap.exists()){const d=snap.data();upiPaymentEnabled=d.enabled===true;upiIdInput.value=String(d.upiId||"");upiPayeeInput.value=String(d.payeeName||"Sheba Mate");}renderUpiPaymentToggle();upiMessage.textContent="UPI settings loaded. Enter your UPI ID and save before turning payment on.";}catch(e){upiMessage.textContent="Could not load UPI settings: "+(e.code||e.message);}}
+async function saveUpiSettings(){const upiId=upiIdInput.value.trim(),payeeName=upiPayeeInput.value.trim()||"Sheba Mate";if(upiPaymentEnabled&&(!upiId||!upiId.includes("@"))){upiMessage.textContent="Enter a valid UPI ID before enabling UPI payment.";return false;}try{await setDoc(doc(db,"settings","upiPaymentPreview"),{enabled:upiPaymentEnabled,upiId,payeeName,updatedAt:serverTimestamp()},{merge:true});upiMessage.textContent="UPI settings saved ✓";return true;}catch(e){upiMessage.textContent="Save failed: "+(e.code||e.message);return false;}}
+document.getElementById("saveUpiSettingsButton").addEventListener("click",async()=>{const b=document.getElementById("saveUpiSettingsButton");b.disabled=true;await saveUpiSettings();b.disabled=false;});
+upiToggle.addEventListener("click",async()=>{upiToggle.disabled=true;const prev=upiPaymentEnabled;upiPaymentEnabled=!upiPaymentEnabled;if(upiPaymentEnabled&&(!upiIdInput.value.trim()||!upiIdInput.value.includes("@"))){upiPaymentEnabled=false;upiMessage.textContent="First enter and save a valid UPI ID. Then turn UPI ON.";renderUpiPaymentToggle();upiToggle.disabled=false;return;}renderUpiPaymentToggle();if(!await saveUpiSettings()){upiPaymentEnabled=prev;renderUpiPaymentToggle();}upiToggle.disabled=false;});
+
 
 
 function startDashboardLiveCounts() {
@@ -420,6 +429,7 @@ function showAdmin(user) {
     startDashboardLiveCounts();
     startPreviewLocationSettings();
     loadTickerGlowSetting();
+      loadUpiPaymentSettings();
      loadPricingTypes();
      startNotificationAdmin();
     loadCategoryBannerEffects();
