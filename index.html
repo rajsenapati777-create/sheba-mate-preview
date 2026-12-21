@@ -143,7 +143,7 @@ h2{color:#0745a9;font-size:21px;margin:23px 0 12px}
 .appAd h2{color:white;margin:7px}.appAd h2 .brandSheba{color:#000000;text-shadow:0 1px 2px #ffffffaa}.appAd h2 .brandMate{color:#e32626;text-shadow:0 1px 2px #ffffffaa}
 .booking,.orders{background:white;padding:16px;border-radius:17px;margin-top:20px;box-shadow:0 3px 12px #d0d9e9}
 input,textarea,select{width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:10px;margin:6px 0 12px;font-size:15px}
-.dateTimeWrap{position:relative;width:100%}.dateTimeWrap input{display:block;width:100%;box-sizing:border-box}.dateTimePlaceholder{position:absolute;left:24px;top:calc(50% - 3px);transform:translateY(-50%);color:#777;font-size:15px;pointer-events:none}.dateTimeWrap.has-value .dateTimePlaceholder{display:none}
+.dateTimeWrap{position:relative;width:100%}.dateTimeWrap input{display:block;width:100%;min-height:52px;box-sizing:border-box;padding:12px 14px;font-size:16px;line-height:1.4;color:#171717}
 button{cursor:pointer}
 .primary{background:#0755c9;color:white;border:0;border-radius:10px;padding:13px;width:100%;font-weight:bold}
 .support{width:100%;background:#08a64b;color:white;padding:14px;border:0;border-radius:30px;margin:17px 0;font-weight:bold;font-size:16px}
@@ -248,8 +248,8 @@ button{cursor:pointer}
 <input id="customer" placeholder="Your Name" maxlength="80" required>
 <input id="phone" type="tel" placeholder="Mobile Number" maxlength="20" required>
 <select id="serviceChoice" required><option value="">Select Service</option></select>
-<div class="dateTimeWrap"><span class="dateTimePlaceholder">Select Date</span><input id="date" type="date" required aria-label="Select Date"></div>
-<div class="dateTimeWrap"><span class="dateTimePlaceholder">Select Time</span><input id="time" type="time" required aria-label="Select Time"></div>
+<div class="dateTimeWrap"><input id="date" type="date" required aria-label="Select Date"></div>
+<div class="dateTimeWrap"><input id="time" type="time" required aria-label="Select Time"></div>
 <textarea id="address" placeholder="Your Address" maxlength="500" required></textarea>
 <textarea id="extra" placeholder="Additional Information" maxlength="1000"></textarea>
 <button class="primary">Submit Booking</button>
@@ -936,8 +936,7 @@ document.getElementById("appBanner").innerHTML=
 renderAds();
 renderCategoryBanner();
 document.getElementById("tickerText").textContent=ticker;
-// Show date/time hints inside their fields until a value is selected.
-document.querySelectorAll(".dateTimeWrap input").forEach(field=>{const wrap=field.closest(".dateTimeWrap");const sync=()=>wrap.classList.toggle("has-value",!!field.value);field.addEventListener("input",sync);field.addEventListener("change",sync);sync();});
+// Native date/time controls provide their own hints; no overlapping custom labels.
 function goTo(id){const orders=document.getElementById("myOrders");if(id==="myOrders"){orders.hidden=false;}else{orders.hidden=true;}if(id==="logo"){activeCategory="";document.getElementById("servicesHeading").textContent="Our Services";renderCategoryButtons();renderServices();if(typeof closeServiceDetails==="function")closeServiceDetails();}document.getElementById(id).scrollIntoView({behavior:"smooth"})}
 function support(){window.open("https://wa.me/"+supportNumber,"_blank")}
 // Remember customer contact details on this device so repeat bookings are quicker.
@@ -1145,6 +1144,27 @@ try{
  list.textContent=error?.code==="permission-denied"?"Order tracking permission was denied. Please contact ShebaMate support.":"Could not check order status. Please try again.";
 }
 }
+// Android WebView can ignore the autoplay attribute until playback is explicitly requested.
+(function(){
+ const video=document.getElementById("welcomeVideo");
+ if(!video) return;
+ video.muted=true;
+ video.defaultMuted=true;
+ video.playsInline=true;
+ video.setAttribute("muted","");
+ video.setAttribute("playsinline","");
+ video.setAttribute("autoplay","");
+ const tryWelcomeAutoplay=()=>{
+   if(video.paused){
+     const attempt=video.play();
+     if(attempt && typeof attempt.catch==="function") attempt.catch(()=>{});
+   }
+ };
+ video.addEventListener("canplay",tryWelcomeAutoplay,{once:true});
+ video.addEventListener("loadeddata",tryWelcomeAutoplay,{once:true});
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)tryWelcomeAutoplay();});
+ tryWelcomeAutoplay();
+})();
 window.startShebaMate = function(){
  const welcome=document.getElementById("welcomeScreen"); if(welcome) welcome.style.display="none";
 };
