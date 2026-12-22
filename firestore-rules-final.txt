@@ -69,10 +69,12 @@ service cloud.firestore {
 
     function validTracking() {
       return request.resource.data.keys().hasAll(['status', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['status', 'updatedAt', 'paymentStatus'])
+        && request.resource.data.keys().hasOnly(['status', 'updatedAt', 'paymentStatus', 'partnerName', 'partnerPhone'])
         && request.resource.data['status'] in ['Pending', 'Accepted', 'In Progress', 'Completed', 'Cancelled']
         && request.resource.data['updatedAt'] is timestamp
-        && (!request.resource.data.keys().hasAny(['paymentStatus']) || request.resource.data['paymentStatus'] == 'paid_verified');
+        && (!request.resource.data.keys().hasAny(['paymentStatus']) || request.resource.data['paymentStatus'] == 'paid_verified')
+        && (!request.resource.data.keys().hasAny(['partnerName']) || (request.resource.data['partnerName'] is string && request.resource.data['partnerName'].size() <= 80))
+        && (!request.resource.data.keys().hasAny(['partnerPhone']) || (request.resource.data['partnerPhone'] is string && request.resource.data['partnerPhone'].size() <= 20));
     }
 
     function validNotification() {
@@ -96,9 +98,11 @@ service cloud.firestore {
       allow create: if validBooking();
       allow read, delete: if isAdmin();
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'paymentStatus', 'paymentVerifiedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'paymentStatus', 'paymentVerifiedAt', 'partnerName', 'partnerPhone'])
         && request.resource.data['status'] in ['Pending', 'Accepted', 'In Progress', 'Completed', 'Cancelled']
         && request.resource.data['updatedAt'] is timestamp
+        && (!request.resource.data.keys().hasAny(['partnerName']) || (request.resource.data['partnerName'] is string && request.resource.data['partnerName'].size() <= 80))
+        && (!request.resource.data.keys().hasAny(['partnerPhone']) || (request.resource.data['partnerPhone'] is string && request.resource.data['partnerPhone'].size() <= 20))
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['paymentStatus', 'paymentVerifiedAt'])
           || (request.resource.data['paymentStatus'] == 'paid_verified'
             && request.resource.data['paymentVerifiedAt'] is timestamp));
