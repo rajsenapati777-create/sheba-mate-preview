@@ -195,7 +195,7 @@ button{cursor:pointer}
 .welcomeVideoFrame video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
 .welcomeVideoAction{position:absolute;z-index:3;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));display:flex;justify-content:center;padding:0 18px}
 
-</style>
+.sm-live-chat[hidden]{display:none!important}.sm-live-chat{position:fixed;inset:0;z-index:20000;background:#07152a88;display:flex;align-items:flex-end;justify-content:center;padding:12px}.sm-live-chat-panel{width:min(100%,560px);height:min(78vh,680px);background:#fff;border-radius:20px 20px 14px 14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 50px #001b4560}.sm-live-chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 17px;background:linear-gradient(120deg,#062d83,#0878ed);color:#fff}.sm-live-chat-head strong,.sm-live-chat-head small{display:block}.sm-live-chat-head small{color:#e4edff;margin-top:4px}.sm-live-chat-head button{border:0;border-radius:50%;width:34px;height:34px;background:#ffffff25;color:#fff;font-size:18px}.sm-live-chat-status{padding:8px 14px;background:#f1f6ff;color:#53627a;font-size:12px}.sm-live-chat-messages{flex:1;overflow:auto;padding:14px;background:#f6f8fc;display:flex;flex-direction:column;gap:9px}.sm-live-chat-bubble{max-width:86%;padding:10px 12px;border-radius:14px;background:#fff;color:#26364f;box-shadow:0 2px 7px #14294a12;overflow-wrap:anywhere;white-space:pre-wrap;align-self:flex-start}.sm-live-chat-bubble.customer{align-self:flex-end;background:#e3efff;color:#123e7d}.sm-live-chat-bubble small{display:block;margin-top:5px;font-size:10px;color:#71809a}.sm-live-chat-form{display:flex;align-items:flex-end;gap:8px;padding:10px;border-top:1px solid #e5eaf2;background:#fff}.sm-live-chat-form textarea{flex:1;resize:none;max-height:100px;margin:0}.sm-live-chat-form button{width:auto;padding:12px 17px;background:#0755c9;color:#fff;border:0;border-radius:10px;font-weight:800}.nav span:last-child{color:#08734b}@media(min-width:700px){.sm-live-chat{align-items:center}.sm-live-chat-panel{height:min(78vh,680px);border-radius:20px}}</style>
 <!-- ShebaMate AI Voice redeploy marker 2026-12-22 -->
 </head>
 <body>
@@ -282,12 +282,13 @@ button{cursor:pointer}
 </section>
 </main>
 <div id="notificationInbox" class="notificationInbox" role="dialog" aria-modal="true" aria-label="Notifications"><div class="notificationPanel"><div class="notificationPanelHead"><h2>🔔 Notifications</h2><button id="notificationClose" class="notificationClose" type="button">Close ✕</button></div><div id="notificationList">Loading notifications...</div></div></div>
-<div class="nav">
+<div id="smLiveChat" class="sm-live-chat" role="dialog" aria-modal="true" aria-label="Live Chat Support" hidden><div class="sm-live-chat-panel"><div class="sm-live-chat-head"><div><strong>💬 Live Chat Support</strong><small>Message Sheba Mate Admin</small></div><button type="button" id="smLiveChatClose" aria-label="Close chat">✕</button></div><div id="smLiveChatStatus" class="sm-live-chat-status">Connecting securely…</div><div id="smLiveChatMessages" class="sm-live-chat-messages" aria-live="polite"><p>তোমার মেসেজ এখানে দেখা যাবে।</p></div><form id="smLiveChatForm" class="sm-live-chat-form"><textarea id="smLiveChatInput" maxlength="2000" rows="2" placeholder="তোমার মেসেজ লিখো…" required></textarea><button id="smLiveChatSend" type="submit">Send</button></form></div></div>
+<div class="nav>
 <span onclick="goTo('logo')">🏠<br>Home</span>
 <span onclick="goTo('services')">▦<br>Services</span>
 <span onclick="goTo('booking')">📅<br>Bookings</span>
 <span onclick="goTo('myOrders')">📋<br>My Orders</span>
-<span onclick="openShebaMateAI()">🤖<br>AI Assistant</span>
+<span onclick="openShebaMateLiveChat()">💬<br>Live Chat</span>
 </div>
 
 <script type="module">
@@ -1370,5 +1371,20 @@ renderSavedBookingIds();
 })();
 </script>
 
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, collection, addDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+const app=getApp(),auth=getAuth(app),db=getFirestore(app),panel=document.getElementById("smLiveChat"),status=document.getElementById("smLiveChatStatus"),messages=document.getElementById("smLiveChatMessages"),form=document.getElementById("smLiveChatForm"),input=document.getElementById("smLiveChatInput"),send=document.getElementById("smLiveChatSend");
+let stopMessages=null,opening=false,uid=null;
+const timeText=v=>v?.toDate?v.toDate().toLocaleString():"Just now";
+function renderMessages(snap){messages.replaceChildren();if(snap.empty){const p=document.createElement("p");p.textContent="এখনও কোনো মেসেজ নেই। তোমার প্রশ্ন লিখে পাঠাও।";messages.appendChild(p);return;}snap.docs.forEach(item=>{const d=item.data(),bubble=document.createElement("div");bubble.className="sm-live-chat-bubble "+(d.senderRole==="customer"?"customer":"admin");const body=document.createElement("div");body.textContent=String(d.text||"");const stamp=document.createElement("small");stamp.textContent=(d.senderRole==="customer"?"You":"Sheba Mate Admin")+" · "+timeText(d.createdAt);bubble.append(body,stamp);messages.appendChild(bubble);});messages.scrollTop=messages.scrollHeight;}
+async function ensureUser(){let user=auth.currentUser;if(!user)user=await new Promise((resolve,reject)=>{let unsub=()=>{};unsub=onAuthStateChanged(auth,u=>{unsub();resolve(u);},e=>{unsub();reject(e);});});if(!user)user=(await signInAnonymously(auth)).user;if(user.uid==="RBoq3WhdjaUkkOiXu5AaRhHLIU33")throw new Error("Admin account detected. Customer Live Chat cannot open in an Admin session.");return user;}
+async function openChat(){if(opening)return;opening=true;panel.hidden=false;status.textContent="Connecting securely…";send.disabled=true;try{const user=await ensureUser();uid=user.uid;const chat=doc(db,"supportChats",uid),existing=await getDoc(chat);if(!existing.exists())await setDoc(chat,{customerUid:uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),lastMessage:"",lastSender:"customer",status:"open"});if(stopMessages)stopMessages();stopMessages=onSnapshot(collection(db,"supportChats",uid,"messages"),renderMessages,e=>{status.textContent="মেসেজ লোড হয়নি: "+(e.code||e.message);});status.textContent="Connected · Admin-এর উত্তর এখানে পাবে।";}catch(e){status.textContent=(e.code==="auth/operation-not-allowed"||e.code==="auth/admin-restricted-operation")?"Live Chat চালু করতে Firebase Authentication-এ Anonymous sign-in ON করতে হবে.":"সংযোগ করা যায়নি: "+(e.code||e.message||"সমস্যা হয়েছে");}finally{opening=false;send.disabled=false;}}
+window.openShebaMateLiveChat=openChat;
+document.getElementById("smLiveChatClose").addEventListener("click",()=>panel.hidden=true);
+panel.addEventListener("click",e=>{if(e.target===panel)panel.hidden=true;});
+form.addEventListener("submit",async e=>{e.preventDefault();const value=input.value.trim();if(!value||!uid)return;send.disabled=true;try{const chat=doc(db,"supportChats",uid);await addDoc(collection(chat,"messages"),{text:value,senderUid:uid,senderRole:"customer",createdAt:serverTimestamp()});await updateDoc(chat,{lastMessage:value,lastSender:"customer",updatedAt:serverTimestamp()});input.value="";}catch(err){status.textContent="মেসেজ পাঠানো যায়নি: "+(err.code||err.message||"সমস্যা হয়েছে");}finally{send.disabled=false;}});
+</script>
 </body>
 </html>
