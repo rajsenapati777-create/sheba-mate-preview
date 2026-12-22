@@ -954,7 +954,7 @@ function loadAdminBookings() {
           });
           await setDoc(doc(db, "orderTracking", bookingDoc.id), {
             status: selectedStatus, updatedAt: serverTimestamp()
-          });
+          }, { merge: true });
           save.textContent = "Updated ✓";
         } catch (error) {
           recentlyUpdatedBookingStatuses.delete(bookingDoc.id);
