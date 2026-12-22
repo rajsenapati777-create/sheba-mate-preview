@@ -73,6 +73,7 @@ small{color:#68758b}
 <a class="admin-nav-card" href="#posters"><div class="admin-nav-illustration" style="background:#ffedf4" aria-hidden="true">🎟️</div><span>Promotional Posters</span></a>
 <a class="admin-nav-card" href="#notifications"><div class="admin-nav-illustration" style="background:#fff0df" aria-hidden="true">🔔</div><span>Notifications</span></a>
 <a class="admin-nav-card" href="#whatsapp"><div class="admin-nav-illustration" style="background:#e2f8e9" aria-hidden="true">💬</div><span>WhatsApp Settings</span></a>
+<a class="admin-nav-card" href="#aiControls"><div class="admin-nav-illustration" style="background:#e8f4ff" aria-hidden="true">🤖</div><span>AI Control Center</span></a>
 <a class="admin-nav-card" href="#settings"><div class="admin-nav-illustration" style="background:#edf0f7" aria-hidden="true">⚙️</div><span>Admin Settings</span></a>
 </nav>
 <main>
@@ -252,6 +253,15 @@ small{color:#68758b}
 <input placeholder="Country code + mobile number">
 <button type="button">Save WhatsApp Settings</button>
 </section>
+<section id="aiControls">
+<h3>🤖 ShebaMate AI Control Center</h3>
+<p><small>Free Preview mode. Chat and Voice use device/browser features and a built-in service-data helper; this is not a hosted generative AI model. Phone remains OFF until you enable it and arrange a phone service.</small></p>
+<div class="item"><h4>AI Chat</h4><button id="aiChatToggle" type="button">Loading…</button></div>
+<div class="item"><h4>AI Voice</h4><button id="aiVoiceToggle" type="button">Loading…</button></div>
+<div class="item"><h4>AI Phone</h4><button id="aiPhoneToggle" type="button">Loading…</button><label for="aiPhoneNumber">AI Phone Number</label><input id="aiPhoneNumber" type="tel" maxlength="25" placeholder="+91…"><button id="saveAiPhoneNumber" type="button">Save Phone Number</button></div>
+<p id="aiControlMessage" role="status">Loading AI controls…</p>
+<p><small>Turning a feature OFF immediately hides/disables its customer entry point. No paid AI, API or calling provider is connected.</small></p>
+</section>
 <section id="settings">
 <h3>Admin Settings</h3>
 <p>Signed in as the authorised administrator.</p>
@@ -422,6 +432,50 @@ async function renderAreaServiceEditor(){const area=previewLocationConfig.areas.
 locationMasterToggle.addEventListener("click",async()=>{locationMasterToggle.disabled=true;try{await setDoc(doc(db,"settings","serviceCoverage"),{enabled:!previewLocationConfig.enabled,updatedAt:serverTimestamp()},{merge:true});}catch(e){locationMasterMessage.textContent="Save failed: "+(e.code||e.message);}finally{locationMasterToggle.disabled=false;}});
 document.getElementById("addServiceAreaButton").addEventListener("click",async()=>{const district=document.getElementById("newServiceAreaDistrict").value.trim(),city=document.getElementById("newServiceAreaCity").value.trim(),name=document.getElementById("newServiceAreaName").value.trim(),pinCode=document.getElementById("newServiceAreaPinCode").value.trim();if(pinCode&&!/^\d{6}$/.test(pinCode)){locationAreaMessage.textContent="Enter a valid 6-digit PIN Code.";return;}if(!district&&!city&&!name&&!pinCode){locationAreaMessage.textContent="Enter a district, city/block, locality or PIN Code.";return;}if(previewLocationConfig.areas.some(x=>[x.district,x.city,x.name,x.pinCode].map(v=>String(v||"").trim().toLowerCase()).join("|")===[district,city,name,pinCode].map(v=>v.toLowerCase()).join("|"))){locationAreaMessage.textContent="This exact service area already exists.";return;}const button=document.getElementById("addServiceAreaButton");button.disabled=true;try{const ref=await addDoc(collection(db,"serviceAreas"),{name,city,district,pinCode,enabled:true,serviceIds:[],order:previewLocationConfig.areas.length+1,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});["newServiceAreaDistrict","newServiceAreaCity","newServiceAreaName","newServiceAreaPinCode"].forEach(id=>document.getElementById(id).value="");selectedLocationAreaId=ref.id;locationAreaMessage.textContent="Service area saved. Use Manage Services to choose available services.";}catch(e){locationAreaMessage.textContent="Add failed: "+(e.code||e.message);}finally{button.disabled=false;}});
 function startPreviewLocationSettings(){if(locationSettingsUnsubscribe||locationAreasUnsubscribe)return;locationSettingsUnsubscribe=onSnapshot(doc(db,"settings","serviceCoverage"),snap=>{previewLocationConfig.enabled=snap.exists()&&snap.data().enabled===true;renderPreviewLocationAreas();},e=>{locationMasterMessage.textContent="Could not load location setting: "+(e.code||e.message);});locationAreasUnsubscribe=onSnapshot(collection(db,"serviceAreas"),snap=>{previewLocationConfig.areas=snap.docs.map(d=>({id:d.id,...d.data(),serviceIds:Array.isArray(d.data().serviceIds)?d.data().serviceIds:[]})).sort((x,y)=>(Number(x.order)||0)-(Number(y.order)||0)||String(x.name||"").localeCompare(String(y.name||"")));renderPreviewLocationAreas();if(selectedLocationAreaId)renderAreaServiceEditor();},e=>{serviceAreaRecords.textContent="Could not load service areas: "+(e.code||e.message);});}
+
+let aiChatEnabled=false,aiVoiceEnabled=false,aiPhoneEnabled=false;
+const aiChatToggle=document.getElementById("aiChatToggle");
+const aiVoiceToggle=document.getElementById("aiVoiceToggle");
+const aiPhoneToggle=document.getElementById("aiPhoneToggle");
+const aiPhoneNumberInput=document.getElementById("aiPhoneNumber");
+const aiControlMessage=document.getElementById("aiControlMessage");
+function renderAiControlToggles(){
+ paintPaymentToggle(aiChatToggle,"AI Chat",aiChatEnabled);
+ paintPaymentToggle(aiVoiceToggle,"AI Voice",aiVoiceEnabled);
+ paintPaymentToggle(aiPhoneToggle,"AI Phone",aiPhoneEnabled);
+}
+async function loadAiControlSettings(){
+ try{
+  const snap=await getDoc(doc(db,"settings","public"));
+  const d=snap.exists()?snap.data():{};
+  aiChatEnabled=d.aiChatEnabled===true;
+  aiVoiceEnabled=d.aiVoiceEnabled===true;
+  aiPhoneEnabled=d.aiPhoneEnabled===true;
+  aiPhoneNumberInput.value=String(d.aiPhoneNumber||"");
+  renderAiControlToggles();
+  aiControlMessage.textContent="AI controls loaded. Phone is "+(aiPhoneEnabled?"ON":"OFF")+".";
+ }catch(error){aiControlMessage.textContent="Could not load AI controls: "+(error.code||error.message);}
+}
+async function saveAiControlSettings(){
+ aiChatToggle.disabled=aiVoiceToggle.disabled=aiPhoneToggle.disabled=true;
+ try{
+  const aiPhoneNumber=aiPhoneNumberInput.value.trim().slice(0,25);
+  await setDoc(doc(db,"settings","public"),{
+   aiChatEnabled,aiVoiceEnabled,aiPhoneEnabled,aiPhoneNumber,updatedAt:serverTimestamp()
+  },{merge:true});
+  const check=await getDoc(doc(db,"settings","public"));
+  if(!check.exists())throw new Error("Settings save could not be verified.");
+  const d=check.data();
+  if(d.aiChatEnabled!==aiChatEnabled||d.aiVoiceEnabled!==aiVoiceEnabled||d.aiPhoneEnabled!==aiPhoneEnabled||String(d.aiPhoneNumber||"")!==aiPhoneNumber)throw new Error("Saved values did not match.");
+  aiControlMessage.textContent="Saved. Customer app controls will sync automatically.";
+ }catch(error){aiControlMessage.textContent="Save failed: "+(error.code||error.message);}
+ finally{aiChatToggle.disabled=aiVoiceToggle.disabled=aiPhoneToggle.disabled=false;renderAiControlToggles();}
+}
+aiChatToggle.addEventListener("click",()=>{aiChatEnabled=!aiChatEnabled;renderAiControlToggles();saveAiControlSettings();});
+aiVoiceToggle.addEventListener("click",()=>{aiVoiceEnabled=!aiVoiceEnabled;renderAiControlToggles();saveAiControlSettings();});
+aiPhoneToggle.addEventListener("click",()=>{aiPhoneEnabled=!aiPhoneEnabled;renderAiControlToggles();saveAiControlSettings();});
+document.getElementById("saveAiPhoneNumber").addEventListener("click",saveAiControlSettings);
+
 function showAdmin(user) {
   const authorised = user && user.uid === ADMIN_UID &&
     user.email && user.email.toLowerCase() === ADMIN_EMAIL;
@@ -432,6 +486,7 @@ function showAdmin(user) {
     startPreviewLocationSettings();
     loadTickerGlowSetting();
       loadUpiPaymentSettings();
+    loadAiControlSettings();
      loadPricingTypes();
      startNotificationAdmin();
     loadCategoryBannerEffects();
