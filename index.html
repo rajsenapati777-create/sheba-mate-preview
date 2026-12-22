@@ -1286,9 +1286,16 @@ renderSavedBookingIds();
   const servicesNow=Array.isArray(services)?services:[];
   const areasNow=Array.isArray(window.__shebaMateServiceAreas)?window.__shebaMateServiceAreas:[];
   const selected=typeof selectedAreaId!=="undefined"&&selectedAreaId?areasNow.find(x=>x.id===selectedAreaId&&x.enabled!==false):null;
-  const asksArea=/barasat|বারাসত|বারাসতে|বারাসাত|area|location|এলাকা|জায়গা|জায়গা|सेवा क्षेत्र|इलाका|जगह/i.test(q);
+  const areaQuery=String(q||"").normalize("NFC").toLocaleLowerCase().replace(/[?？!.,،।]+/g," ").replace(/\s+/g," ").trim();
+  const areaTokens=areaQuery.split(" ");
+  const normalizeAreaName=value=>String(value||"").normalize("NFC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  const matchArea=areasNow.find(x=>[x.name,x.city,x.district,x.pinCode].some(v=>{
+   const name=normalizeAreaName(v);if(!name||name.length<3)return false;
+   if(areaQuery.includes(name))return true;
+   return name.split(" ").some(part=>part.length>=3&&areaTokens.some(token=>token===part||(token.startsWith(part)&&token.length-part.length<=4)));
+  }));
+  const asksArea=/barasat|বারাসত|বারাসতে|বারাসাত|area|location|এলাকা|জায়গা|জায়গা|কলকাতা|কলকাতায়|কলকাতায়|kolkata|कोलकाता|सेवा क्षेत्र|इलाका|जगह|available|availability|অ্যাভেলেবল|উপলভ্য|উপলব্ধ|পাওয়া যায়|পাওয়া যায়|সার্ভিস আছে|service available|सेवा उपलब्ध|मिलती है/i.test(q)||!!matchArea;
   const asksList=/service|সার্ভিস|পরিষেবা|सेवा|क्या है|কি কি|কী কী|list/i.test(q);
-  const matchArea=areasNow.find(x=>[x.name,x.city,x.district,x.pinCode].some(v=>String(v||"").toLocaleLowerCase().includes(low.trim())||low.trim().includes(String(v||"").toLocaleLowerCase())&&String(v||"").length>2));
   if(asksArea){
    const area=matchArea||selected;
    if(!area)return bn?"এই এলাকার তথ্য Admin-এর Service Area তালিকায় পাওয়া যায়নি। নিশ্চিত না হয়ে আমি উপলভ্যতা বলব না।":hi?"इस इलाके की जानकारी Admin की Service Area सूची में नहीं मिली। मैं बिना पुष्टि उपलब्धता नहीं बताऊँगा।":"I couldn't find this area in the Admin service-area list, so I won't guess availability.";
