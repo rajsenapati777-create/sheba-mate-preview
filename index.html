@@ -493,7 +493,6 @@ const defaultCategoryBannerMessages=["Home care, made easy","Trusted service at 
 let categoryBannerMessages=defaultCategoryBannerMessages.slice();
 let categoryBannerEffects={lights:true,flowers:true,speed:"normal"};
 let appImage="";
-let supportNumber="918910952519";
 let ticker="✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨";
 let current=0;
 function escapeHTML(s){
@@ -959,7 +958,6 @@ renderCategoryBanner();
 document.getElementById("tickerText").textContent=ticker;
 // Native date/time controls provide their own hints; no overlapping custom labels.
 function goTo(id){const orders=document.getElementById("myOrders");if(id==="myOrders"){orders.hidden=false;}else{orders.hidden=true;}if(id==="logo"){activeCategory="";document.getElementById("servicesHeading").textContent="Our Services";renderCategoryButtons();renderServices();if(typeof closeServiceDetails==="function")closeServiceDetails();}document.getElementById(id).scrollIntoView({behavior:"smooth"})}
-function support(){window.open("https://wa.me/"+supportNumber,"_blank")}
 // Remember customer contact details on this device so repeat bookings are quicker.
 const customerProfileKey="sm2_customer_profile";
 function loadCustomerProfile(){
