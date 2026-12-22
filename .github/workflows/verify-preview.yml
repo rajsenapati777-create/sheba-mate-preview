@@ -1,6 +1,15 @@
 name: Verify ShebaMate Preview
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "admin/index.html"
+      - "package.json"
+      - "capacitor.config.json"
+      - "scripts/**"
+      - ".github/workflows/verify-preview.yml"
   pull_request:
     branches: [main]
   workflow_dispatch:
