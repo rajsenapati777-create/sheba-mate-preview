@@ -1306,17 +1306,27 @@ renderSavedBookingIds();
   }
   return bn?"আমি Sheba Mate-এর সার্ভিস, দাম ও এলাকাভিত্তিক উপলভ্যতা সম্পর্কে সাহায্য করতে পারি। নির্দিষ্ট সার্ভিস বা এলাকার নাম লিখো।":hi?"मैं Sheba Mate की सेवाओं, कीमतों और इलाके की उपलब्धता में मदद कर सकता हूँ। सेवा या इलाके का नाम लिखें।":"I can help with Sheba Mate services, prices and area availability. Ask about a service or locality.";
  }
- function send(){if(!cfg.chatEnabled)return;const q=input.value.trim();if(!q)return;input.value="";add(q,"user");const response=answer(q);add(response,"bot");speak(response,langOf(q));}
+ function send(fromVoice=false){if(!cfg.chatEnabled&&!fromVoice)return;const q=input.value.trim();if(!q)return;input.value="";add(q,"user");const response=answer(q);add(response,"bot");speak(response,langOf(q));}
  document.getElementById("smAiSend").addEventListener("click",send);
  input.addEventListener("keydown",e=>{if(e.key==="Enter")send();});
+ let activeRecognition=null;
  mic.addEventListener("click",()=>{
-  if(!cfg.voiceEnabled)return;
+  if(!cfg.voiceEnabled){add("AI Voice is turned off in Admin settings.","bot");return;}
   const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!Rec){add("Voice input is not supported in this browser. You can type your question.","bot");return;}
-  const rec=new Rec();rec.lang=selectedLang==="bn"?"bn-IN":selectedLang==="hi"?"hi-IN":"en-IN";rec.interimResults=false;rec.maxAlternatives=1;
-  rec.onresult=e=>{input.value=e.results[0][0].transcript;send();};
-  rec.onerror=()=>add("Microphone recognition was unavailable. Please type your question.","bot");
-  rec.start();
+  if(!Rec){add("এই ব্রাউজারে Speech Recognition সমর্থিত নয়। Chrome আপডেট করে আবার চেষ্টা করো, অথবা প্রশ্ন টাইপ করো।","bot");return;}
+  if(activeRecognition){try{activeRecognition.stop();}catch(_){}activeRecognition=null;mic.textContent="🎤";return;}
+  let rec;
+  try{rec=new Rec();activeRecognition=rec;rec.lang=selectedLang==="bn"?"bn-IN":selectedLang==="hi"?"hi-IN":"en-IN";rec.interimResults=false;rec.maxAlternatives=1;rec.continuous=false;}
+  catch(error){activeRecognition=null;add("মাইক্রোফোন চালু করা যায়নি। Chrome-এর Microphone permission পরীক্ষা করো।","bot");return;}
+  mic.textContent="⏹️";
+  rec.onresult=e=>{const transcript=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript.trim():"";if(!transcript){add("কথা বুঝতে পারিনি। আরেকবার চেষ্টা করো।","bot");return;}input.value=transcript;send(true);};
+  rec.onerror=e=>{
+   const messages={ "not-allowed":"মাইক্রোফোনের অনুমতি বন্ধ আছে। Chrome Settings থেকে Microphone Allow করো।","service-not-allowed":"এই ব্রাউজারে Speech Recognition service পাওয়া যাচ্ছে না। Chrome/Google app আপডেট করে আবার চেষ্টা করো।","audio-capture":"মাইক্রোফোন পাওয়া যাচ্ছে না। ফোনের Microphone permission ও অন্য অ্যাপের microphone ব্যবহার পরীক্ষা করো।","no-speech":"কোনো কথা শোনা যায়নি। আবার মাইক্রোফোনে চাপ দিয়ে বলো।","network":"Speech Recognition-এর নেটওয়ার্ক সার্ভিসে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করো।","aborted":"Voice input বন্ধ করা হয়েছে."};
+   add(messages[e.error]||("Voice Recognition error: "+(e.error||"unknown")+". আবার চেষ্টা করো।"),"bot");
+  };
+  rec.onend=()=>{if(activeRecognition===rec)activeRecognition=null;mic.textContent="🎤";};
+  try{rec.start();}
+  catch(error){activeRecognition=null;mic.textContent="🎤";add("মাইক্রোফোন শুরু করা যায়নি। পেজ Refresh করে আবার চেষ্টা করো।","bot");}
  });
 })();
 </script>
