@@ -794,7 +794,13 @@ function loadAdminBookings() {
         ["Date & Time", [item.date, item.time].filter(Boolean).join(" · "), false],
         ["Service Area", item.serviceArea, false],
         ["Address", item.address, true],
-        ["Additional Note", item.extra, true]
+        ["Additional Note", item.extra, true],
+        ["Payment Method", item.paymentMethod || "Not recorded", false],
+        ["Advance Paid", "₹" + Number(item.advanceAmount || 0).toFixed(2), false],
+        ["Service Total", "₹" + Number(item.totalPrice || 0).toFixed(2), false],
+        ["Balance Due", "₹" + Number(item.balanceDue ?? Math.max(0,Number(item.totalPrice||0)-Number(item.advanceAmount||0))).toFixed(2), false],
+        ["Payment Status", item.paymentStatus || "Not recorded", false],
+        ["UPI Transaction ID / UTR", item.transactionId || "", true]
       ];
       bookingFields.forEach(([label, value, wide]) => {
         if (!value) return;
@@ -882,7 +888,7 @@ function loadAdminBookings() {
           save.disabled = false;
         }
       });
-      row.append(details, status, save);
+      const paymentReview=document.createElement("button");paymentReview.type="button";paymentReview.textContent=item.paymentStatus==="paid_verified"?"Advance Verified ✓":item.paymentStatus==="pending_verification"?"Verify ₹49 Advance":"No UPI Advance to Verify";paymentReview.disabled=item.paymentStatus!=="pending_verification";paymentReview.addEventListener("click",async()=>{paymentReview.disabled=true;paymentReview.textContent="Verifying…";try{await updateDoc(doc(db,"bookings",bookingDoc.id),{paymentStatus:"paid_verified",paymentVerifiedAt:serverTimestamp(),updatedAt:serverTimestamp()});paymentReview.textContent="Advance Verified ✓";}catch(error){paymentReview.disabled=false;paymentReview.textContent="Retry Verify";serviceMessage.textContent="Payment verification update failed: "+(error.code||error.message||"unknown error");}});row.append(details, paymentReview, status, save);
       container.appendChild(row);
     });
   }, (error) => {
