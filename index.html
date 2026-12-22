@@ -324,6 +324,12 @@ try {
    window.__shebaMateUpiConfig=config;window.dispatchEvent(new CustomEvent("shebaMateUpiSettingsLoaded",{detail:config}));
   },error=>console.warn("UPI settings listener:",error?.code||error?.message));
   onAuthStateChanged(auth,user=>{window.shebaMateUser=user||null;});
+  onSnapshot(doc(db,"settings","public"),aiSnap=>{
+    const d=aiSnap.exists()?aiSnap.data():{};
+    const config={chatEnabled:d.aiChatEnabled===true,voiceEnabled:d.aiVoiceEnabled===true,phoneEnabled:d.aiPhoneEnabled===true,phoneNumber:String(d.aiPhoneNumber||"").trim()};
+    window.__shebaMateAIConfig=config;
+    window.dispatchEvent(new CustomEvent("shebaMateAISettingsLoaded",{detail:config}));
+  },error=>console.warn("AI settings listener:",error?.code||error?.message));
   onSnapshot(doc(db,"settings","serviceCoverage"),coverageSnap=>{
     const config={enabled:coverageSnap.exists()&&coverageSnap.data().enabled===true,areas:window.__shebaMateServiceAreas||[]};
     window.dispatchEvent(new CustomEvent("shebaMateLocationConfigLoaded",{detail:config}));
@@ -1227,6 +1233,86 @@ window.startShebaMate = function(){
 renderSavedBookingIds();
 </script>
 
+
+
+<style>
+#smAiLauncher{position:fixed;right:16px;bottom:88px;z-index:9998;border:0;border-radius:28px;padding:13px 17px;background:#174b91;color:#fff;font-weight:800;box-shadow:0 5px 18px #173b7050;display:none}
+#smAiPanel{position:fixed;right:12px;bottom:145px;z-index:9999;width:min(360px,calc(100vw - 24px));max-height:70vh;background:#fff;border:1px solid #d9e3f2;border-radius:18px;box-shadow:0 12px 35px #10284b35;display:none;overflow:hidden;font:14px system-ui,sans-serif}
+#smAiPanel header{background:#174b91;color:#fff;padding:12px 14px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+#smAiMessages{height:260px;max-height:38vh;overflow:auto;padding:12px;background:#f7f9fd}
+.smAiMsg{padding:9px 11px;border-radius:12px;margin:7px 0;max-width:92%;white-space:pre-wrap;line-height:1.4}
+.smAiBot{background:#e8f0fc;color:#17365f;margin-right:auto}.smAiUser{background:#dff5e7;color:#16452a;margin-left:auto}
+#smAiControls{display:flex;gap:6px;padding:9px;border-top:1px solid #e5eaf2}
+#smAiInput{flex:1;min-width:0;padding:10px;border:1px solid #cbd6e7;border-radius:9px;margin:0}
+#smAiSend,#smAiMic{border:0;border-radius:9px;padding:9px 12px;background:#174b91;color:#fff}
+#smAiPhone{display:none;margin:0 10px 10px;padding:10px;background:#e8f5eb;color:#17643a;border-radius:9px;text-align:center;text-decoration:none;font-weight:700}
+</style>
+<button id="smAiLauncher" type="button">🤖 Sheba Mate Help</button>
+<div id="smAiPanel" role="dialog" aria-label="Sheba Mate Assistant">
+ <header><span>Sheba Mate Assistant · Free Preview</span><button id="smAiClose" type="button" aria-label="Close" style="background:transparent;color:white;border:0;font-size:20px">×</button></header>
+ <div id="smAiMessages" aria-live="polite"><div class="smAiMsg smAiBot">Hello! Ask me about Sheba Mate services and prices.</div></div>
+ <div id="smAiControls"><input id="smAiInput" type="text" maxlength="300" placeholder="Ask about services…"><button id="smAiSend" type="button">Send</button><button id="smAiMic" type="button" title="Speak">🎙️</button></div>
+ <a id="smAiPhone" href="#" rel="nofollow">Call Sheba Mate AI</a>
+</div>
+<script>
+(function(){
+ const launcher=document.getElementById("smAiLauncher"),panel=document.getElementById("smAiPanel"),messages=document.getElementById("smAiMessages"),input=document.getElementById("smAiInput"),phone=document.getElementById("smAiPhone"),mic=document.getElementById("smAiMic");
+ let cfg={chatEnabled:false,voiceEnabled:false,phoneEnabled:false,phoneNumber:""};
+ function applyConfig(next){
+  cfg=next||cfg;
+  launcher.style.display=(cfg.chatEnabled||cfg.voiceEnabled)?"block":"none";
+  if(!cfg.chatEnabled&&!cfg.voiceEnabled)panel.style.display="none";
+  phone.style.display=cfg.phoneEnabled&&cfg.phoneNumber?"block":"none";
+  phone.href=cfg.phoneEnabled&&cfg.phoneNumber?"tel:"+cfg.phoneNumber.replace(/[^+0-9]/g,""):"#";
+ }
+ window.addEventListener("shebaMateAISettingsLoaded",e=>applyConfig(e.detail));
+ if(window.__shebaMateAIConfig)applyConfig(window.__shebaMateAIConfig);
+ launcher.addEventListener("click",()=>{panel.style.display=panel.style.display==="block"?"none":"block";input.focus();});
+ document.getElementById("smAiClose").addEventListener("click",()=>panel.style.display="none");
+ function langOf(q){if(/[\u0980-\u09FF]/.test(q))return"bn";if(/[\u0900-\u097F]/.test(q))return"hi";return"en";}
+ function add(text,who){const node=document.createElement("div");node.className="smAiMsg "+(who==="user"?"smAiUser":"smAiBot");node.textContent=text;messages.appendChild(node);messages.scrollTop=messages.scrollHeight;}
+ function speak(text,lang){if(!cfg.voiceEnabled||!("speechSynthesis"in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==="bn"?"bn-IN":lang==="hi"?"hi-IN":"en-IN";window.speechSynthesis.speak(u);}
+ function answer(q){
+  const lang=langOf(q),low=q.toLocaleLowerCase();
+  const bn=lang==="bn",hi=lang==="hi";
+  const servicesNow=Array.isArray(services)?services:[];
+  const areasNow=Array.isArray(window.__shebaMateServiceAreas)?window.__shebaMateServiceAreas:[];
+  const selected=typeof selectedAreaId!=="undefined"&&selectedAreaId?areasNow.find(x=>x.id===selectedAreaId&&x.enabled!==false):null;
+  const asksArea=/barasat|বারাসত|বারাসতে|বারাসাত|area|location|এলাকা|জায়গা|জায়গা|सेवा क्षेत्र|इलाका|जगह/i.test(q);
+  const asksList=/service|সার্ভিস|পরিষেবা|सेवा|क्या है|কি কি|কী কী|list/i.test(q);
+  const matchArea=areasNow.find(x=>[x.name,x.city,x.district,x.pinCode].some(v=>String(v||"").toLocaleLowerCase().includes(low.trim())||low.trim().includes(String(v||"").toLocaleLowerCase())&&String(v||"").length>2));
+  if(asksArea){
+   const area=matchArea||selected;
+   if(!area)return bn?"এই এলাকার তথ্য Admin-এর Service Area তালিকায় পাওয়া যায়নি। নিশ্চিত না হয়ে আমি উপলভ্যতা বলব না।":hi?"इस इलाके की जानकारी Admin की Service Area सूची में नहीं मिली। मैं बिना पुष्टि उपलब्धता नहीं बताऊँगा।":"I couldn't find this area in the Admin service-area list, so I won't guess availability.";
+   if(area.enabled===false)return bn?"এই এলাকায় বর্তমানে সার্ভিস বন্ধ আছে।":hi?"इस इलाके में फिलहाल सेवा बंद है।":"Services are currently disabled in this area.";
+   const ids=Array.isArray(area.serviceIds)?area.serviceIds:[];
+   const list=servicesNow.filter(x=>ids.includes(x.id));
+   if(!list.length)return bn?"এই এলাকার জন্য কোনো সার্ভিস চালু দেখাচ্ছে না।":hi?"इस इलाके के लिए कोई सेवा सक्रिय नहीं दिख रही।":"No enabled services are currently listed for this area.";
+   const rows=list.map(x=>x.name+" — ₹"+Number(x.price||0)).join("\n");
+   return (bn?"এই এলাকায় উপলভ্য সার্ভিস:\n":hi?"इस इलाके में उपलब्ध सेवाएँ:\n":"Services available in this area:\n")+rows;
+  }
+  const matched=servicesNow.find(x=>String(x.name||"").toLocaleLowerCase().split(/\s+/).some(w=>w.length>2&&low.includes(w)));
+  if(matched)return (bn?"সার্ভিস: ":hi?"सेवा: ":"Service: ")+matched.name+"\n"+(bn?"শুরুর দাম: ₹":hi?"शुरुआती कीमत: ₹":"Starting price: ₹")+Number(matched.price||0)+"\n"+String(matched.description||"");
+  if(asksList){
+   const list=servicesNow.slice(0,20).map(x=>x.name+" — ₹"+Number(x.price||0)).join("\n");
+   return list?(bn?"বর্তমান সার্ভিস ও শুরুর দাম:\n":hi?"मौजूदा सेवाएँ और शुरुआती कीमतें:\n":"Current services and starting prices:\n")+list:(bn?"এখন সার্ভিসের তথ্য লোড হয়নি।":hi?"सेवा की जानकारी अभी लोड नहीं हुई।":"Service information has not loaded yet.");
+  }
+  return bn?"আমি Sheba Mate-এর সার্ভিস, দাম ও এলাকাভিত্তিক উপলভ্যতা সম্পর্কে সাহায্য করতে পারি। নির্দিষ্ট সার্ভিস বা এলাকার নাম লিখো।":hi?"मैं Sheba Mate की सेवाओं, कीमतों और इलाके की उपलब्धता में मदद कर सकता हूँ। सेवा या इलाके का नाम लिखें।":"I can help with Sheba Mate services, prices and area availability. Ask about a service or locality.";
+ }
+ function send(){const q=input.value.trim();if(!q)return;input.value="";add(q,"user");const response=answer(q);add(response,"bot");speak(response,langOf(q));}
+ document.getElementById("smAiSend").addEventListener("click",send);
+ input.addEventListener("keydown",e=>{if(e.key==="Enter")send();});
+ mic.addEventListener("click",()=>{
+  if(!cfg.voiceEnabled)return;
+  const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Rec){add("Voice input is not supported in this browser. You can type your question.","bot");return;}
+  const rec=new Rec();rec.lang="bn-IN";rec.interimResults=false;rec.maxAlternatives=1;
+  rec.onresult=e=>{input.value=e.results[0][0].transcript;send();};
+  rec.onerror=()=>add("Microphone recognition was unavailable. Please type your question.","bot");
+  rec.start();
+ });
+})();
+</script>
 
 </body>
 </html>
