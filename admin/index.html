@@ -73,6 +73,7 @@ small{color:#68758b}
 <a class="admin-nav-card" href="#posters"><div class="admin-nav-illustration" style="background:#ffedf4" aria-hidden="true">🎟️</div><span>Promotional Posters</span></a>
 <a class="admin-nav-card" href="#notifications"><div class="admin-nav-illustration" style="background:#fff0df" aria-hidden="true">🔔</div><span>Notifications</span></a>
 <a class="admin-nav-card" href="#aiControls"><div class="admin-nav-illustration" style="background:#e8f4ff" aria-hidden="true">🤖</div><span>AI Control Center</span></a>
+<a class="admin-nav-card" href="#aiMessageWriter"><div class="admin-nav-illustration" style="background:#e9f8ef" aria-hidden="true">✍️</div><span>AI Message Writer</span></a>
 <a class="admin-nav-card" href="#settings"><div class="admin-nav-illustration" style="background:#edf0f7" aria-hidden="true">⚙️</div><span>Admin Settings</span></a>
 </nav>
 <main>
@@ -254,6 +255,29 @@ small{color:#68758b}
 <div class="item"><h4>AI Phone</h4><button id="aiPhoneToggle" type="button">Loading…</button><label for="aiPhoneNumber">AI Phone Number</label><input id="aiPhoneNumber" type="tel" maxlength="25" placeholder="+91…"><button id="saveAiPhoneNumber" type="button">Save Phone Number</button></div>
 <p id="aiControlMessage" role="status">Loading AI controls…</p>
 <p><small>Turning a feature OFF immediately hides/disables its customer entry point. No paid AI, API or calling provider is connected.</small></p>
+</section>
+<section id="aiMessageWriter">
+<h3>✍️ Free AI Message Assistant</h3>
+<p><small>Free offline-style writing helper. It creates editable drafts from your instructions; it is not a hosted generative AI service.</small></p>
+<label for="aiDraftPurpose">Message purpose</label>
+<select id="aiDraftPurpose">
+<option value="offer">New offer / promotion</option>
+<option value="booking">Booking confirmation</option>
+<option value="reminder">Booking reminder</option>
+<option value="service">New service announcement</option>
+<option value="custom">General announcement</option>
+</select>
+<label for="aiDraftLanguage">Language</label>
+<select id="aiDraftLanguage"><option value="bn">বাংলা</option><option value="hi">हिन्दी</option><option value="en">English</option></select>
+<label for="aiDraftDetails">Your instruction / details</label>
+<textarea id="aiDraftDetails" maxlength="350" placeholder="যেমন: এই সপ্তাহে বাড়ি পরিষ্কারে বিশেষ অফার"></textarea>
+<button id="generateAiDraft" type="button">Create Message Draft</button>
+<label for="aiDraftOutput">Editable message</label>
+<textarea id="aiDraftOutput" maxlength="500" placeholder="Your message draft will appear here"></textarea>
+<button id="copyAiDraft" type="button">Copy Message</button>
+<button id="useAiDraftForNotification" type="button">Use in Notification Draft</button>
+<p id="aiDraftStatus" role="status"></p>
+<p><small>Nothing is sent automatically. To notify customers, transfer the draft to Notifications, review it, then press Publish Notification yourself.</small></p>
 </section>
 <section id="settings">
 <h3>Admin Settings</h3>
@@ -1536,6 +1560,60 @@ document.querySelectorAll('nav.admin-nav-card, nav a.admin-nav-card').forEach(ca
     window.scrollTo({top: 0, behavior: 'smooth'});
   });
 });
+</script>
+<script>
+(function(){
+ const byId=id=>document.getElementById(id);
+ const status=byId("aiDraftStatus");
+ function draftMessage(){
+  const purpose=byId("aiDraftPurpose").value,lang=byId("aiDraftLanguage").value,details=byId("aiDraftDetails").value.trim();
+  if(!details){status.textContent="আগে মেসেজের বিষয় বা বিস্তারিত লিখুন।";return;}
+  const copy={
+   bn:{
+    offer:["Sheba Mate-এর বিশেষ অফার!","প্রিয় গ্রাহক, Sheba Mate-এ আপনার জন্য রয়েছে বিশেষ অফার। "+details+" বিস্তারিত জানতে আমাদের অ্যাপ দেখুন। ধন্যবাদ — Sheba Mate"],
+    booking:["আপনার বুকিং নিশ্চিত হয়েছে","প্রিয় গ্রাহক, Sheba Mate-এ আপনার বুকিংটি নিশ্চিত হয়েছে। "+details+" আমাদের পরিষেবা বেছে নেওয়ার জন্য ধন্যবাদ।"],
+    reminder:["আপনার বুকিংয়ের রিমাইন্ডার","প্রিয় গ্রাহক, Sheba Mate থেকে মনে করিয়ে দেওয়া হচ্ছে: "+details+" কোনো পরিবর্তন থাকলে Admin-এর সঙ্গে যোগাযোগ করুন।"],
+    service:["Sheba Mate-এ নতুন পরিষেবা","সুখবর! Sheba Mate-এ নতুন পরিষেবা যুক্ত হয়েছে। "+details+" বিস্তারিত জানতে অ্যাপ খুলুন।"],
+    custom:["Sheba Mate-এর গুরুত্বপূর্ণ ঘোষণা","প্রিয় গ্রাহক, "+details+" — Sheba Mate"]
+   },
+   hi:{
+    offer:["Sheba Mate का विशेष ऑफर!","प्रिय ग्राहक, Sheba Mate पर आपके लिए विशेष ऑफर है। "+details+" अधिक जानकारी के लिए हमारा ऐप देखें। धन्यवाद — Sheba Mate"],
+    booking:["आपकी बुकिंग की पुष्टि","प्रिय ग्राहक, Sheba Mate पर आपकी बुकिंग की पुष्टि हो गई है। "+details+" हमें चुनने के लिए धन्यवाद।"],
+    reminder:["आपकी बुकिंग की याद दिलाना","प्रिय ग्राहक, Sheba Mate की ओर से याद दिलाया जाता है: "+details+" बदलाव के लिए Admin से संपर्क करें।"],
+    service:["Sheba Mate में नई सेवा","खुशखबरी! Sheba Mate में नई सेवा जोड़ी गई है। "+details+" अधिक जानकारी के लिए ऐप खोलें।"],
+    custom:["Sheba Mate की महत्वपूर्ण सूचना","प्रिय ग्राहक, "+details+" — Sheba Mate"]
+   },
+   en:{
+    offer:["A Special Offer from Sheba Mate!","Dear customer, we have a special offer for you at Sheba Mate. "+details+" Open our app for details. Thank you — Sheba Mate"],
+    booking:["Your Booking is Confirmed","Dear customer, your booking with Sheba Mate is confirmed. "+details+" Thank you for choosing us."],
+    reminder:["Booking Reminder","Dear customer, this is a reminder from Sheba Mate: "+details+" Please contact the Admin if you need to make a change."],
+    service:["A New Service at Sheba Mate","Good news! A new service is now available at Sheba Mate. "+details+" Open the app to learn more."],
+    custom:["Important Update from Sheba Mate","Dear customer, "+details+" — Sheba Mate"]
+   }
+  };
+  const pair=(copy[lang]||copy.bn)[purpose]||(copy[lang]||copy.bn).custom;
+  byId("notificationTitle").value=pair[0].slice(0,90);
+  byId("aiDraftOutput").value=pair[1].slice(0,500);
+  status.textContent="Draft created. Review and edit it before use.";
+ }
+ byId("generateAiDraft").addEventListener("click",draftMessage);
+ byId("copyAiDraft").addEventListener("click",async()=>{
+  const value=byId("aiDraftOutput").value;
+  if(!value){status.textContent="আগে একটি মেসেজ তৈরি করুন।";return;}
+  try{await navigator.clipboard.writeText(value);status.textContent="Message copied.";}
+  catch(e){byId("aiDraftOutput").focus();byId("aiDraftOutput").select();status.textContent="Select and copy the message manually.";}
+ });
+ byId("useAiDraftForNotification").addEventListener("click",()=>{
+  const value=byId("aiDraftOutput").value.trim();
+  if(!value){status.textContent="আগে একটি মেসেজ তৈরি করুন।";return;}
+  byId("notificationMessage").value=value;
+  byId("notifications").style.display="block";
+  document.querySelectorAll('main > section').forEach(section=>{section.style.display=section.id==="notifications"?"block":"none";});
+  history.replaceState(null,"","#notifications");
+  window.scrollTo({top:0,behavior:"smooth"});
+  status.textContent="Draft copied to Notifications. Review it and publish manually.";
+ });
+})();
 </script>
 </body>
 </html>
