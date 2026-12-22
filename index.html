@@ -241,7 +241,7 @@ button{cursor:pointer}
 <div class="services" id="services"></div>
 <div id="serviceDetail" class="serviceDetail" role="dialog" aria-modal="true" aria-label="Service details"><div class="serviceDetailInner"><div class="serviceDetailBody"><button type="button" class="serviceDetailClose" onclick="closeServiceDetails()">✕ Close</button><div id="serviceDetailContent"></div></div></div></div>
 <div class="ad" id="adBanner">📢 Special Offers – Book Your Service Today!</div>
-<button class="support" onclick="support()">🟢 WhatsApp Support</button>
+<button class="support" type="button" onclick="openShebaMateAI()">🤖 AI Assistant</button>
 <section class="booking" id="booking">
 <h2>📅 Book Your Service</h2>
 <form id="bookingForm">
@@ -286,7 +286,7 @@ button{cursor:pointer}
 <span onclick="goTo('services')">▦<br>Services</span>
 <span onclick="goTo('booking')">📅<br>Bookings</span>
 <span onclick="goTo('myOrders')">📋<br>My Orders</span>
-<span onclick="support()">🟢<br>Support</span>
+<span onclick="openShebaMateAI()">🤖<br>AI Assistant</span>
 </div>
 
 <script type="module">
@@ -1247,9 +1247,9 @@ renderSavedBookingIds();
 #smAiSend,#smAiMic{border:0;border-radius:9px;padding:9px 12px;background:#174b91;color:#fff}
 #smAiPhone{display:none;margin:0 10px 10px;padding:10px;background:#e8f5eb;color:#17643a;border-radius:9px;text-align:center;text-decoration:none;font-weight:700}
 </style>
-<button id="smAiLauncher" type="button">🤖 Sheba Mate Help</button>
+<button id="smAiLauncher" type="button">🤖 AI Assistant</button>
 <div id="smAiPanel" role="dialog" aria-label="Sheba Mate Assistant">
- <header><span>Sheba Mate Assistant · Free Preview</span><button id="smAiClose" type="button" aria-label="Close" style="background:transparent;color:white;border:0;font-size:20px">×</button></header>
+ <header><span>Sheba Mate AI Assistant · Free Preview</span><button id="smAiClose" type="button" aria-label="Close" style="background:transparent;color:white;border:0;font-size:20px">×</button></header>
  <div id="smAiMessages" aria-live="polite"><div class="smAiMsg smAiBot">Hello! Ask me about Sheba Mate services and prices.</div></div>
  <div id="smAiControls"><input id="smAiInput" type="text" maxlength="300" placeholder="Ask about services…"><button id="smAiSend" type="button">Send</button><button id="smAiMic" type="button" title="Speak">🎙️</button></div>
  <a id="smAiPhone" href="#" rel="nofollow">Call Sheba Mate AI</a>
@@ -1264,10 +1264,14 @@ renderSavedBookingIds();
   if(!cfg.chatEnabled&&!cfg.voiceEnabled)panel.style.display="none";
   phone.style.display=cfg.phoneEnabled&&cfg.phoneNumber?"block":"none";
   phone.href=cfg.phoneEnabled&&cfg.phoneNumber?"tel:"+cfg.phoneNumber.replace(/[^+0-9]/g,""):"#";
+  document.getElementById("smAiInput").style.display=cfg.chatEnabled?"block":"none";
+  document.getElementById("smAiSend").style.display=cfg.chatEnabled?"block":"none";
+  mic.style.display=cfg.voiceEnabled?"block":"none";
  }
  window.addEventListener("shebaMateAISettingsLoaded",e=>applyConfig(e.detail));
  if(window.__shebaMateAIConfig)applyConfig(window.__shebaMateAIConfig);
- launcher.addEventListener("click",()=>{panel.style.display=panel.style.display==="block"?"none":"block";input.focus();});
+ window.openShebaMateAI=function(){if(!cfg.chatEnabled&&!cfg.voiceEnabled){add("AI Assistant is currently turned off. Please contact the Sheba Mate team.","bot");panel.style.display="block";return;}panel.style.display="block";if(cfg.chatEnabled)input.focus();};
+ launcher.addEventListener("click",()=>{if(panel.style.display==="block"){panel.style.display="none";return;}window.openShebaMateAI();});
  document.getElementById("smAiClose").addEventListener("click",()=>panel.style.display="none");
  function langOf(q){if(/[\u0980-\u09FF]/.test(q))return"bn";if(/[\u0900-\u097F]/.test(q))return"hi";return"en";}
  function add(text,who){const node=document.createElement("div");node.className="smAiMsg "+(who==="user"?"smAiUser":"smAiBot");node.textContent=text;messages.appendChild(node);messages.scrollTop=messages.scrollHeight;}
@@ -1299,7 +1303,7 @@ renderSavedBookingIds();
   }
   return bn?"আমি Sheba Mate-এর সার্ভিস, দাম ও এলাকাভিত্তিক উপলভ্যতা সম্পর্কে সাহায্য করতে পারি। নির্দিষ্ট সার্ভিস বা এলাকার নাম লিখো।":hi?"मैं Sheba Mate की सेवाओं, कीमतों और इलाके की उपलब्धता में मदद कर सकता हूँ। सेवा या इलाके का नाम लिखें।":"I can help with Sheba Mate services, prices and area availability. Ask about a service or locality.";
  }
- function send(){const q=input.value.trim();if(!q)return;input.value="";add(q,"user");const response=answer(q);add(response,"bot");speak(response,langOf(q));}
+ function send(){if(!cfg.chatEnabled)return;const q=input.value.trim();if(!q)return;input.value="";add(q,"user");const response=answer(q);add(response,"bot");speak(response,langOf(q));}
  document.getElementById("smAiSend").addEventListener("click",send);
  input.addEventListener("keydown",e=>{if(e.key==="Enter")send();});
  mic.addEventListener("click",()=>{
