@@ -1,0 +1,192 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == 'RBoq3WhdjaUkkOiXu5AaRhHLIU33';
+    }
+
+    function validBooking() {
+      return request.resource.data.keys().hasAll([
+        'name', 'phone', 'service', 'date',
+        'time', 'address', 'extra', 'status', 'createdAt'
+      ])
+      && request.resource.data.keys().hasOnly([
+        'name', 'phone', 'service', 'date',
+        'time', 'address', 'extra', 'status',
+        'createdAt', 'serviceArea',
+        'serviceAreaId', 'serviceAreaName',
+        'serviceId', 'items', 'totalPrice', 'itemCount', 'price'
+      ])
+      && request.resource.data['name'] is string
+      && request.resource.data['name'].size() >= 2
+      && request.resource.data['name'].size() <= 80
+      && request.resource.data['phone'] is string
+      && request.resource.data['phone'].size() >= 7
+      && request.resource.data['phone'].size() <= 20
+      && request.resource.data['service'] is string
+      && request.resource.data['service'].size() > 0
+      && request.resource.data['service'].size() <= 160
+      && request.resource.data['date'] is string
+      && request.resource.data['time'] is string
+      && request.resource.data['address'] is string
+      && request.resource.data['address'].size() >= 5
+      && request.resource.data['address'].size() <= 500
+      && request.resource.data['extra'] is string
+      && request.resource.data['extra'].size() <= 1000
+      && request.resource.data['status'] == 'Pending'
+      && request.resource.data['createdAt'] is timestamp
+      && (!request.resource.data.keys().hasAny(['serviceArea']) || request.resource.data['serviceArea'] is string)
+      && (!request.resource.data.keys().hasAny(['serviceAreaId']) || (request.resource.data['serviceAreaId'] is string && request.resource.data['serviceAreaId'].size() <= 200))
+      && (!request.resource.data.keys().hasAny(['serviceAreaName']) || (request.resource.data['serviceAreaName'] is string && request.resource.data['serviceAreaName'].size() <= 120))
+      && (!request.resource.data.keys().hasAny(['serviceId']) || (request.resource.data['serviceId'] is string && request.resource.data['serviceId'].size() <= 200))
+      && (!request.resource.data.keys().hasAny(['items']) || (request.resource.data['items'] is list && request.resource.data['items'].size() <= 50))
+      && (!request.resource.data.keys().hasAny(['totalPrice']) || ((request.resource.data['totalPrice'] is int || request.resource.data['totalPrice'] is float) && request.resource.data['totalPrice'] >= 0))
+      && (!request.resource.data.keys().hasAny(['itemCount']) || (request.resource.data['itemCount'] is int && request.resource.data['itemCount'] > 0))
+      && (!request.resource.data.keys().hasAny(['price']) || ((request.resource.data['price'] is int || request.resource.data['price'] is float) && request.resource.data['price'] >= 0));
+    }
+
+    function validTracking() {
+      return request.resource.data.keys().hasAll(['status', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data['status'] in ['Pending', 'Accepted', 'In Progress', 'Completed', 'Cancelled']
+        && request.resource.data['updatedAt'] is timestamp;
+    }
+
+    function validNotification() {
+      return request.resource.data.keys().hasAll(['title','message','image','enabled','expiryAt','updatedAt','createdAt'])
+        && request.resource.data.keys().hasOnly(['title','message','image','enabled','expiryAt','updatedAt','createdAt'])
+        && request.resource.data['title'] is string
+        && request.resource.data['title'].size() <= 120
+        && request.resource.data['message'] is string
+        && request.resource.data['message'].size() <= 2000
+        && request.resource.data['image'] is string
+        && request.resource.data['image'].size() <= 900000
+        && request.resource.data['enabled'] is bool
+        && (request.resource.data['expiryAt'] == null || request.resource.data['expiryAt'] is number)
+        && request.resource.data['updatedAt'] is timestamp
+        && request.resource.data['createdAt'] is timestamp
+        && (request.resource.data['title'].size() > 0 || request.resource.data['message'].size() > 0 || request.resource.data['image'].size() > 0);
+    }
+
+    // Existing booking permissions retained.
+    match /bookings/{bookingId} {
+      allow create: if validBooking();
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data['status'] in ['Pending', 'Accepted', 'In Progress', 'Completed', 'Cancelled']
+        && request.resource.data['updatedAt'] is timestamp;
+    }
+
+    match /orderTracking/{bookingId} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isAdmin() && validTracking();
+      allow delete: if isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /locations/{locationId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /serviceAreas/{areaId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /banners/{bannerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/{settingsId} {
+      allow read: if settingsId in ['public', 'serviceCoverage', 'whatsapp', 'upiPaymentPreview'];
+      allow write: if isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /promoPosters/{posterId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if true;
+      allow create: if isAdmin() && validNotification();
+      allow update: if isAdmin()
+        && validNotification()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','message','image','enabled','expiryAt','updatedAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Customer support conversations: one private thread per anonymous Auth UID.
+    match /supportChats/{chatId} {
+      allow create: if request.auth != null
+        && !isAdmin()
+        && chatId == request.auth.uid
+        && request.resource.data.keys().hasAll(['customerUid','createdAt','updatedAt','lastMessage','lastSender','status'])
+        && request.resource.data.keys().hasOnly(['customerUid','createdAt','updatedAt','lastMessage','lastSender','status'])
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.lastMessage is string
+        && request.resource.data.lastMessage.size() <= 2000
+        && request.resource.data.lastSender == 'customer'
+        && request.resource.data.status == 'open';
+
+      allow get: if isAdmin() || (request.auth != null && chatId == request.auth.uid);
+      allow list: if isAdmin();
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','lastSender','updatedAt','status'])
+        && request.resource.data.lastMessage is string
+        && request.resource.data.lastMessage.size() <= 2000
+        && request.resource.data.lastSender == 'admin'
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.status in ['open','closed']
+        || (request.auth != null
+          && !isAdmin()
+          && chatId == request.auth.uid
+          && resource.data.customerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','lastSender','updatedAt'])
+          && request.resource.data.lastMessage is string
+          && request.resource.data.lastMessage.size() <= 2000
+          && request.resource.data.lastSender == 'customer'
+          && request.resource.data.updatedAt is timestamp);
+
+      allow delete: if isAdmin();
+
+      match /messages/{messageId} {
+        allow get, list: if isAdmin() || (request.auth != null && chatId == request.auth.uid);
+        allow create: if request.auth != null
+          && request.resource.data.keys().hasAll(['text','senderUid','senderRole','createdAt'])
+          && request.resource.data.keys().hasOnly(['text','senderUid','senderRole','createdAt'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.createdAt is timestamp
+          && ((isAdmin() && request.resource.data.senderUid == request.auth.uid && request.resource.data.senderRole == 'admin')
+            || (!isAdmin() && chatId == request.auth.uid && request.resource.data.senderUid == request.auth.uid && request.resource.data.senderRole == 'customer'));
+        allow update, delete: if false;
+      }
+    }
+
+    // Deny every collection not explicitly listed above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
