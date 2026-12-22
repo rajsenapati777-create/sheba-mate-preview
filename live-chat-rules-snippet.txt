@@ -1,0 +1,53 @@
+// Live Chat Firestore Rules snippet
+// Insert this block inside match /databases/{database}/documents,
+// immediately BEFORE the final catch-all match /{document=**}.
+
+    match /supportChats/{chatId} {
+      allow create: if request.auth != null
+        && !isAdmin()
+        && chatId == request.auth.uid
+        && request.resource.data.keys().hasAll(['customerUid','createdAt','updatedAt','lastMessage','lastSender','status'])
+        && request.resource.data.keys().hasOnly(['customerUid','createdAt','updatedAt','lastMessage','lastSender','status'])
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.lastMessage is string
+        && request.resource.data.lastMessage.size() <= 2000
+        && request.resource.data.lastSender == 'customer'
+        && request.resource.data.status == 'open';
+
+      allow get: if isAdmin() || (request.auth != null && chatId == request.auth.uid);
+      allow list: if isAdmin();
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','lastSender','updatedAt','status'])
+        && request.resource.data.lastMessage is string
+        && request.resource.data.lastMessage.size() <= 2000
+        && request.resource.data.lastSender == 'admin'
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.status in ['open','closed']
+        || (request.auth != null
+          && !isAdmin()
+          && chatId == request.auth.uid
+          && resource.data.customerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','lastSender','updatedAt'])
+          && request.resource.data.lastMessage is string
+          && request.resource.data.lastMessage.size() <= 2000
+          && request.resource.data.lastSender == 'customer'
+          && request.resource.data.updatedAt is timestamp);
+
+      allow delete: if isAdmin();
+
+      match /messages/{messageId} {
+        allow get, list: if isAdmin() || (request.auth != null && chatId == request.auth.uid);
+        allow create: if request.auth != null
+          && request.resource.data.keys().hasAll(['text','senderUid','senderRole','createdAt'])
+          && request.resource.data.keys().hasOnly(['text','senderUid','senderRole','createdAt'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.createdAt is timestamp
+          && ((isAdmin() && request.resource.data.senderUid == request.auth.uid && request.resource.data.senderRole == 'admin')
+            || (!isAdmin() && chatId == request.auth.uid && request.resource.data.senderUid == request.auth.uid && request.resource.data.senderRole == 'customer'));
+        allow update, delete: if false;
+      }
