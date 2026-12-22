@@ -1248,13 +1248,18 @@ renderSavedBookingIds();
 <button id="smAiLauncher" type="button">🤖 AI Assistant</button>
 <div id="smAiPanel" role="dialog" aria-label="Sheba Mate Assistant">
  <header><span>Sheba Mate AI Assistant · Free Preview</span><button id="smAiClose" type="button" aria-label="Close" style="background:transparent;color:white;border:0;font-size:20px">×</button></header>
- <div id="smAiMessages" aria-live="polite"><div class="smAiMsg smAiBot">Hello! Ask me about Sheba Mate services and prices.</div></div>
+ <div style="padding:9px 12px 0;background:#fff"><label for="smAiLanguage" style="display:block;font-size:12px;font-weight:800;color:#174b91;margin-bottom:4px">Choose language / भाषा चुनें / ভাষা বেছে নাও</label><select id="smAiLanguage" aria-label="Choose AI language" style="width:100%;padding:10px;border:1px solid #cbd6e7;border-radius:9px;margin:0"><option value="bn">বাংলা</option><option value="hi">हिन्दी</option><option value="en">English</option></select></div><div id="smAiMessages" aria-live="polite"><div class="smAiMsg smAiBot">হ্যালো! Sheba Mate-এর সার্ভিস ও দাম সম্পর্কে আমাকে জিজ্ঞেস করো।</div></div>
  <div id="smAiControls"><input id="smAiInput" type="text" maxlength="300" placeholder="Ask about services…"><button id="smAiSend" type="button">Send</button><button id="smAiMic" type="button" title="Speak">🎙️</button></div>
  <a id="smAiPhone" href="#" rel="nofollow">Call Sheba Mate AI</a>
 </div>
 <script>
 (function(){
- const launcher=document.getElementById("smAiLauncher"),panel=document.getElementById("smAiPanel"),messages=document.getElementById("smAiMessages"),input=document.getElementById("smAiInput"),phone=document.getElementById("smAiPhone"),mic=document.getElementById("smAiMic");
+ const launcher=document.getElementById("smAiLauncher"),panel=document.getElementById("smAiPanel"),messages=document.getElementById("smAiMessages"),input=document.getElementById("smAiInput"),phone=document.getElementById("smAiPhone"),mic=document.getElementById("smAiMic"),language=document.getElementById("smAiLanguage");
+ let selectedLang=language.value;
+ const languageText={bn:{hello:"হ্যালো! Sheba Mate-এর সার্ভিস ও দাম সম্পর্কে আমাকে জিজ্ঞেস করো।",off:"AI Assistant বর্তমানে বন্ধ আছে। অনুগ্রহ করে Sheba Mate টিমের সঙ্গে যোগাযোগ করো।",placeholder:"সার্ভিস বা দাম সম্পর্কে লিখো…",send:"পাঠাও",voice:"ভয়েসে বলো"},hi:{hello:"नमस्ते! Sheba Mate की सेवाओं और कीमतों के बारे में पूछें।",off:"AI Assistant अभी बंद है। कृपया Sheba Mate टीम से संपर्क करें।",placeholder:"सेवा या कीमत के बारे में पूछें…",send:"भेजें",voice:"बोलें"},en:{hello:"Hello! Ask me about Sheba Mate services and prices.",off:"AI Assistant is currently turned off. Please contact the Sheba Mate team.",placeholder:"Ask about services and prices…",send:"Send",voice:"Speak"}};
+ function applyLanguage(){const t=languageText[selectedLang];messages.innerHTML="";add(t.hello,"bot");input.placeholder=t.placeholder;document.getElementById("smAiSend").textContent=t.send;mic.title=t.voice;}
+ language.addEventListener("change",()=>{selectedLang=language.value;applyLanguage();});
+ applyLanguage();
  let cfg={chatEnabled:false,voiceEnabled:false,phoneEnabled:false,phoneNumber:""};
  function applyConfig(next){
   cfg=next||cfg;
@@ -1268,7 +1273,7 @@ renderSavedBookingIds();
  }
  window.addEventListener("shebaMateAISettingsLoaded",e=>applyConfig(e.detail));
  if(window.__shebaMateAIConfig)applyConfig(window.__shebaMateAIConfig);
- window.openShebaMateAI=function(){if(!cfg.chatEnabled&&!cfg.voiceEnabled){add("AI Assistant is currently turned off. Please contact the Sheba Mate team.","bot");panel.style.display="block";return;}panel.style.display="block";if(cfg.chatEnabled)input.focus();};
+ window.openShebaMateAI=function(){panel.style.display="block";if(!cfg.chatEnabled&&!cfg.voiceEnabled){add(languageText[selectedLang].off,"bot");return;}if(cfg.chatEnabled)input.focus();};
  launcher.addEventListener("click",()=>{if(panel.style.display==="block"){panel.style.display="none";return;}window.openShebaMateAI();});
  document.getElementById("smAiClose").addEventListener("click",()=>panel.style.display="none");
  function langOf(q){if(/[\u0980-\u09FF]/.test(q))return"bn";if(/[\u0900-\u097F]/.test(q))return"hi";return"en";}
@@ -1308,7 +1313,7 @@ renderSavedBookingIds();
   if(!cfg.voiceEnabled)return;
   const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!Rec){add("Voice input is not supported in this browser. You can type your question.","bot");return;}
-  const rec=new Rec();rec.lang="bn-IN";rec.interimResults=false;rec.maxAlternatives=1;
+  const rec=new Rec();rec.lang=selectedLang==="bn"?"bn-IN":selectedLang==="hi"?"hi-IN":"en-IN";rec.interimResults=false;rec.maxAlternatives=1;
   rec.onresult=e=>{input.value=e.results[0][0].transcript;send();};
   rec.onerror=()=>add("Microphone recognition was unavailable. Please type your question.","bot");
   rec.start();
