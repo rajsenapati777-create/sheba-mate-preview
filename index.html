@@ -1299,7 +1299,25 @@ renderSavedBookingIds();
    const rows=list.map(x=>x.name+" — ₹"+Number(x.price||0)).join("\n");
    return (bn?"এই এলাকায় উপলভ্য সার্ভিস:\n":hi?"इस इलाके में उपलब्ध सेवाएँ:\n":"Services available in this area:\n")+rows;
   }
-  const matched=servicesNow.find(x=>String(x.name||"").toLocaleLowerCase().split(/\s+/).some(w=>w.length>2&&low.includes(w)));
+  const normalizeServiceQuery=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase().replace(/[অ-৿]/g,ch=>ch).replace(/ওয়াটার/g,"ওয়াটার").replace(/ট্যাঙ্ক/g,"ট্যাংক").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  const serviceAliases={
+   "water tank cleaning":["water tank","tank cleaning","water tank service","ওয়াটার ট্যাংক","ওয়াটার ট্যাংক","ওয়াটার ট্যাংক ক্লিনিং","ওয়াটার ট্যাংক ক্লিনিং","ট্যাংক ক্লিনিং","ট্যাংক পরিষ্কার","জলের ট্যাংক","পানির ট্যাংক","पानी की टंकी","टंकी की सफाई","वॉटर टैंक"],
+   "home cleaning":["ঘর পরিষ্কার","বাড়ি পরিষ্কার","বাড়ি পরিষ্কার","হোম ক্লিনিং","घर की सफाई","हाउस क्लीनिंग"],
+   "kitchen cleaning":["রান্নাঘর পরিষ্কার","কিচেন ক্লিনিং","रसोई की सफाई","किचन क्लीनिंग"],
+   "bathroom cleaning":["বাথরুম পরিষ্কার","বাথরুম ক্লিনিং","स्नानघर की सफाई","बाथरूम क्लीनिंग"],
+   "toilet cleaning":["টয়লেট পরিষ্কার","টয়লেট পরিষ্কার","টয়লেট ক্লিনিং","শৌচালয় পরিষ্কার","शौचालय की सफाई","टॉयलेट क्लीनिंग"],
+   "painter service":["পেইন্টার","পেন্টিং","রং করা","বাড়ি রং","বাড়ি রং","पेंटिंग","रंगाई"],
+   "bike wash":["বাইক ধোয়া","বাইক ধোয়া","মোটরসাইকেল পরিষ্কার","बाइक धुलाई"],
+   "car wash":["গাড়ি ধোয়া","গাড়ি ধোয়া","কার ওয়াশ","कार धुलाई"],
+   "coconut climber":["নারকেল গাছে ওঠা","নারকেল পাড়া","নারকেল পাড়া","नारियल पेड़ पर चढ़ना"]
+  };
+  const normalizedQuestion=normalizeServiceQuery(q);
+  const matched=servicesNow.find(service=>{
+   const canonical=normalizeServiceQuery(service.name);
+   const aliases=serviceAliases[String(service.name||"").toLocaleLowerCase()]||[];
+   const candidates=[canonical,...aliases.map(normalizeServiceQuery)];
+   return candidates.some(alias=>alias&&(normalizedQuestion===alias||normalizedQuestion.includes(alias)||alias.includes(normalizedQuestion)&&normalizedQuestion.length>=4));
+  });
   if(matched)return (bn?"সার্ভিস: ":hi?"सेवा: ":"Service: ")+matched.name+"\n"+(bn?"শুরুর দাম: ₹":hi?"शुरुआती कीमत: ₹":"Starting price: ₹")+Number(matched.price||0)+"\n"+String(matched.description||"");
   if(asksList){
    const list=servicesNow.slice(0,20).map(x=>x.name+" — ₹"+Number(x.price||0)).join("\n");
