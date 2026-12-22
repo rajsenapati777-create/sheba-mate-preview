@@ -1276,7 +1276,7 @@ renderSavedBookingIds();
  window.openShebaMateAI=function(){panel.style.display="block";if(!cfg.chatEnabled&&!cfg.voiceEnabled){add(languageText[selectedLang].off,"bot");return;}if(cfg.chatEnabled)input.focus();};
  launcher.addEventListener("click",()=>{if(panel.style.display==="block"){panel.style.display="none";return;}window.openShebaMateAI();});
  document.getElementById("smAiClose").addEventListener("click",()=>panel.style.display="none");
- function langOf(q){if(/[\u0980-\u09FF]/.test(q))return"bn";if(/[\u0900-\u097F]/.test(q))return"hi";return"en";}
+ function langOf(q){return selectedLang;}
  function add(text,who){const node=document.createElement("div");node.className="smAiMsg "+(who==="user"?"smAiUser":"smAiBot");node.textContent=text;messages.appendChild(node);messages.scrollTop=messages.scrollHeight;}
  function speak(text,lang){if(!cfg.voiceEnabled||!("speechSynthesis"in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==="bn"?"bn-IN":lang==="hi"?"hi-IN":"en-IN";window.speechSynthesis.speak(u);}
  function answer(q){
