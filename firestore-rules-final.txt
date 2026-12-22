@@ -69,9 +69,10 @@ service cloud.firestore {
 
     function validTracking() {
       return request.resource.data.keys().hasAll(['status', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['status', 'updatedAt', 'paymentStatus'])
         && request.resource.data['status'] in ['Pending', 'Accepted', 'In Progress', 'Completed', 'Cancelled']
-        && request.resource.data['updatedAt'] is timestamp;
+        && request.resource.data['updatedAt'] is timestamp
+        && (!request.resource.data.keys().hasAny(['paymentStatus']) || request.resource.data['paymentStatus'] == 'paid_verified');
     }
 
     function validNotification() {
@@ -95,9 +96,12 @@ service cloud.firestore {
       allow create: if validBooking();
       allow read, delete: if isAdmin();
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'paymentStatus', 'paymentVerifiedAt'])
         && request.resource.data['status'] in ['Pending', 'Accepted', 'In Progress', 'Completed', 'Cancelled']
-        && request.resource.data['updatedAt'] is timestamp;
+        && request.resource.data['updatedAt'] is timestamp
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['paymentStatus', 'paymentVerifiedAt'])
+          || (request.resource.data['paymentStatus'] == 'paid_verified'
+            && request.resource.data['paymentVerifiedAt'] is timestamp));
     }
 
     match /orderTracking/{bookingId} {
