@@ -18,7 +18,8 @@ service cloud.firestore {
         'time', 'address', 'extra', 'status',
         'createdAt', 'serviceArea',
         'serviceAreaId', 'serviceAreaName',
-        'serviceId', 'items', 'totalPrice', 'itemCount', 'price'
+        'serviceId', 'items', 'totalPrice', 'itemCount', 'price',
+        'paymentMethod', 'paymentStatus', 'advanceAmount', 'balanceDue', 'transactionId'
       ])
       && request.resource.data['name'] is string
       && request.resource.data['name'].size() >= 2
@@ -45,7 +46,25 @@ service cloud.firestore {
       && (!request.resource.data.keys().hasAny(['items']) || (request.resource.data['items'] is list && request.resource.data['items'].size() <= 50))
       && (!request.resource.data.keys().hasAny(['totalPrice']) || ((request.resource.data['totalPrice'] is int || request.resource.data['totalPrice'] is float) && request.resource.data['totalPrice'] >= 0))
       && (!request.resource.data.keys().hasAny(['itemCount']) || (request.resource.data['itemCount'] is int && request.resource.data['itemCount'] > 0))
-      && (!request.resource.data.keys().hasAny(['price']) || ((request.resource.data['price'] is int || request.resource.data['price'] is float) && request.resource.data['price'] >= 0));
+      && (!request.resource.data.keys().hasAny(['price']) || ((request.resource.data['price'] is int || request.resource.data['price'] is float) && request.resource.data['price'] >= 0))
+      // Payment fields are optional for older app versions; when present, require a complete valid payment record.
+      && (!request.resource.data.keys().hasAny(['paymentMethod', 'paymentStatus', 'advanceAmount', 'balanceDue', 'transactionId'])
+        || (request.resource.data.keys().hasAll(['paymentMethod', 'paymentStatus', 'advanceAmount', 'balanceDue'])
+          && request.resource.data['paymentMethod'] in ['upi', 'cash_on_service']
+          && request.resource.data['paymentStatus'] in ['pending_verification', 'pending']
+          && (request.resource.data['advanceAmount'] is int || request.resource.data['advanceAmount'] is float)
+          && request.resource.data['advanceAmount'] >= 0
+          && (request.resource.data['balanceDue'] is int || request.resource.data['balanceDue'] is float)
+          && request.resource.data['balanceDue'] >= 0
+          && (request.resource.data['paymentMethod'] == 'upi'
+            ? (request.resource.data['paymentStatus'] == 'pending_verification'
+              && request.resource.data.keys().hasAny(['transactionId'])
+              && request.resource.data['transactionId'] is string
+              && request.resource.data['transactionId'].size() >= 6
+              && request.resource.data['transactionId'].size() <= 80)
+            : (request.resource.data['paymentStatus'] == 'pending'
+              && request.resource.data['advanceAmount'] == 0
+              && !request.resource.data.keys().hasAny(['transactionId'])))));
     }
 
     function validTracking() {
