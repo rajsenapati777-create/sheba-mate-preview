@@ -675,7 +675,7 @@ function decorateFestivalElement(element){
  const fx=document.createElement("span");fx.className="festivalFx";fx.setAttribute("aria-hidden","true");
  if(festivalDecorationSettings.lights){const light=document.createElement("span");light.className="festivalFxLights";fx.appendChild(light);}
  if(festivalDecorationSettings.flowers){const garland=document.createElement("span");garland.className="festivalFxFlowers";["🌼","🌸","🌼","🌺","🌼","🌸","🌼"].forEach(symbol=>{const flower=document.createElement("span");flower.textContent=symbol;garland.appendChild(flower);});fx.appendChild(garland);}
- if(fx.childNodes.length)element.appendChild(fx);
+ if(fx.childNodes.length){const duration=festivalDecorationSettings.speed==="slow"? "2.4s":festivalDecorationSettings.speed==="fast"?"0.65s":"1.15s";const flowerDuration=festivalDecorationSettings.speed==="slow"?"5.5s":festivalDecorationSettings.speed==="fast"?"2s":"3.8s";const lights=fx.querySelector(".festivalFxLights");const flowers=fx.querySelector(".festivalFxFlowers");if(lights)lights.style.animationDuration=duration;if(flowers){flowers.style.animationDuration=flowerDuration;flowers.querySelectorAll("span").forEach(item=>item.style.animationDuration=festivalDecorationSettings.speed==="slow"?"3.8s":festivalDecorationSettings.speed==="fast"?"1.2s":"2.4s");}element.appendChild(fx);}
 }
 function applyFestivalDecorations(){
  document.querySelectorAll("#topBanner,.motionBannerSlide,.promoPosterButton,#adBanner,#appBanner").forEach(decorateFestivalElement);
@@ -1444,7 +1444,7 @@ renderSavedBookingIds();
 .festivalFxFlowers{position:absolute;left:5px;right:5px;top:0;display:flex;justify-content:space-around;align-items:flex-start;height:26px;font-size:19px;line-height:24px;text-shadow:0 2px 5px #321b0b;transform-origin:50% 0;animation:garlandSway 3.8s ease-in-out infinite alternate}
 .festivalFxFlowers span{display:inline-block;transform-origin:50% 80%;animation:flowerSway 2.4s ease-in-out infinite alternate}
 .festivalFxFlowers span:nth-child(2n){animation-delay:-1.2s}.festivalFxFlowers span:nth-child(3n){animation-delay:-.6s}
-body.festival-off .categoryBannerLights,body.festival-off .categoryBannerGarland{display:none!important}
+body.festival-off .festivalFx,body.festival-off .categoryBannerLights,body.festival-off .categoryBannerGarland{display:none!important}
 body.festival-lights-off .categoryBannerLights{display:none!important}body.festival-flowers-off .categoryBannerGarland{display:none!important}
 </style>
 <button id="smAiLauncher" type="button">🤖 AI Assistant</button>
