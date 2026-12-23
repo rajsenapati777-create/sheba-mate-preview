@@ -1583,7 +1583,6 @@ body.festival-flowers-off .categoryBannerGarland,body.festival-flowers-off .fest
   const lang=langOf(q),low=q.toLocaleLowerCase();
   const bn=lang==="bn",hi=lang==="hi";
   const servicesNow=Array.isArray(services)?services:[];
-  if(!serviceCatalogueReady)return bn?"সার্ভিসের তালিকা Admin Panel থেকে লোড হচ্ছে। একটু পরে আবার জিজ্ঞেস করো।":hi?"Admin Panel से सेवा सूची लोड हो रही है। कृपया थोड़ी देर बाद पूछें।":"The service catalogue is still loading from the Admin Panel. Please ask again in a moment.";
   const areasNow=Array.isArray(window.__shebaMateServiceAreas)?window.__shebaMateServiceAreas:[];
   const selected=typeof selectedAreaId!=="undefined"&&selectedAreaId?areasNow.find(x=>x.id===selectedAreaId&&x.enabled!==false):null;
   const areaQuery=String(q||"").normalize("NFC").toLocaleLowerCase().replace(/[?？!.,،।]+/g," ").replace(/\s+/g," ").trim();
@@ -1594,6 +1593,21 @@ body.festival-flowers-off .categoryBannerGarland,body.festival-flowers-off .fest
    if(areaQuery.includes(name))return true;
    return name.split(" ").some(part=>part.length>=3&&areaTokens.some(token=>token===part||(token.startsWith(part)&&token.length-part.length<=4)));
   }));
+  // Handle everyday conversation before checking service data, so greetings never trigger catalogue output.
+  if(/^(হ্যালো|হ্যালোও|হাই|হেই|নমস্কার|সুপ্রভাত|শুভ সকাল|শুভ সন্ধ্যা|শুভ রাত্রি|hello|hi|hey|good morning|good afternoon|good evening|namaste|नमस्ते|हैलो|हाय)[!.?\s।]*$/i.test(areaQuery))
+    return bn?"হ্যালো! 😊 আমি Sheba Mate Assistant। তোমার সঙ্গে কথা বলতে, সাধারণ প্রশ্নের উত্তর দিতে এবং Sheba Mate-এর সার্ভিস, দাম ও বুকিংয়ের তথ্য খুঁজে দিতে এখানে আছি। কী নিয়ে কথা বলবে?":hi?"नमस्ते! 😊 मैं Sheba Mate Assistant हूँ। मैं आपसे बातचीत कर सकता हूँ और Sheba Mate की सेवाओं व बुकिंग में मदद कर सकता हूँ। आज क्या जानना चाहेंगे?":"Hello! 😊 I’m Sheba Mate Assistant. I’m here to chat and help with Sheba Mate services, prices and bookings. What would you like to talk about?";
+  if(/(ধন্যবাদ|অনেক ধন্যবাদ|থ্যাঙ্ক ইউ|thanks|thank you|ধন্যবাদ বস|शुक्रिया|धन्यवाद)/i.test(q))
+    return bn?"তোমাকে স্বাগতম! 😊 আর কিছু জানতে চাইলে নির্দ্বিধায় বলো।":hi?"आपका स्वागत है! 😊 कुछ और पूछना हो तो बेझिझक बताइए।":"You're welcome! 😊 Feel free to ask if there's anything else.";
+  if(/(কেমন আছ|কেমন আছেন|কী খবর|কি খবর|how are you|how's it going|कैसे हो|कैसे हैं)/i.test(q))
+    return bn?"আমি ভালো আছি—তোমার সঙ্গে কথা বলতে প্রস্তুত! 😊 তোমার দিন কেমন যাচ্ছে?":hi?"मैं बढ़िया हूँ और आपकी मदद के लिए तैयार हूँ! 😊 आपका दिन कैसा जा रहा है?":"I'm doing well and ready to help! 😊 How is your day going?";
+  if(/(তোমার নাম কি|তোমাকে কি বলে|who are you|what are you|তুমি কে|আপনি কে|तुम कौन हो|आप कौन हैं)/i.test(q))
+    return bn?"আমি Sheba Mate-এর AI Assistant। তোমার সঙ্গে সাধারণ কথাও বলতে পারি, আর Sheba Mate-এর সার্ভিস ও বুকিংয়ের তথ্যও দিতে পারি।":hi?"मैं Sheba Mate का Assistant हूँ। मैं सामान्य बातचीत और Sheba Mate की सेवाओं व बुकिंग में मदद कर सकता हूँ।":"I'm Sheba Mate Assistant. I can have a friendly conversation and help with Sheba Mate service and booking information.";
+  if(/(বিদায়|আবার দেখা হবে|বাই|bye|good night|শুভ রাত্রি|अलविदा)/i.test(q))
+    return bn?"আবার কথা হবে! 😊 ভালো থেকো।":hi?"फिर बात करेंगे! 😊 अपना ख्याल रखें।":"Talk to you again! 😊 Take care.";
+  const mentionsService=/(সার্ভিস|service|পরিষেবা|সেবা|बुकिंग|booking|দাম|মূল্য|price|cost|চার্জ|এলাকা|এলাকায়|available|availability|कीमत)/i.test(q);
+  if(!mentionsService&&!/(^(হ্যালো|হাই|হেই|hello|hi|hey)\b)/i.test(q))
+    return bn?"ভালো প্রশ্ন! 😊 আমি তোমার কথা বুঝে সাহায্য করার চেষ্টা করছি। সাধারণ আড্ডা বা ছোটখাটো প্রশ্নে কথা বলতে পারি; তবে লাইভ খবর, জটিল তথ্য বা বিশেষজ্ঞ পরামর্শ যাচাই করে দেওয়ার ক্ষমতা এই সংস্করণে নেই। Sheba Mate-এর সার্ভিস বা বুকিং নিয়েও জানতে পারো।":hi?"अच्छा सवाल! 😊 मैं बातचीत और सामान्य सवालों में मदद कर सकता हूँ। लेकिन इस संस्करण में लाइव जानकारी या विशेषज्ञ सलाह की पुष्टि नहीं कर सकता। Sheba Mate की सेवाओं और बुकिंग के बारे में भी पूछ सकते हैं।":"Good question! 😊 I can chat and help with everyday questions, but this version cannot verify live information or provide expert advice. You can also ask me about Sheba Mate services and bookings.";
+  if(!serviceCatalogueReady)return bn?"सার্ভিসের তালিকা Admin Panel থেকে লোড হচ্ছে। একটু পরে আবার জিজ্ঞেস করো।":hi?"Admin Panel से सेवा सूची लोड हो रही है। कृपया थोड़ी देर बाद पूछें।":"The service catalogue is still loading from the Admin Panel. Please ask again in a moment.";
   const asksUnavailableAreas=/(কোন কোন|কোন কোন কোন|যেসব|যে সব|কোথায়|কোথায়|কোন এলাকায়|কোন এলাকায়|এলাকাগুলোতে|এলাকাগুলিতে).*(সার্ভিস|পরিষেবা|সেবা).*(নেই|বন্ধ|পাওয়া যায় না|পাওয়া যায় না)|(সার্ভিস|পরিষেবা|সেবা).*(নেই|বন্ধ).*(কোন|কোথায়|কোথায়|এলাকা)|where.*(not available|unavailable|no service)|which areas.*(not|unavailable)|किन इलाकों.*(नहीं|बंद)/i.test(q);
   const serviceWord=/(?:সার্ভিস|service|পরিষেবা|সেবা|सेवा)/i;
   const availabilityQuestion=/(?:কি|কী|আছে|পাওয়া যায়|পাওয়া যায়|চালু|উপলভ্য|উপলব্ধ|available|availability|অ্যাভেলেবল|হै|मिलती है|उपलब्ध)/i.test(q);
