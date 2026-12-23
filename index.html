@@ -1469,7 +1469,7 @@ body.festival-lights-off .categoryBannerLights{display:none!important}body.festi
  box-shadow:0 9px 28px rgba(92,48,172,.34),inset 0 1px 0 rgba(255,255,255,.38)!important;
  text-shadow:0 1px 3px #32145c;animation:smAiLauncherFloat 3s ease-in-out infinite;
 }
-#smAiLauncher::before{content:"✦";display:inline-block;margin-right:8px;color:#ffe99a;font-size:16px}
+#smAiLauncher::before{content:none!important;display:none!important}
 #smAiPanel{
  width:min(390px,calc(100vw - 22px))!important;max-height:min(76vh,680px)!important;
  border:1px solid rgba(255,255,255,.88)!important;border-radius:26px!important;
@@ -1505,7 +1505,7 @@ body.festival-lights-off .categoryBannerLights{display:none!important}body.festi
 @media(max-width:420px){#smAiPanel{right:11px!important;bottom:82px!important}#smAiLauncher{right:13px!important;bottom:13px!important}}
 
 </style>
-<button id="smAiLauncher" type="button">🤖 AI Assistant</button>
+<button id="smAiLauncher" type="button">AI Assistant</button>
 <div id="smAiPanel" role="dialog" aria-label="Sheba Mate Assistant">
  <header><span>✦ Sheba Mate AI Assistant <small style="display:block;font-size:10px;font-weight:700;opacity:.82;letter-spacing:1.2px;margin-top:3px">YOUR SMART SERVICE COMPANION</small></span><button id="smAiClose" type="button" aria-label="Close" style="background:transparent;color:white;border:0;font-size:20px">×</button></header>
  <div style="padding:9px 12px 0;background:#fff"><label for="smAiLanguage" style="display:block;font-size:12px;font-weight:800;color:#174b91;margin-bottom:4px">Choose language / भाषा चुनें / ভাষা বেছে নাও</label><select id="smAiLanguage" aria-label="Choose AI language" style="width:100%;padding:10px;border:1px solid #cbd6e7;border-radius:9px;margin:0"><option value="bn">বাংলা</option><option value="hi">हिन्दी</option><option value="en">English</option></select></div><div id="smAiMessages" aria-live="polite"><div class="smAiMsg smAiBot">হ্যালো! Sheba Mate-এর সার্ভিস ও দাম সম্পর্কে আমাকে জিজ্ঞেস করো।</div></div>
