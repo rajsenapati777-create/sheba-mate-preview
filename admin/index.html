@@ -1271,12 +1271,12 @@ document.getElementById("saveFestivalPosterButton").addEventListener("click",asy
  const button=document.getElementById("saveFestivalPosterButton");
  const title=document.getElementById("festivalPosterTitle").value.trim();
  const file=document.getElementById("festivalPosterImage").files[0];
- if(!title||(!file&&!festivalPosterRecord?.imageUrl)){festivalPosterMessage.textContent="Please enter a title and choose a poster image.";return;}
- button.disabled=true;festivalPosterMessage.textContent="Compressing and saving festival poster...";
+ if(!title){festivalPosterMessage.textContent="Please enter a poster title.";return;}
+ button.disabled=true;festivalPosterMessage.textContent=file?"Compressing and saving festival poster...":"Saving festival poster design...";
  try{
   const serviceId=document.getElementById("festivalPosterService").value;
   const service=promoPosterServices.find(item=>item.id===serviceId);
-  const imageUrl=file?await compressBannerImage(file):festivalPosterRecord.imageUrl;
+  const imageUrl=file?await compressBannerImage(file):(festivalPosterRecord?.imageUrl||"");
   const data={title,eyebrow:document.getElementById("festivalPosterEyebrow").value.trim()||"FESTIVAL CELEBRATION",message:document.getElementById("festivalPosterMessage").value.trim(),imageUrl,serviceId:serviceId||"",serviceName:service?.name||"",enabled:document.getElementById("festivalPosterEnabled").checked,updatedAt:serverTimestamp()};
   await setDoc(doc(db,"festivalPosters","main"),{...data,createdAt:festivalPosterRecord?.createdAt||serverTimestamp()},{merge:true});
   festivalPosterRecord=data;document.getElementById("festivalPosterImage").value="";
