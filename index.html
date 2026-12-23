@@ -1459,10 +1459,55 @@ renderSavedBookingIds();
 .festivalFxFlowers span:nth-child(2n){animation-delay:-1.2s}.festivalFxFlowers span:nth-child(3n){animation-delay:-.6s}
 body.festival-off .festivalFx,body.festival-off .categoryBannerLights,body.festival-off .categoryBannerGarland{display:none!important}
 body.festival-lights-off .categoryBannerLights{display:none!important}body.festival-flowers-off .categoryBannerGarland{display:none!important}
+
+/* Sheba Mate AI — Deep Soft Premium 2027 visual refresh */
+#smAiLauncher{
+ position:fixed!important;right:16px!important;bottom:18px!important;z-index:9998!important;
+ display:none;border:1px solid rgba(255,255,255,.72)!important;border-radius:999px!important;
+ padding:13px 19px!important;color:#fff!important;font-weight:900!important;letter-spacing:.15px;
+ background:linear-gradient(120deg,#5635bd 0%,#8b43cf 48%,#e05b9c 100%)!important;
+ box-shadow:0 9px 28px rgba(92,48,172,.34),inset 0 1px 0 rgba(255,255,255,.38)!important;
+ text-shadow:0 1px 3px #32145c;animation:smAiLauncherFloat 3s ease-in-out infinite;
+}
+#smAiLauncher::before{content:"✦";display:inline-block;margin-right:8px;color:#ffe99a;font-size:16px}
+#smAiPanel{
+ width:min(390px,calc(100vw - 22px))!important;max-height:min(76vh,680px)!important;
+ border:1px solid rgba(255,255,255,.88)!important;border-radius:26px!important;
+ background:linear-gradient(155deg,#fff 0%,#f7f2ff 52%,#fff5f8 100%)!important;
+ box-shadow:0 24px 70px rgba(39,24,86,.28),0 0 0 5px rgba(151,104,221,.08)!important;
+}
+#smAiPanel header{
+ position:relative;overflow:hidden;padding:17px 16px!important;gap:12px;
+ background:linear-gradient(115deg,#30206e 0%,#6541b5 52%,#bd4e9c 100%)!important;
+ color:#fff!important;min-height:66px;box-shadow:0 8px 22px rgba(68,42,133,.2)
+}
+#smAiPanel header::after{content:"✦  ·  ✧  ·  ✦";position:absolute;right:52px;top:8px;color:#ffe6a8;opacity:.78;font-size:12px;letter-spacing:5px;pointer-events:none}
+#smAiPanel header span{font-size:15px;line-height:1.35;letter-spacing:.15px;text-shadow:0 2px 8px #21104d}
+#smAiClose{position:relative;z-index:2;width:34px;height:34px;border-radius:50%!important;background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.32)!important}
+#smAiPanel>div[style*="padding:9px"]{padding:13px 15px 8px!important;background:transparent!important}
+#smAiLanguage{border:1px solid #d9c9f2!important;border-radius:13px!important;background:#fff!important;color:#422b78!important;font-weight:700;box-shadow:0 4px 12px rgba(88,57,143,.07)}
+#smAiMessages{
+ height:clamp(230px,34vh,330px)!important;max-height:42vh!important;padding:15px!important;
+ background:linear-gradient(180deg,rgba(246,240,255,.92),rgba(255,248,251,.96))!important;
+ border-top:1px solid #eee5fa;border-bottom:1px solid #eee5fa
+}
+.smAiMsg{padding:11px 14px!important;border-radius:17px!important;max-width:88%!important;line-height:1.55!important;box-shadow:0 4px 13px rgba(59,42,100,.07);font-size:13.5px}
+.smAiBot{background:#fff!important;color:#3d2a67!important;border:1px solid #e9def8!important;border-bottom-left-radius:6px!important}
+.smAiUser{background:linear-gradient(125deg,#6b4bc0,#a34caa)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35);border-bottom-right-radius:6px!important}
+#smAiControls{padding:12px!important;gap:8px!important;align-items:center;background:rgba(255,255,255,.9);border-top:1px solid #eee5fa!important}
+#smAiInput{min-height:43px;padding:11px 13px!important;border:1px solid #ddcff1!important;border-radius:15px!important;background:#fff!important;color:#38265f;box-shadow:inset 0 1px 3px rgba(57,35,95,.04)}
+#smAiInput:focus{outline:2px solid rgba(146,101,214,.22);border-color:#9366ce!important}
+#smAiSend,#smAiMic{min-height:42px;border:0!important;border-radius:14px!important;padding:10px 13px!important;background:linear-gradient(135deg,#5534a7,#9a4bb5)!important;color:#fff!important;font-weight:800;box-shadow:0 5px 13px rgba(91,56,155,.2)}
+#smAiMic{background:linear-gradient(135deg,#df6598,#a64cb0)!important}
+#smAiPhone{margin:0 13px 13px!important;padding:12px!important;border:1px solid #ccebd8;background:linear-gradient(110deg,#effcf3,#e5f6ed)!important;color:#17643a!important;border-radius:15px!important}
+@keyframes smAiLauncherFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){#smAiLauncher{animation:none}}
+@media(max-width:420px){#smAiPanel{right:11px!important;bottom:82px!important}#smAiLauncher{right:13px!important;bottom:13px!important}}
+
 </style>
 <button id="smAiLauncher" type="button">🤖 AI Assistant</button>
 <div id="smAiPanel" role="dialog" aria-label="Sheba Mate Assistant">
- <header><span>Sheba Mate AI Assistant · Free Preview</span><button id="smAiClose" type="button" aria-label="Close" style="background:transparent;color:white;border:0;font-size:20px">×</button></header>
+ <header><span>✦ Sheba Mate AI Assistant <small style="display:block;font-size:10px;font-weight:700;opacity:.82;letter-spacing:1.2px;margin-top:3px">YOUR SMART SERVICE COMPANION</small></span><button id="smAiClose" type="button" aria-label="Close" style="background:transparent;color:white;border:0;font-size:20px">×</button></header>
  <div style="padding:9px 12px 0;background:#fff"><label for="smAiLanguage" style="display:block;font-size:12px;font-weight:800;color:#174b91;margin-bottom:4px">Choose language / भाषा चुनें / ভাষা বেছে নাও</label><select id="smAiLanguage" aria-label="Choose AI language" style="width:100%;padding:10px;border:1px solid #cbd6e7;border-radius:9px;margin:0"><option value="bn">বাংলা</option><option value="hi">हिन्दी</option><option value="en">English</option></select></div><div id="smAiMessages" aria-live="polite"><div class="smAiMsg smAiBot">হ্যালো! Sheba Mate-এর সার্ভিস ও দাম সম্পর্কে আমাকে জিজ্ঞেস করো।</div></div>
  <div id="smAiControls"><input id="smAiInput" type="text" maxlength="300" placeholder="Ask about services…"><button id="smAiSend" type="button">Send</button><button id="smAiMic" type="button" title="Speak">🎙️</button></div>
  <a id="smAiPhone" href="#" rel="nofollow">Call Sheba Mate AI</a>
