@@ -201,7 +201,17 @@ small{color:#68758b}
  <input id="categoryBannerText2" maxlength="90" value="Trusted service at your doorstep" placeholder="Message 2">
  <input id="categoryBannerText3" maxlength="90" value="Book your service today" placeholder="Message 3">
  <input id="categoryBannerText4" maxlength="90" value="Quality care for every home" placeholder="Message 4">
- <p><strong>Festival Decoration Effects</strong></p>
+ <div class="item" style="margin:12px 0;padding:14px;border:1px solid #e5c76a;border-radius:14px;background:linear-gradient(135deg,#fff9df,#fff0f5)">
+<h4>🌼 Festival Lights & Flower System — All Banners + Posters</h4>
+<p>Use for Puja and festivals. Turn the master switch OFF for normal days. Applies to top banners, category banner, Popular Services banners, promotional posters and offer banners.</p>
+<label><input id="festivalDecorationsEnabled" type="checkbox" checked style="width:auto;margin-right:7px"> Festival Decoration: ON/OFF</label>
+<label><input id="festivalDecorationLights" type="checkbox" checked style="width:auto;margin-right:7px"> Sparkling Lights</label>
+<label><input id="festivalDecorationFlowers" type="checkbox" checked style="width:auto;margin-right:7px"> Moving Flower Garland</label>
+<label for="festivalDecorationSpeed">Animation Speed</label>
+<select id="festivalDecorationSpeed"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option></select>
+<button id="saveFestivalDecorationsButton" type="button">Save Festival Effects</button>
+<p id="festivalDecorationsMessage" role="status"></p></div>
+<p><strong>Category Banner Decoration Effects (individual controls)</strong></p>
  <label><input id="categoryBannerLights" type="checkbox" checked style="width:auto;margin-right:7px"> Automatic sparkling lights</label>
  <label><input id="categoryBannerFlowers" type="checkbox" checked style="width:auto;margin-right:7px"> Moving flower garland</label>
  <label for="categoryBannerEffectSpeed">Animation speed</label>
@@ -1354,6 +1364,22 @@ if (optimizeExistingImagesButton) {
   });
 }
 
+async function loadFestivalDecorationSettings(){
+ const message=document.getElementById("festivalDecorationsMessage");
+ try{const snap=await getDoc(doc(db,"settings","festivalDecorations"));const d=snap.exists()?snap.data():{};
+ document.getElementById("festivalDecorationsEnabled").checked=d.enabled!==false;
+ document.getElementById("festivalDecorationLights").checked=d.lights!==false;
+ document.getElementById("festivalDecorationFlowers").checked=d.flowers!==false;
+ document.getElementById("festivalDecorationSpeed").value=["slow","normal","fast"].includes(d.speed)?d.speed:"normal";
+ message.textContent="Festival decoration settings loaded.";
+ }catch(error){message.textContent="Could not load settings: "+(error.code||error.message||"unknown error");}}
+document.getElementById("saveFestivalDecorationsButton").addEventListener("click",async()=>{
+ const button=document.getElementById("saveFestivalDecorationsButton"),message=document.getElementById("festivalDecorationsMessage");
+ button.disabled=true;message.textContent="Saving festival effects...";
+ try{await setDoc(doc(db,"settings","festivalDecorations"),{enabled:document.getElementById("festivalDecorationsEnabled").checked,lights:document.getElementById("festivalDecorationLights").checked,flowers:document.getElementById("festivalDecorationFlowers").checked,speed:document.getElementById("festivalDecorationSpeed").value,updatedAt:serverTimestamp()},{merge:true});
+ message.textContent="Saved. Customer banners and posters will update automatically.";
+ }catch(error){message.textContent="Save failed: "+(error.code||error.message||"unknown error");}finally{button.disabled=false;}});
+loadFestivalDecorationSettings();
 async function loadCategoryBannerEffects() {
   const message = document.getElementById("categoryBannerEffectsMessage");
   try {
