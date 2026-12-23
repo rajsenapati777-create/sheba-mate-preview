@@ -671,11 +671,13 @@ const defaultServices=[
 ];
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
 let services=defaultServices.map(service=>({...service,description:service.description||"Service details will be confirmed during booking."}));
+let serviceCatalogueReady=false;
 let promoPosters=[];
 let festivalPoster={title:"Festival Special",eyebrow:"FESTIVAL CELEBRATION",message:"Celebrate every special moment with Sheba Mate.",enabled:true,imageUrl:""};
 window.addEventListener("shebaMateServicesLoaded", (event) => {
-  if (!Array.isArray(event.detail) || !event.detail.length) return;
+  if (!Array.isArray(event.detail)) return;
   services = event.detail;
+  serviceCatalogueReady = true;
   renderServices();
   renderBanners();
   renderMotionBannerSlider();
@@ -1581,6 +1583,7 @@ body.festival-flowers-off .categoryBannerGarland,body.festival-flowers-off .fest
   const lang=langOf(q),low=q.toLocaleLowerCase();
   const bn=lang==="bn",hi=lang==="hi";
   const servicesNow=Array.isArray(services)?services:[];
+  if(!serviceCatalogueReady)return bn?"সার্ভিসের তালিকা Admin Panel থেকে লোড হচ্ছে। একটু পরে আবার জিজ্ঞেস করো।":hi?"Admin Panel से सेवा सूची लोड हो रही है। कृपया थोड़ी देर बाद पूछें।":"The service catalogue is still loading from the Admin Panel. Please ask again in a moment.";
   const areasNow=Array.isArray(window.__shebaMateServiceAreas)?window.__shebaMateServiceAreas:[];
   const selected=typeof selectedAreaId!=="undefined"&&selectedAreaId?areasNow.find(x=>x.id===selectedAreaId&&x.enabled!==false):null;
   const areaQuery=String(q||"").normalize("NFC").toLocaleLowerCase().replace(/[?？!.,،।]+/g," ").replace(/\s+/g," ").trim();
@@ -1600,7 +1603,7 @@ body.festival-flowers-off .categoryBannerGarland,body.festival-flowers-off .fest
   const looksLikeServiceName=/(ওয়াটার|ওয়াটার|ট্যাংক|ট্যাঙ্ক|ক্লিনিং|cleaning|water|tank|home|kitchen|bathroom|toilet|painter|painting|পেইন্টার|পেন্টিং|রং করা|বাইক|কার ওয়াশ|গাড়ি ধোয়া|ঘর পরিষ্কার|বাড়ি পরিষ্কার|বাথরুম|রান্নাঘর)/i.test(localityCandidate);
   const namedLocalityQuestion=serviceWord.test(q)&&availabilityQuestion&&!!localityCandidate&&!looksLikeServiceName;
   const asksArea=/barasat|বারাসত|বারাসতে|বারাসাত|area|location|এলাকা|এলাকায়|এলাকায়|জায়গা|জায়গা|কলকাতা|কলকাতায়|কলকাতায়|kolkata|कोलकाता|सेवा क्षेत्र|इलाका|जगह|available|availability|অ্যাভেলেবল|উপলভ্য|উপলব্ধ|পাওয়া যায়|পাওয়া যায়|সার্ভিস আছে|সার্ভিস নেই|service available|सेवा उपलब्ध|मिलती है/i.test(q)||!!matchArea||(serviceWord.test(q)&&availabilityQuestion&&!!localityCandidate&&!looksLikeServiceName);
-  const asksList=/service|সার্ভিস|পরিষেবা|सेवा|क्या है|কি কি|কী কী|list/i.test(q);
+  const asksList=/(কোন কোন|কি কি|কী কী|সব সার্ভিস|সার্ভিসের তালিকা|সার্ভিস লিস্ট|সার্ভিসগুলো কী|সার্ভিসগুলি কী|show (all )?services|list (all )?services|all services|what services|services list|service list|सेवाओं की सूची|कौन कौन सी सेवाएँ)/i.test(q);
   if(asksUnavailableAreas){
    const unavailable=areasNow.filter(a=>a.enabled===false||!Array.isArray(a.serviceIds)||a.serviceIds.length===0);
    if(!unavailable.length)return bn?"Admin-এর তালিকায় বর্তমানে বন্ধ এলাকার তথ্য নেই।":hi?"Admin सूची में फिलहाल बंद इलाकों की जानकारी नहीं है।":"No disabled service areas are currently recorded in the Admin area list.";
@@ -1638,7 +1641,15 @@ body.festival-flowers-off .categoryBannerGarland,body.festival-flowers-off .fest
   if(matched)return (bn?"সার্ভিস: ":hi?"सेवा: ":"Service: ")+matched.name+"\n"+(bn?"শুরুর দাম: ₹":hi?"शुरुआती कीमत: ₹":"Starting price: ₹")+Number(matched.price||0)+"\n"+String(matched.description||"");
   if(asksList){
    const list=servicesNow.slice(0,20).map(x=>x.name+" — ₹"+Number(x.price||0)).join("\n");
-   return list?(bn?"বর্তমান সার্ভিস ও শুরুর দাম:\n":hi?"मौजूदा सेवाएँ और शुरुआती कीमतें:\n":"Current services and starting prices:\n")+list:(bn?"এখন সার্ভিসের তথ্য লোড হয়নি।":hi?"सेवा की जानकारी अभी लोड नहीं हुई।":"Service information has not loaded yet.");
+   return list?(bn?"বর্তমানে চালু সার্ভিস ও শুরুর দাম:\n":hi?"वर्तमान सक्रिय सेवाएँ और शुरुआती कीमतें:\n":"Currently available services and starting prices:\n")+list:(bn?"দুঃখিত, Admin Panel-এ বর্তমানে কোনো সার্ভিস চালু নেই।":hi?"क्षमा करें, Admin Panel में फिलहाल कोई सेवा सक्रिय नहीं है।":"Sorry, no services are currently enabled in the Admin Panel.");
+  }
+  const asksPrice=/(দাম|কত|মূল্য|চার্জ|price|cost|charge|how much|कीमत|कितना)/i.test(q);
+  if(asksPrice){
+   const candidate=normalizedQuestion
+    .replace(/\\b(?:service|services|price|cost|charge|how|much|is|the|of|for|what|please)\\b/g," ")
+    .replace(/(?:সার্ভিস|পরিষেবা|সেবা|দাম|কত|মূল্য|চার্জ|বল|বলুন|জানাও|জানতে চাই|কী|কি|হবে|এর|র|টা|টি)/g," ")
+    .replace(/\\s+/g," ").trim();
+   if(candidate)return bn?"দুঃখিত, \""+candidate+"\" সার্ভিসটি বর্তমানে Admin Panel-এর চালু সার্ভিস তালিকায় নেই। তাই এর দামও দেওয়া যাচ্ছে না।":hi?"क्षमा करें, \""+candidate+"\" सेवा Admin Panel की सक्रिय सेवा सूची में नहीं है। इसलिए इसकी कीमत उपलब्ध नहीं है।":"Sorry, \""+candidate+"\" is not in the active service list in the Admin Panel, so I can't provide a price for it.";
   }
   return bn?"আমি Sheba Mate-এর সার্ভিস, দাম ও এলাকাভিত্তিক উপলভ্যতা সম্পর্কে সাহায্য করতে পারি। নির্দিষ্ট সার্ভিস বা এলাকার নাম লিখো।":hi?"मैं Sheba Mate की सेवाओं, कीमतों और इलाके की उपलब्धता में मदद कर सकता हूँ। सेवा या इलाके का नाम लिखें।":"I can help with Sheba Mate services, prices and area availability. Ask about a service or locality.";
  }
