@@ -463,6 +463,7 @@ h2,.promoPosterHeading,.motionBannerHeading{color:#153f83;text-shadow:0 2px 10px
 <p>Your Home, Our Care</p>
 <div>Trusted Home Services at Your Fingertips</div>
 </section>
+<div id="festivalPosterMount"></div>
 </main>
 <div id="notificationInbox" class="notificationInbox" role="dialog" aria-modal="true" aria-label="Notifications"><div class="notificationPanel"><div class="notificationPanelHead"><h2>🔔 Notifications</h2><button id="notificationClose" class="notificationClose" type="button">Close ✕</button></div><div id="notificationList">Loading notifications...</div></div></div>
 <div id="smLiveChat" class="sm-live-chat" role="dialog" aria-modal="true" aria-label="Live Chat Support" hidden><div class="sm-live-chat-panel"><div class="sm-live-chat-head"><div><strong>💬 Live Chat Support</strong><small>Chat with Sheba Mate Support</small></div><button type="button" id="smLiveChatClose" aria-label="Close chat">✕</button></div><div id="smLiveChatStatus" class="sm-live-chat-status">Connecting securely…</div><div id="smLiveChatMessages" class="sm-live-chat-messages" aria-live="polite"><p>Your messages will appear here.</p></div><form id="smLiveChatForm" class="sm-live-chat-form"><textarea id="smLiveChatInput" maxlength="2000" rows="2" placeholder="Type your message…" required></textarea><button id="smLiveChatSend" type="submit">Send</button></form></div></div>
@@ -601,6 +602,11 @@ onSnapshot(doc(db,"settings","festivalDecorations"),snap=>{const d=snap.exists()
     renderServices();
   }, (error) => console.error("ShebaMate promotional posters listener failed", error));
 
+  onSnapshot(doc(db,"festivalPosters","main"), (posterSnapshot) => {
+    festivalPoster=posterSnapshot.exists()?posterSnapshot.data():null;
+    renderFestivalPoster();
+  }, (error) => console.error("ShebaMate festival poster listener failed",error));
+
   onSnapshot(collection(db, "services"), { includeMetadataChanges: true }, (servicesSnapshot) => {
     const liveServices = servicesSnapshot.docs
       .map((serviceDoc, documentOrder) => ({ id: serviceDoc.id, ...serviceDoc.data(), __documentOrder: documentOrder }))
@@ -660,12 +666,14 @@ const defaultServices=[
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
 let services=defaultServices.map(service=>({...service,description:service.description||"Service details will be confirmed during booking."}));
 let promoPosters=[];
+let festivalPoster=null;
 window.addEventListener("shebaMateServicesLoaded", (event) => {
   if (!Array.isArray(event.detail) || !event.detail.length) return;
   services = event.detail;
   renderServices();
   renderBanners();
   renderMotionBannerSlider();
+  renderFestivalPoster();
   // Refresh saved-order photos when Firebase service photos finish loading.
   renderSavedBookingIds();
 });
@@ -691,7 +699,7 @@ function decorateFestivalElement(element){
  if(fx.childNodes.length){const duration=festivalDecorationSettings.speed==="slow"? "2.4s":festivalDecorationSettings.speed==="fast"?"0.65s":"1.15s";const flowerDuration=festivalDecorationSettings.speed==="slow"?"5.5s":festivalDecorationSettings.speed==="fast"?"2s":"3.8s";const lights=fx.querySelector(".festivalFxLights");const flowers=fx.querySelector(".festivalFxFlowers");if(lights)lights.style.animationDuration=duration;if(flowers){flowers.style.animationDuration=flowerDuration;flowers.querySelectorAll("span").forEach(item=>item.style.animationDuration=festivalDecorationSettings.speed==="slow"?"3.8s":festivalDecorationSettings.speed==="fast"?"1.2s":"2.4s");}element.appendChild(fx);}
 }
 function applyFestivalDecorations(){
- document.querySelectorAll("#topBanner,.motionBannerSlide,.promoPosterButton,#adBanner,#appBanner").forEach(decorateFestivalElement);
+ document.querySelectorAll("#topBanner,.motionBannerSlide,.promoPosterButton,#festivalPosterButton,#adBanner,#appBanner").forEach(decorateFestivalElement);
  document.body.classList.toggle("festival-off",!festivalDecorationSettings.enabled);
  document.body.classList.toggle("festival-lights-off",!festivalDecorationSettings.lights);
  document.body.classList.toggle("festival-flowers-off",!festivalDecorationSettings.flowers);
@@ -937,6 +945,20 @@ function renderPromoPosterCarousel(){
  const dots=posters.map((p,i)=>'<button type="button" class="promoPosterDot'+(i===0?' active':'')+'" data-promo-dot="'+i+'" aria-label="Show poster '+(i+1)+'"></button>').join("");
  return '<section class="promoPosterSection" aria-label="Explore our services"><h2 class="promoPosterHeading">Explore Our Services</h2><p class="promoPosterHint">Swipe to see more offers</p><div class="promoPosterViewport" id="promoPosterViewport">'+slides+'</div><div class="promoPosterDots" id="promoPosterDots">'+dots+'</div></section>';
 }
+function renderFestivalPoster(){
+ const mount=document.getElementById("festivalPosterMount");
+ if(!mount)return;
+ const p=festivalPoster;
+ if(!p||p.enabled===false||!p.imageUrl){mount.innerHTML="";return;}
+ const serviceIndex=services.findIndex(service=>service.id===p.serviceId);
+ const title=escapeHTML(p.title||"Festival Special");
+ const eyebrow=escapeHTML(p.eyebrow||"FESTIVAL CELEBRATION");
+ const message=escapeHTML(p.message||"Celebrate every special moment with Sheba Mate.");
+ const content='<img class="promoPosterPhoto" src="'+escapeHTML(p.imageUrl)+'" alt="" loading="lazy" decoding="async"><span class="promoPosterShade"></span><span class="promoPosterCopy"><span class="promoPosterEyebrow">'+eyebrow+'</span><h3>'+title+'</h3><p>'+message+'</p><span class="promoPosterCta">'+(serviceIndex>=0?'Explore Service':'Celebrate with Sheba Mate')+' <b>→</b></span></span>';
+ const poster=serviceIndex>=0?'<button type="button" id="festivalPosterButton" class="promoPosterButton festivalPosterButton" data-festival-service="'+serviceIndex+'" aria-label="Open '+title+'">'+content+'</button>':'<div id="festivalPosterButton" class="promoPosterButton festivalPosterButton">'+content+'</div>';
+ mount.innerHTML='<section class="promoPosterSection festivalPosterSection" aria-label="Festival poster"><h2 class="promoPosterHeading">Festival Special</h2>'+poster+'</section>';
+ applyFestivalDecorations();
+}
 function renderMotionBannerSlider(){
  const mount=document.getElementById("featuredBannerMount");
  if(!mount)return;
@@ -1102,6 +1124,10 @@ function closeServiceDetails(){
 }
 window.openServiceDetails=openServiceDetails;
 window.closeServiceDetails=closeServiceDetails;
+document.getElementById("festivalPosterMount").addEventListener("click",event=>{
+ const poster=event.target.closest("[data-festival-service]");
+ if(poster)openServiceDetails(Number(poster.dataset.festivalService));
+});
 document.getElementById("featuredBannerMount").addEventListener("click",event=>{
  const banner=event.target.closest("[data-featured-service]");
  if(banner)openServiceDetails(Number(banner.dataset.featuredService));
