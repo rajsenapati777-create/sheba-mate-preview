@@ -690,21 +690,23 @@ const defaultCategoryBannerMessages=["Home care, made easy","Trusted service at 
 let categoryBannerMessages=defaultCategoryBannerMessages.slice();
 let categoryBannerEffects={lights:true,flowers:true,speed:"normal"};
 let festivalDecorationSettings={enabled:true,lights:true,flowers:true,speed:"normal"};
-function decorateFestivalElement(element){
- if(!element||element.querySelector(":scope > .festivalFx"))return;
+function decorateFestivalElement(element,refresh=false){
+ if(!element)return;
+ const existing=element.querySelector(":scope > .festivalFx");
+ if(existing){if(!refresh)return;existing.remove();}
  element.classList.add("festivalDecorated");if(!festivalDecorationSettings.enabled)return;
  const fx=document.createElement("span");fx.className="festivalFx";fx.setAttribute("aria-hidden","true");
  if(festivalDecorationSettings.lights){const light=document.createElement("span");light.className="festivalFxLights";fx.appendChild(light);}
  if(festivalDecorationSettings.flowers){const garland=document.createElement("span");garland.className="festivalFxFlowers";["🌼","🌸","🌼","🌺","🌼","🌸","🌼"].forEach(symbol=>{const flower=document.createElement("span");flower.textContent=symbol;garland.appendChild(flower);});fx.appendChild(garland);}
  if(fx.childNodes.length){const duration=festivalDecorationSettings.speed==="slow"? "2.4s":festivalDecorationSettings.speed==="fast"?"0.65s":"1.15s";const flowerDuration=festivalDecorationSettings.speed==="slow"?"5.5s":festivalDecorationSettings.speed==="fast"?"2s":"3.8s";const lights=fx.querySelector(".festivalFxLights");const flowers=fx.querySelector(".festivalFxFlowers");if(lights)lights.style.animationDuration=duration;if(flowers){flowers.style.animationDuration=flowerDuration;flowers.querySelectorAll("span").forEach(item=>item.style.animationDuration=festivalDecorationSettings.speed==="slow"?"3.8s":festivalDecorationSettings.speed==="fast"?"1.2s":"2.4s");}element.appendChild(fx);}
 }
-function applyFestivalDecorations(){
- document.querySelectorAll("#topBanner,.motionBannerSlide,.promoPosterButton,#festivalPosterButton,#adBanner,#appBanner").forEach(decorateFestivalElement);
+function applyFestivalDecorations(refresh=true){
+ document.querySelectorAll("#topBanner,.motionBannerSlide,.promoPosterButton,#festivalPosterButton,#adBanner,#appBanner").forEach(element=>decorateFestivalElement(element,refresh));
  document.body.classList.toggle("festival-off",!festivalDecorationSettings.enabled);
  document.body.classList.toggle("festival-lights-off",!festivalDecorationSettings.lights);
  document.body.classList.toggle("festival-flowers-off",!festivalDecorationSettings.flowers);
 }
-const festivalDecorationObserver=new MutationObserver(()=>applyFestivalDecorations());
+const festivalDecorationObserver=new MutationObserver(()=>applyFestivalDecorations(false));
 festivalDecorationObserver.observe(document.body,{childList:true,subtree:true});
 let appImage="";
 let ticker="✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨";
@@ -1484,7 +1486,8 @@ renderSavedBookingIds();
 .festivalFxFlowers span{display:inline-block;transform-origin:50% 80%;animation:flowerSway 2.4s ease-in-out infinite alternate}
 .festivalFxFlowers span:nth-child(2n){animation-delay:-1.2s}.festivalFxFlowers span:nth-child(3n){animation-delay:-.6s}
 body.festival-off .festivalFx,body.festival-off .categoryBannerLights,body.festival-off .categoryBannerGarland{display:none!important}
-body.festival-lights-off .categoryBannerLights{display:none!important}body.festival-flowers-off .categoryBannerGarland{display:none!important}
+body.festival-lights-off .categoryBannerLights,body.festival-lights-off .festivalFxLights{display:none!important}
+body.festival-flowers-off .categoryBannerGarland,body.festival-flowers-off .festivalFxFlowers{display:none!important}
 
 /* Simple friendly robot icon; avoid abstract sparkle/brand-like mark. */
 #smAiLauncher .smAiRobotIcon{display:inline-block;margin-right:8px;font-size:18px;line-height:1;vertical-align:-2px;filter:drop-shadow(0 1px 2px rgba(30,12,65,.22))}
