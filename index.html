@@ -1582,107 +1582,44 @@ body.festival-flowers-off .categoryBannerGarland,body.festival-flowers-off .fest
  function answer(q){
   const lang=selectedLang, bn=lang==="bn", hi=lang==="hi";
   const raw=String(q||"").trim();
-  const normalized=raw.normalize("NFC").toLocaleLowerCase()
-    .replace(/[?？!.,،।]+/g," ").replace(/\s+/g," ").trim();
+  const normalized=raw.normalize("NFC").toLocaleLowerCase().replace(/[?？!.,،।]+/g," ").replace(/\s+/g," ").trim();
   const servicesNow=Array.isArray(services)?services:[];
   const areasNow=Array.isArray(window.__shebaMateServiceAreas)?window.__shebaMateServiceAreas:[];
-  const selected=locationConfig.enabled&&selectedAreaId
-    ? areasNow.find(a=>a.id===selectedAreaId&&a.enabled!==false) : null;
-  const clean=value=>String(value||"").normalize("NFD")
-    .replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase()
-    .replace(/ওয়াটার/g,"ওয়াটার").replace(/ট্যাঙ্ক/g,"ট্যাংক")
-    .replace(/[^\p{L}\p{N}]+/gu," ").replace(/\s+/g," ").trim();
-  const greeting=/^(নমস্কার|নমস্কারম|হ্যালো|হাই|হেই|সুপ্রভাত|শুভ সকাল|শুভ সন্ধ্যা|শুভ রাত্রি|hello|hi|hey|good morning|good afternoon|good evening|namaste|नमस्ते|हैलो|हाय)[!.?\s।]*$/i.test(normalized);
-  if(greeting){
-    if(bn){
-      const word=/(নমস্কার|namaste)/i.test(normalized)?"নমস্কার":/(সুপ্রভাত|শুভ সকাল|good morning)/i.test(normalized)?"শুভ সকাল":"হ্যালো";
-      return word+"! 😊 Sheba Mate-এ তোমাকে স্বাগতম। বলো, কীভাবে সাহায্য করতে পারি?";
-    }
-    return hi?"नमस्कार! 😊 Sheba Mate में आपका स्वागत है। बताइए, मैं आपकी क्या मदद कर सकता हूँ?":"Hello! 😊 Welcome to Sheba Mate. How can I help you today?";
-  }
-  if(/(ধন্যবাদ|অনেক ধন্যবাদ|থ্যাঙ্ক ইউ|thanks|thank you|শুকরিয়া|शुक्रिया|धन्यवाद)/i.test(normalized))
-    return bn?"তোমাকে স্বাগতম! 😊 আর কিছু জানতে চাইলে নির্দ্বিধায় বলো।":hi?"आपका स्वागत है! 😊 कुछ और पूछना हो तो बेझिझक बताइए।":"You're welcome! 😊 Feel free to ask if there's anything else.";
-  if(/(কেমন আছ|কেমন আছেন|কী খবর|কি খবর|how are you|how's it going|कैसे हो|कैसे हैं)/i.test(normalized))
-    return bn?"আমি ভালো আছি—তোমার সাহায্যের জন্য প্রস্তুত! 😊 তোমার দিন কেমন যাচ্ছে?":hi?"मैं बढ़िया हूँ और आपकी मदद के लिए तैयार हूँ! 😊 आपका दिन कैसा जा रहा है?":"I'm doing well and ready to help! 😊 How is your day going?";
-  if(/(তুমি কে|আপনি কে|তোমার নাম কি|তোমাকে কি বলে|who are you|what are you|तुम कौन हो|आप कौन हैं)/i.test(normalized))
-    return bn?"আমি Sheba Mate Assistant। তোমার সঙ্গে স্বাভাবিকভাবে কথা বলতে পারি এবং আমাদের চালু সার্ভিস, দাম ও এলাকাভিত্তিক উপলভ্যতার তথ্য দিতে পারি।":hi?"मैं Sheba Mate Assistant हूँ। मैं सामान्य बातचीत के साथ सेवाओं, कीमतों और इलाके में उपलब्धता की जानकारी दे सकता हूँ।":"I'm Sheba Mate Assistant. I can chat with you and help with our active services, prices and area availability.";
-  if(/(তুমি কী করতে পারো|কীভাবে সাহায্য|কি সাহায্য|what can you do|how can you help|आप क्या कर सकते)/i.test(normalized))
-    return bn?"আমি তোমার প্রশ্নের উত্তর দিতে, নমস্কার/ধন্যবাদের মতো সাধারণ কথায় সাড়া দিতে, চালু সার্ভিস ও দাম জানাতে এবং তোমার এলাকায় কোন সার্ভিস পাওয়া যাবে তা Admin-এর তথ্য দেখে বলতে পারি।":hi?"मैं सामान्य बातचीत, सेवाओं, कीमतों और इलाके में उपलब्ध सेवाओं के बारे में मदद कर सकता हूँ।":"I can chat, answer everyday questions, explain active services and prices, and check area availability using Sheba Mate's current Admin data.";
-  if(/(বিদায়|আবার দেখা হবে|বাই|bye|good night|শুভ রাত্রি|अलविदा)/i.test(normalized))
-    return bn?"আবার কথা হবে! 😊 ভালো থেকো।":hi?"फिर बात करेंगे! 😊 अपना ख्याल रखें।":"Talk to you again! 😊 Take care.";
-  if(/(তুমি কি রোবট|তুমি কি AI|are you ai|are you a robot|क्या आप एआई)/i.test(normalized))
-    return bn?"হ্যাঁ, আমি Sheba Mate-এর ডিজিটাল Assistant। আমি বিনা পেইড AI API-তে তৈরি নিয়ম ও Admin-এর লাইভ সার্ভিস-তথ্য ব্যবহার করছি; তাই সব ধরনের জটিল প্রশ্নের উত্তর দিতে পারব এমন দাবি করছি না।":hi?"हाँ, मैं Sheba Mate का डिजिटल Assistant हूँ। मैं Admin की सेवा जानकारी और उपलब्ध ब्राउज़र सुविधाओं का उपयोग करता हूँ; मैं हर जटिल सवाल का जवाब देने का दावा नहीं करता।":"I'm Sheba Mate's digital assistant. I use Admin service data and built-in browser features; I don't claim to answer every complex question.";
+  const selected=locationConfig.enabled&&selectedAreaId?areasNow.find(a=>a.id===selectedAreaId&&a.enabled!==false):null;
+  const clean=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase().replace(/ওয়াটার/g,"ওয়াটার").replace(/ট্যাঙ্ক/g,"ট্যাংক").replace(/[^\p{L}\p{N}]+/gu," ").replace(/\s+/g," ").trim();
+  if(/^(নমস্কার|হ্যালো|হাই|হেই|সুপ্রভাত|শুভ সকাল|শুভ সন্ধ্যা|শুভ রাত্রি|hello|hi|hey|good morning|good afternoon|good evening|namaste|नमस्ते|हैलो|हाय)[!.?\s।]*$/i.test(normalized))
+    return bn?((/নমস্কার|namaste/i.test(normalized)?"নমস্কার":/সুপ্রভাত|শুভ সকাল|good morning/i.test(normalized)?"শুভ সকাল":"হ্যালো")+"! 😊 Sheba Mate-এ তোমাকে স্বাগতম। বলো, কীভাবে সাহায্য করতে পারি?"):hi?"नमस्कार! 😊 Sheba Mate में आपका स्वागत है। बताइए, मैं आपकी क्या मदद कर सकता हूँ?":"Hello! 😊 Welcome to Sheba Mate. How can I help you today?";
+  if(/(ধন্যবাদ|অনেক ধন্যবাদ|থ্যাঙ্ক ইউ|thanks|thank you|शुक्रिया|धन्यवाद)/i.test(normalized))return bn?"তোমাকে স্বাগতম! 😊 আর কিছু জানতে চাইলে নির্দ্বিধায় বলো।":hi?"आपका स्वागत है! 😊 कुछ और पूछना हो तो बेझिझक बताइए।":"You're welcome! 😊 Feel free to ask if there's anything else.";
+  if(/(কেমন আছ|কেমন আছেন|কী খবর|কি খবর|how are you|how's it going|कैसे हो|कैसे हैं)/i.test(normalized))return bn?"আমি ভালো আছি—তোমার সাহায্যের জন্য প্রস্তুত! 😊 তোমার দিন কেমন যাচ্ছে?":hi?"मैं बढ़िया हूँ और आपकी मदद के लिए तैयार हूँ! 😊 आपका दिन कैसा जा रहा है?":"I'm doing well and ready to help! 😊 How is your day going?";
+  if(/(তুমি কে|আপনি কে|তোমার নাম কি|who are you|what are you|तुम कौन हो|आप कौन हैं)/i.test(normalized))return bn?"আমি Sheba Mate Assistant। তোমার সঙ্গে স্বাভাবিকভাবে কথা বলতে পারি এবং আমাদের চালু সার্ভিস, দাম ও এলাকাভিত্তিক উপলভ্যতার তথ্য দিতে পারি।":hi?"मैं Sheba Mate Assistant हूँ। मैं सामान्य बातचीत के साथ सेवाओं, कीमतों और इलाके में उपलब्धता की जानकारी दे सकता हूँ।":"I'm Sheba Mate Assistant. I can chat with you and help with our active services, prices and area availability.";
+  if(/(তুমি কী করতে পারো|কীভাবে সাহায্য|কি সাহায্য|what can you do|how can you help|आप क्या कर सकते)/i.test(normalized))return bn?"আমি তোমার প্রশ্নের উত্তর দিতে, নমস্কার/ধন্যবাদের মতো সাধারণ কথায় সাড়া দিতে, চালু সার্ভিস ও দাম জানাতে এবং তোমার এলাকায় কোন সার্ভিস পাওয়া যাবে তা Admin-এর তথ্য দেখে বলতে পারি।":hi?"मैं सामान्य बातचीत, सेवाओं, कीमतों और इलाके में उपलब्ध सेवाओं के बारे में मदद कर सकता हूँ।":"I can chat, answer everyday questions, explain active services and prices, and check area availability using Sheba Mate's current Admin data.";
+  if(/(বিদায়|আবার দেখা হবে|বাই|bye|good night|अलविदा)/i.test(normalized))return bn?"আবার কথা হবে! 😊 ভালো থেকো।":hi?"फिर बात करेंगे! 😊 अपना ख्याल रखें।":"Talk to you again! 😊 Take care.";
+  if(/(তুমি কি রোবট|তুমি কি AI|are you ai|are you a robot|क्या आप एआई)/i.test(normalized))return bn?"হ্যাঁ, আমি Sheba Mate-এর ডিজিটাল Assistant। আমি বিনা পেইড AI API-তে তৈরি নিয়ম ও Admin-এর লাইভ সার্ভিস-তথ্য ব্যবহার করছি; তাই সব ধরনের জটিল প্রশ্নের উত্তর দিতে পারব এমন দাবি করছি না।":hi?"हाँ, मैं Sheba Mate का डिजिटल Assistant हूँ। मैं Admin की सेवा जानकारी और उपलब्ध ब्राउज़र सुविधाओं का उपयोग करता हूँ।":"I'm Sheba Mate's digital assistant. I use Admin service data and built-in browser features; I don't claim to answer every complex question.";
   const serviceWords=/(সার্ভিস|service|পরিষেবা|সেবা|सेवा)/i;
-  const listIntent=/(কোন কোন|কি কি|কী কী|সব সার্ভিস|সার্ভিসের তালিকা|সার্ভিস লিস্ট|সার্ভিসগুলো কী|সার্ভিসগুলি কী|show (all )?services|list (all )?services|all services|what services|services list|service list|सेवाओं की सूची|कौन कौन सी सेवाएँ)/i.test(normalized);
+  const listIntent=/(কোন কোন|কি কি|কী কী|সব সার্ভিস|সার্ভিসের তালিকা|সার্ভিস লিস্ট|show (all )?services|list (all )?services|all services|what services|services list|service list|सेवाओं की सूची|कौन कौन सी सेवाएँ)/i.test(normalized);
   const priceIntent=/(দাম|কত|মূল্য|চার্জ|price|cost|charge|how much|कीमत|कितना)/i.test(normalized);
   const serviceIntent=serviceWords.test(normalized)||priceIntent||/(available|availability|আছে|পাওয়া যাবে|পাওয়া যাবে|করো|করেন|offer|provide|booking|বুকিং)/i.test(normalized);
   if(!serviceIntent){
-    if(/(খাবার|রান্না|weather|আবহাওয়া|খবর|news|ক্রিকেট|football|গান|movie|সিনেমা|গল্প|joke|কৌতুক)/i.test(normalized))
-      return bn?"এ বিষয়ে আমার কাছে এখন যাচাই করা লাইভ তথ্য নেই। 😊 তবে সাধারণভাবে কথা বলতে পারি। Sheba Mate-এর সার্ভিস বা বুকিং নিয়ে কিছু জানতে চাও?":hi?"इस विषय पर मेरे पास अभी सत्यापित लाइव जानकारी नहीं है। 😊 लेकिन सामान्य बातचीत कर सकता हूँ।":"I don't have verified live information on that topic right now. 😊 But I can still chat. Would you like help with Sheba Mate services?";
-    return bn?"বুঝলাম! 😊 আরেকটু বলো—আমি সাহায্য করার চেষ্টা করছি। Sheba Mate-এর সার্ভিস, দাম বা বুকিং নিয়েও যেকোনো প্রশ্ন করতে পারো।":hi?"समझ गया! 😊 थोड़ा और बताइए, मैं मदद करने की कोशिश करूँगा।":"I hear you! 😊 Tell me a little more and I'll try to help. You can also ask about Sheba Mate services, prices or bookings.";
+    if(/(খাবার|রান্না|weather|আবহাওয়া|খবর|news|ক্রিকেট|football|গান|movie|সিনেমা|গল্প|joke|কৌতুক)/i.test(normalized))return bn?"এ বিষয়ে আমার কাছে এখন যাচাই করা লাইভ তথ্য নেই। 😊 তবে সাধারণভাবে কথা বলতে পারি। Sheba Mate-এর সার্ভিস বা বুকিং নিয়ে কিছু জানতে চাও?":hi?"इस विषय पर मेरे पास अभी सत्यापित लाइव जानकारी नहीं है। 😊":"I don't have verified live information on that topic right now. 😊 But I can still chat.";
+    return bn?"বুঝলাম! 😊 আরেকটু বলো—আমি সাহায্য করার চেষ্টা করছি। Sheba Mate-এর সার্ভিস, দাম বা বুকিং নিয়েও যেকোনো প্রশ্ন করতে পারো।":hi?"समझ गया! 😊 थोड़ा और बताइए, मैं मदद करने की कोशिश करूँगा।":"I hear you! 😊 Tell me a little more and I'll try to help.";
   }
-  if(!serviceCatalogueReady)
-    return bn?"সার্ভিসের তালিকা Admin Panel থেকে লোড হচ্ছে। একটু পরে আবার জিজ্ঞেস করো।":hi?"Admin Panel से सेवा सूची लोड हो रही है। कृपया थोड़ी देर बाद पूछें।":"The service list is loading from the Admin Panel. Please ask again in a moment.";
-  const areaMatch=areasNow.find(a=>[a.name,a.city,a.district,a.pinCode].some(v=>{
-    const n=clean(v);return n.length>=3&&normalized.includes(n);
-  }));
+  if(!serviceCatalogueReady)return bn?"সার্ভিসের তালিকা Admin Panel থেকে লোড হচ্ছে। একটু পরে আবার জিজ্ঞেস করো।":hi?"Admin Panel से सेवा सूची लोड हो रही है। कृपया थोड़ी देर बाद पूछें।":"The service list is loading from the Admin Panel. Please ask again in a moment.";
+  const areaMatch=areasNow.find(a=>[a.name,a.city,a.district,a.pinCode].some(v=>{const n=clean(v);return n.length>=3&&normalized.includes(n);}));
   const asksMyArea=/(আমার এলাকা|এই এলাকা|আমাদের এলাকায়|আমাদের এলাকায়|in my area|my locality|मेरे इलाके)/i.test(normalized);
   const area=areaMatch||(asksMyArea?selected:null);
-  const asksArea=!!areaMatch||asksMyArea||/(কোন এলাকায়|কোন এলাকায়|এলাকাভিত্তিক|এলাকার সার্ভিস|service area|which area|কোন কোন এলাকায়)/i.test(normalized);
-  if(asksArea&&!area){
-    if(locationConfig.enabled)
-      return bn?"তোমার সার্ভিস এরিয়া এখনো সিলেক্ট করা নেই। লোকেশন বেছে নাও, অথবা এলাকার নাম লিখে জিজ্ঞেস করো।":hi?"आपका सर्विस एरिया चुना नहीं गया है। कृपया इलाका चुनें या उसका नाम लिखें।":"Your service area isn't selected yet. Please select a location or mention its name.";
-    return bn?"Admin Panel-এ এখন লোকেশনভিত্তিক সীমাবদ্ধতা বন্ধ আছে। নির্দিষ্ট এলাকার নাম দিলে তালিকায় আছে কি না দেখে বলতে পারব।":hi?"Admin Panel में लोकेशन प्रतिबंध बंद है। इलाके का नाम बताएं, मैं सूची जाँच सकता हूँ।":"Location restrictions are currently off in the Admin Panel. Tell me the area name and I'll check whether it's listed.";
-  }
-  if(area&&area.enabled===false)
-    return bn?"দুঃখিত, "+(area.name||"এই")+" এলাকাটি Admin Panel-এ বন্ধ আছে। তাই সেখানে সার্ভিস চালু নেই।":hi?"क्षमा करें, यह इलाका Admin Panel में बंद है, इसलिए वहाँ सेवा उपलब्ध नहीं है।":"Sorry, this area is disabled in the Admin Panel, so services are unavailable there.";
-  if(asksArea&&area){
-    const ids=Array.isArray(area.serviceIds)?area.serviceIds:[];
-    const available=servicesNow.filter(s=>ids.includes(s.id));
-    if(locationConfig.enabled&&!available.length)
-      return bn?"এই এলাকায় বর্তমানে কোনো সার্ভিস চালু দেখাচ্ছে না।":hi?"इस इलाके में फिलहाल कोई सेवा सक्रिय नहीं दिख रही।":"No services are currently enabled for this area.";
-    if(listIntent||!serviceWords.test(normalized))
-      return available.length?(bn?"এই এলাকায় পাওয়া যাচ্ছে:\n":hi?"इस इलाके में उपलब्ध सेवाएँ:\n":"Available in this area:\n")+available.map(s=>s.name+" — ₹"+Number(s.price||0)).join("\n"):(bn?"এই এলাকায় কোনো সার্ভিস পাওয়া যাচ্ছে না।":hi?"इस इलाके में कोई सेवा उपलब्ध नहीं है।":"No services are available in this area.");
-  }
-  if(listIntent){
-    const available=servicesNow.filter(s=>!locationConfig.enabled||!selected||!Array.isArray(selected.serviceIds)||selected.serviceIds.includes(s.id));
-    return available.length?(bn?"বর্তমানে চালু সার্ভিস ও শুরুর দাম:\n":hi?"वर्तमान सक्रिय सेवाएँ और शुरुआती कीमतें:\n":"Currently active services and starting prices:\n")+available.slice(0,30).map(s=>s.name+" — ₹"+Number(s.price||0)).join("\n"):(bn?"দুঃখিত, Admin Panel-এ কোনো সার্ভিস চালু নেই।":hi?"Admin Panel में कोई सेवा सक्रिय नहीं है।":"No services are currently active in the Admin Panel.");
-  }
-  const aliases={
-    "water tank cleaning":["water tank","tank cleaning","ওয়াটার ট্যাংক","ওয়াটার ট্যাংক","ট্যাংক ক্লিনিং","ট্যাংক পরিষ্কার","জলের ট্যাংক","पानी की टंकी","टंकी की सफाई"],
-    "home cleaning":["ঘর পরিষ্কার","বাড়ি পরিষ্কার","বাড়ি পরিষ্কার","হোম ক্লিনিং","घर की सफाई"],
-    "kitchen cleaning":["রান্নাঘর পরিষ্কার","কিচেন ক্লিনিং","रसोई की सफाई"],
-    "bathroom cleaning":["বাথরুম পরিষ্কার","বাথরুম ক্লিনিং","स्नानघर की सफाई"],
-    "toilet cleaning":["টয়লেট পরিষ্কার","টয়লেট পরিষ্কার","টয়লেট ক্লিনিং","शौचालय की सफाई"],
-    "painter service":["পেইন্টার","পেন্টিং","রং করা","বাড়ি রং","पेंटिंग"],
-    "bike wash":["বাইক ধোয়া","বাইক ধোয়া","মোটরসাইকেল পরিষ্কার"],
-    "car wash":["গাড়ি ধোয়া","গাড়ি ধোয়া","কার ওয়াশ","कार धुलाई"]
-  };
+  const asksArea=!!areaMatch||asksMyArea||/(কোন এলাকায়|কোন এলাকায়|এলাকাভিত্তিক|এলাকার সার্ভিস|service area|which area)/i.test(normalized);
+  if(asksArea&&!area)return locationConfig.enabled?(bn?"তোমার সার্ভিস এরিয়া এখনো সিলেক্ট করা নেই। লোকেশন বেছে নাও, অথবা এলাকার নাম লিখে জিজ্ঞেস করো।":hi?"आपका सर्विस एरिया चुना नहीं गया है। कृपया इलाका चुनें।":"Your service area isn't selected yet. Please select a location or mention its name."):(bn?"Admin Panel-এ এখন লোকেশনভিত্তিক সীমাবদ্ধতা বন্ধ আছে। নির্দিষ্ট এলাকার নাম দিলে তালিকায় আছে কি না দেখে বলতে পারব।":"Location restrictions are off in the Admin Panel. Tell me the area name and I'll check whether it's listed.");
+  if(area&&area.enabled===false)return bn?"দুঃখিত, "+(area.name||"এই")+" এলাকাটি Admin Panel-এ বন্ধ আছে। তাই সেখানে সার্ভিস চালু নেই।":hi?"क्षमा करें, यह इलाका Admin Panel में बंद है।":"Sorry, this area is disabled in the Admin Panel.";
+  if(asksArea&&area){const ids=Array.isArray(area.serviceIds)?area.serviceIds:[],available=servicesNow.filter(s=>ids.includes(s.id));if(locationConfig.enabled&&!available.length)return bn?"এই এলাকায় বর্তমানে কোনো সার্ভিস চালু দেখাচ্ছে না।":"No services are currently enabled for this area.";if(listIntent||!serviceWords.test(normalized))return available.length?(bn?"এই এলাকায় পাওয়া যাচ্ছে:\n":"Available in this area:\n")+available.map(s=>s.name+" — ₹"+Number(s.price||0)).join("\n"):(bn?"এই এলাকায় কোনো সার্ভিস পাওয়া যাচ্ছে না।":"No services are available in this area.");}
+  if(listIntent){const available=servicesNow.filter(s=>!locationConfig.enabled||!selected||!Array.isArray(selected.serviceIds)||selected.serviceIds.includes(s.id));return available.length?(bn?"বর্তমানে চালু সার্ভিস ও শুরুর দাম:\n":"Currently active services and starting prices:\n")+available.slice(0,30).map(s=>s.name+" — ₹"+Number(s.price||0)).join("\n"):(bn?"দুঃখিত, Admin Panel-এ কোনো সার্ভিস চালু নেই।":"No services are currently active in the Admin Panel.");}
+  const aliases={"water tank cleaning":["water tank","tank cleaning","ওয়াটার ট্যাংক","ওয়াটার ট্যাংক","ট্যাংক ক্লিনিং","ট্যাংক পরিষ্কার","জলের ট্যাংক","पानी की टंकी","टंकी की सफाई"],"home cleaning":["ঘর পরিষ্কার","বাড়ি পরিষ্কার","বাড়ি পরিষ্কার","হোম ক্লিনিং","घर की सफाई"],"kitchen cleaning":["রান্নাঘর পরিষ্কার","কিচেন ক্লিনিং","रसोई की सफाई"],"bathroom cleaning":["বাথরুম পরিষ্কার","বাথরুম ক্লিনিং","स्नानघर की सफाई"],"toilet cleaning":["টয়লেট পরিষ্কার","টয়লেট পরিষ্কার","টয়লেট ক্লিনিং","शौचालय की सफाई"],"painter service":["পেইন্টার","পেন্টিং","রং করা","বাড়ি রং","पेंटिंग"],"bike wash":["বাইক ধোয়া","বাইক ধোয়া","মোটরসাইকেল পরিষ্কার"],"car wash":["গাড়ি ধোয়া","গাড়ি ধোয়া","কার ওয়াশ","कार धुलाई"]};
   const qClean=clean(normalized);
-  const matched=servicesNow.find(s=>{
-    const name=clean(s.name);
-    if(name&&(qClean===name||qClean.includes(name)))return true;
-    const key=Object.keys(aliases).find(k=>clean(k)===name);
-    return !!(key&&aliases[key].some(a=>qClean.includes(clean(a))));
-  });
-  if(matched){
-    if(locationConfig.enabled&&area){
-      const ids=Array.isArray(area.serviceIds)?area.serviceIds:[];
-      if(!ids.includes(matched.id))
-        return bn?"দুঃখিত, "+matched.name+" সার্ভিসটি "+(area.name||"এই")+" এলাকায় চালু নেই।":hi?"क्षमा करें, "+matched.name+" सेवा इस इलाके में उपलब्ध नहीं है।":"Sorry, "+matched.name+" is not enabled in this area.";
-    }
-    if(priceIntent)
-      return (bn?"হ্যাঁ, "+matched.name+" সার্ভিসটি চালু আছে। শুরুর দাম ₹":hi?"हाँ, "+matched.name+" सेवा उपलब्ध है। शुरुआती कीमत ₹":"Yes, "+matched.name+" is available. Starting price: ₹")+Number(matched.price||0)+". "+String(matched.description||"");
-    return (bn?"হ্যাঁ! "+matched.name+" সার্ভিসটি বর্তমানে চালু আছে।":hi?"हाँ! "+matched.name+" सेवा फिलहाल उपलब्ध है।":"Yes! "+matched.name+" is currently available.")+" "+(bn?"শুরুর দাম ₹":hi?"शुरुआती कीमत ₹":"Starting price ₹")+Number(matched.price||0)+". "+String(matched.description||"");
-  }
-  if(priceIntent)
-    return bn?"কোন সার্ভিসটির দাম জানতে চাও? সার্ভিসের নামটা লিখে দাও।":hi?"किस सेवा की कीमत जानना चाहते हैं? सेवा का नाम लिखें।":"Which service would you like the price for? Please mention its name.";
+  const matched=servicesNow.find(s=>{const name=clean(s.name);if(name&&(qClean===name||qClean.includes(name)))return true;const key=Object.keys(aliases).find(k=>clean(k)===name);return !!(key&&aliases[key].some(a=>qClean.includes(clean(a))));});
+  if(matched){if(locationConfig.enabled&&area){const ids=Array.isArray(area.serviceIds)?area.serviceIds:[];if(!ids.includes(matched.id))return bn?"দুঃখিত, "+matched.name+" সার্ভিসটি "+(area.name||"এই")+" এলাকায় চালু নেই।":"Sorry, "+matched.name+" is not enabled in this area.";}return (bn?"হ্যাঁ! "+matched.name+" সার্ভিসটি বর্তমানে চালু আছে। শুরুর দাম ₹":hi?"हाँ! "+matched.name+" सेवा उपलब्ध है। शुरुआती कीमत ₹":"Yes! "+matched.name+" is currently available. Starting price ₹")+Number(matched.price||0)+". "+String(matched.description||"");}
+  if(priceIntent)return bn?"কোন সার্ভিসটির দাম জানতে চাও? সার্ভিসের নামটা লিখে দাও।":"Which service would you like the price for? Please mention its name.";
   const asksAvailability=/(আছে|পাওয়া যাবে|পাওয়া যাবে|পাওয়া যায়|পাওয়া যায়|চালু|available|do you|offer|provide|करते हैं|मिलती है|उपलब्ध)/i.test(normalized);
-  if(asksAvailability||serviceWords.test(normalized)){
-    const candidate=raw.replace(/(আমাদের|তোমাদের|আপনাদের|কি|কী|আছে|পাওয়া যাবে|পাওয়া যাবে|সার্ভিস|service|পরিষেবা|সেবা|available|do you|offer|provide|হবে|করো|করেন)/gi," ").replace(/\s+/g," ").trim();
-    return bn?"দুঃখিত, "+(candidate||"এই")+" সার্ভিসটি Admin Panel-এর চালু সার্ভিস তালিকায় নেই। তাই এখন এটি উপলভ্য নয়।":hi?"क्षमा करें, "+(candidate||"यह")+" सेवा Admin Panel की सक्रिय सूची में नहीं है।":"Sorry, "+(candidate||"That service")+" is not in the active service list in the Admin Panel, so it isn't currently available.";
-  }
-  return bn?"আমি চালু সার্ভিস, দাম ও এলাকাভিত্তিক উপলভ্যতা জানাতে পারি। কোন সার্ভিসটি সম্পর্কে জানতে চাও?":hi?"मैं सक्रिय सेवाओं, कीमतों और इलाके में उपलब्धता बता सकता हूँ।":"I can help with active services, prices and area availability. Which service would you like to know about?";
+  if(asksAvailability||serviceWords.test(normalized)){const candidate=raw.replace(/(আমাদের|তোমাদের|আপনাদের|কি|কী|আছে|পাওয়া যাবে|পাওয়া যাবে|সার্ভিস|service|পরিষেবা|সেবা|available|do you|offer|provide|হবে|করো|করেন)/gi," ").replace(/\s+/g," ").trim();return bn?"দুঃখিত, "+(candidate||"এই")+" সার্ভিসটি Admin Panel-এর চালু সার্ভিস তালিকায় নেই। তাই এখন এটি উপলভ্য নয়।":hi?"क्षमा करें, यह सेवा Admin Panel की सक्रिय सूची में नहीं है।":"Sorry, "+(candidate||"That service")+" is not in the active service list in the Admin Panel, so it isn't currently available.";}
+  return bn?"আমি চালু সার্ভিস, দাম ও এলাকাভিত্তিক উপলভ্যতা জানাতে পারি। কোন সার্ভিসটি সম্পর্কে জানতে চাও?":"I can help with active services, prices and area availability. Which service would you like to know about?";
  }
  function send(fromVoice=false){if(!cfg.chatEnabled&&!fromVoice)return;const q=input.value.trim();if(!q)return;input.value="";add(q,"user");const response=answer(q);add(response,"bot");speak(response,langOf(q));}
  document.getElementById("smAiSend").addEventListener("click",send);
