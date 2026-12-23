@@ -1521,7 +1521,7 @@ body.festival-flowers-off .categoryBannerGarland,body.festival-flowers-off .fest
  background:linear-gradient(115deg,#30206e 0%,#6541b5 52%,#bd4e9c 100%)!important;
  color:#fff!important;min-height:66px;box-shadow:0 8px 22px rgba(68,42,133,.2)
 }
-#smAiPanel header::after{content:"✦  ·  ✧  ·  ✦";position:absolute;right:52px;top:8px;color:#ffe6a8;opacity:.78;font-size:12px;letter-spacing:5px;pointer-events:none}
+#smAiPanel header::after{content:none!important;display:none!important}
 #smAiPanel header span{font-size:15px;line-height:1.35;letter-spacing:.15px;text-shadow:0 2px 8px #21104d}
 #smAiClose{position:relative;z-index:2;width:34px;height:34px;border-radius:50%!important;background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.32)!important}
 #smAiPanel>div[style*="padding:9px"]{padding:13px 15px 8px!important;background:transparent!important}
@@ -1547,7 +1547,7 @@ body.festival-flowers-off .categoryBannerGarland,body.festival-flowers-off .fest
 </style>
 <button id="smAiLauncher" type="button"><span class="smAiRobotIcon" aria-hidden="true">🤖</span> AI Assistant</button>
 <div id="smAiPanel" role="dialog" aria-label="Sheba Mate Assistant">
- <header><span>✦ Sheba Mate AI Assistant <small style="display:block;font-size:10px;font-weight:700;opacity:.82;letter-spacing:1.2px;margin-top:3px">YOUR SMART SERVICE COMPANION</small></span><button id="smAiClose" type="button" aria-label="Close" style="background:transparent;color:white;border:0;font-size:20px">×</button></header>
+ <header><span>Sheba Mate AI Assistant <small style="display:block;font-size:10px;font-weight:700;opacity:.82;letter-spacing:1.2px;margin-top:3px">YOUR SMART SERVICE COMPANION</small></span><button id="smAiClose" type="button" aria-label="Close" style="background:transparent;color:white;border:0;font-size:20px">×</button></header>
  <div style="padding:9px 12px 0;background:#fff"><label for="smAiLanguage" style="display:block;font-size:12px;font-weight:800;color:#174b91;margin-bottom:4px">Choose language / भाषा चुनें / ভাষা বেছে নাও</label><select id="smAiLanguage" aria-label="Choose AI language" style="width:100%;padding:10px;border:1px solid #cbd6e7;border-radius:9px;margin:0"><option value="bn">বাংলা</option><option value="hi">हिन्दी</option><option value="en">English</option></select></div><div id="smAiMessages" aria-live="polite"><div class="smAiMsg smAiBot">হ্যালো! Sheba Mate-এর সার্ভিস ও দাম সম্পর্কে আমাকে জিজ্ঞেস করো।</div></div>
  <div id="smAiControls"><input id="smAiInput" type="text" maxlength="300" placeholder="Ask about services…"><button id="smAiSend" type="button">Send</button><button id="smAiMic" type="button" title="Speak">🎙️</button></div>
  <a id="smAiPhone" href="#" rel="nofollow">Call Sheba Mate AI</a>
