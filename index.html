@@ -245,6 +245,57 @@ button{cursor:pointer}
 .categoryBannerLights,.categoryBannerGarland{opacity:.42}
 @media(prefers-reduced-motion:reduce){.cat{transition:none}}
 
+
+/* Deeper Soft-Premium refresh: stronger color, clearly rounded corners */
+.banner{
+ border:2px solid #c5d8f5;
+ border-radius:28px;
+ box-shadow:0 10px 24px rgba(43,78,143,.24),0 0 0 3px rgba(214,229,255,.72),0 0 20px rgba(102,148,220,.22);
+}
+.banner img{border-radius:25px}
+.bannerText{
+ border-radius:25px;
+ background:linear-gradient(100deg,rgba(13,52,120,.28),rgba(18,72,139,.04));
+ color:#123c82;
+ text-shadow:0 2px 9px rgba(255,255,255,.9);
+}
+.categories{gap:12px}
+.cat{
+ min-height:94px;
+ border-width:2px;
+ border-radius:24px;
+ padding:14px 5px 12px;
+ font-size:14px;
+ font-weight:800;
+ box-shadow:0 8px 16px rgba(37,57,96,.18),inset 0 2px 0 rgba(255,255,255,.9);
+}
+.cat b{font-size:30px;margin-bottom:8px;filter:drop-shadow(0 3px 4px rgba(24,39,70,.2))}
+.cat:nth-child(6n+1){background:linear-gradient(145deg,#d9edff 0%,#a9d4ff 100%);border-color:#76b8f4;color:#124b86;box-shadow:0 8px 17px rgba(43,130,214,.28),inset 0 2px 0 #f8fcff}
+.cat:nth-child(6n+2){background:linear-gradient(145deg,#ffe0eb 0%,#ffb6d0 100%);border-color:#f18bb3;color:#8b2853;box-shadow:0 8px 17px rgba(216,77,135,.25),inset 0 2px 0 #fff7fa}
+.cat:nth-child(6n+3){background:linear-gradient(145deg,#d7f8e8 0%,#9be6c1 100%);border-color:#63c996;color:#176344;box-shadow:0 8px 17px rgba(54,166,112,.25),inset 0 2px 0 #f7fffb}
+.cat:nth-child(6n+4){background:linear-gradient(145deg,#eadfff 0%,#c7afff 100%);border-color:#a58ae8;color:#50318d;box-shadow:0 8px 17px rgba(127,91,202,.26),inset 0 2px 0 #fffaff}
+.cat:nth-child(6n+5){background:linear-gradient(145deg,#ffe6cf 0%,#ffc18e 100%);border-color:#ec9b5c;color:#884313;box-shadow:0 8px 17px rgba(218,126,57,.25),inset 0 2px 0 #fffaf5}
+.cat:nth-child(6n){background:linear-gradient(145deg,#e8f4c9 0%,#c9e69a 100%);border-color:#a8ce67;color:#46621c;box-shadow:0 8px 17px rgba(133,171,66,.25),inset 0 2px 0 #fcfff5}
+.cat[aria-pressed="true"]{
+ border-color:#355fa8;
+ box-shadow:0 0 0 3px rgba(53,95,168,.2),0 10px 20px rgba(37,67,120,.25),inset 0 2px 0 rgba(255,255,255,.9);
+ transform:translateY(-3px);
+}
+.categoryBanner{
+ border:2px solid #c5d7f1;
+ border-radius:25px;
+ box-shadow:0 9px 22px rgba(48,76,126,.22),0 0 0 3px rgba(230,239,255,.8),0 0 18px rgba(106,148,212,.2);
+}
+.categoryBanner img{border-radius:22px 0 0 22px}
+.categoryBannerCopy{
+ background:linear-gradient(135deg,rgba(224,238,255,.97),rgba(255,225,237,.95) 55%,rgba(221,246,233,.97));
+ color:#183d70;
+}
+.categoryBannerText{font-weight:900;text-shadow:0 1px 1px rgba(255,255,255,.75)}
+.categoryBannerText::after{height:4px;width:42px;border-radius:8px;background:linear-gradient(90deg,#4b8bd8,#d66f9b);box-shadow:0 2px 8px rgba(76,120,190,.35)}
+.categoryBannerLights,.categoryBannerGarland{opacity:.22}
+@media(max-width:380px){.cat{min-height:88px;border-radius:21px}}
+
 </style>
 <!-- ShebaMate AI Voice redeploy marker 2026-12-22 -->
 </head>
