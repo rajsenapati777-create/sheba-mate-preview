@@ -71,6 +71,7 @@ small{color:#68758b}
 <a class="admin-nav-card" href="#categoryBannerManagement"><div class="admin-nav-illustration" style="background:#e8f5ff" aria-hidden="true">🖼️</div><span>Category Banner</span></a>
 <a class="admin-nav-card" href="#banners"><div class="admin-nav-illustration" style="background:#f4eaff" aria-hidden="true">🎨</div><span>Other Banners</span></a>
 <a class="admin-nav-card" href="#posters"><div class="admin-nav-illustration" style="background:#ffedf4" aria-hidden="true">🎟️</div><span>Promotional Posters</span></a>
+<a class="admin-nav-card" href="#festivalPosterManagement"><div class="admin-nav-illustration" style="background:#fff0d9" aria-hidden="true">🎊</div><span>Festival Poster</span></a>
 <a class="admin-nav-card" href="#supportChat"><div class="admin-nav-illustration" style="background:#e5f7f2" aria-hidden="true">💬</div><span>Live Chat Support</span></a>
 <a class="admin-nav-card" href="#notifications"><div class="admin-nav-illustration" style="background:#fff0df" aria-hidden="true">🔔</div><span>Notifications</span></a>
 <a class="admin-nav-card" href="#aiControls"><div class="admin-nav-illustration" style="background:#e8f4ff" aria-hidden="true">🤖</div><span>AI Control Center</span></a>
@@ -240,6 +241,21 @@ small{color:#68758b}
 <button id="cancelPromoPosterEditButton" type="button" hidden>Cancel Edit</button>
 <p id="promoPosterMessage" role="status"></p>
 <div id="promoPosterRecords"><small>Loading promotional posters...</small></div>
+</section>
+
+<section id="festivalPosterManagement">
+ <h3>🎊 Festival Poster Management</h3>
+ <p><small>This special poster appears at the very bottom of the Customer homepage, after all other content. It uses the same premium poster design. The shared Festival Decoration switches above control its lights, moving flowers and animation speed.</small></p>
+ <label>Festival Poster Title</label><input id="festivalPosterTitle" maxlength="80" placeholder="e.g. Durga Puja Special">
+ <label>Small Label</label><input id="festivalPosterEyebrow" maxlength="35" placeholder="FESTIVAL CELEBRATION">
+ <label>Short Description</label><textarea id="festivalPosterMessage" maxlength="180" placeholder="A festive message for customers"></textarea>
+ <label>Poster Image (phone gallery)</label><input id="festivalPosterImage" type="file" accept="image/*">
+ <label>Linked Service (optional)</label><select id="festivalPosterService"><option value="">No linked service</option></select>
+ <label><input id="festivalPosterEnabled" type="checkbox" checked style="width:auto;margin-right:7px"> Show Festival Poster on customer homepage</label>
+ <p id="festivalPosterCurrentImage" role="status"></p>
+ <button id="saveFestivalPosterButton" type="button">Save Festival Poster</button>
+ <button id="deleteFestivalPosterButton" type="button">Remove Festival Poster</button>
+ <p id="festivalPosterMessage" role="status"></p>
 </section>
 
 <section id="supportChat"><h3>💬 Live Chat Support</h3><p>Customer messages appear here. Select a conversation to reply.</p><div class="sm-admin-chat-layout"><div id="smAdminChatList" class="sm-admin-chat-list">Loading conversations…</div><div class="sm-admin-chat-thread"><div id="smAdminChatTitle" class="sm-admin-chat-title">Select a customer conversation</div><div id="smAdminChatMessages" class="sm-admin-chat-messages">No conversation selected.</div><form id="smAdminChatForm" class="sm-admin-chat-form"><textarea id="smAdminChatInput" maxlength="2000" rows="2" placeholder="Write a reply…" required disabled></textarea><button id="smAdminChatSend" type="submit" disabled>Send Reply</button></form><p id="smAdminChatStatus" role="status"></p></div></div></section>
@@ -524,7 +540,7 @@ function showAdmin(user) {
     loadAdminServices();
     loadAdminBookings();
     loadAdminCategories();
-    loadPromoPosterServices().then(async () => { await loadPromoPosters(); await loadFeaturedBannerLinks(); }).catch(error => { promoPosterMessage.textContent = "Poster setup failed: " + (error.code || error.message); });
+    loadPromoPosterServices().then(async () => { await loadPromoPosters(); await loadFeaturedBannerLinks(); await loadFestivalPoster(); }).catch(error => { promoPosterMessage.textContent = "Poster setup failed: " + (error.code || error.message); });
   }
   if (user && !authorised) signOut(auth);
 }
@@ -1230,6 +1246,51 @@ document.getElementById("savePromoPosterButton").addEventListener("click",async(
   finally { button.disabled=false; }
 });
 document.getElementById("cancelPromoPosterEditButton").addEventListener("click",resetPromoPosterForm);
+
+/* Dedicated Festival Poster: one editable poster displayed last on the customer homepage. */
+const festivalPosterMessage=document.getElementById("festivalPosterMessage");
+let festivalPosterRecord=null;
+async function loadFestivalPoster(){
+ const select=document.getElementById("festivalPosterService");
+ const current=select.value;
+ select.innerHTML='<option value="">No linked service</option>';
+ promoPosterServices.forEach(service=>{const option=document.createElement("option");option.value=service.id;option.textContent=service.name||"Service";select.appendChild(option);});
+ try{
+  const snapshot=await getDoc(doc(db,"festivalPosters","main"));
+  festivalPosterRecord=snapshot.exists()?snapshot.data():null;
+  document.getElementById("festivalPosterTitle").value=festivalPosterRecord?.title||"";
+  document.getElementById("festivalPosterEyebrow").value=festivalPosterRecord?.eyebrow||"";
+  document.getElementById("festivalPosterMessage").value=festivalPosterRecord?.message||"";
+  document.getElementById("festivalPosterService").value=festivalPosterRecord?.serviceId||"";
+  document.getElementById("festivalPosterEnabled").checked=festivalPosterRecord?.enabled!==false;
+  document.getElementById("festivalPosterCurrentImage").textContent=festivalPosterRecord?.imageUrl?"An existing poster image is saved. Choose a new image only if you want to replace it.":"No festival poster image saved yet.";
+  festivalPosterMessage.textContent=festivalPosterRecord?"Festival poster settings loaded.":"Create your first festival poster here.";
+ }catch(error){festivalPosterMessage.textContent="Could not load festival poster: "+(error.code||error.message||"unknown error");}
+}
+document.getElementById("saveFestivalPosterButton").addEventListener("click",async()=>{
+ const button=document.getElementById("saveFestivalPosterButton");
+ const title=document.getElementById("festivalPosterTitle").value.trim();
+ const file=document.getElementById("festivalPosterImage").files[0];
+ if(!title||(!file&&!festivalPosterRecord?.imageUrl)){festivalPosterMessage.textContent="Please enter a title and choose a poster image.";return;}
+ button.disabled=true;festivalPosterMessage.textContent="Compressing and saving festival poster...";
+ try{
+  const serviceId=document.getElementById("festivalPosterService").value;
+  const service=promoPosterServices.find(item=>item.id===serviceId);
+  const imageUrl=file?await compressBannerImage(file):festivalPosterRecord.imageUrl;
+  const data={title,eyebrow:document.getElementById("festivalPosterEyebrow").value.trim()||"FESTIVAL CELEBRATION",message:document.getElementById("festivalPosterMessage").value.trim(),imageUrl,serviceId:serviceId||"",serviceName:service?.name||"",enabled:document.getElementById("festivalPosterEnabled").checked,updatedAt:serverTimestamp()};
+  await setDoc(doc(db,"festivalPosters","main"),{...data,createdAt:festivalPosterRecord?.createdAt||serverTimestamp()},{merge:true});
+  festivalPosterRecord=data;document.getElementById("festivalPosterImage").value="";
+  document.getElementById("festivalPosterCurrentImage").textContent="Festival poster image is saved.";
+  festivalPosterMessage.textContent="Festival poster saved. It will appear at the very bottom of the Customer homepage.";
+ }catch(error){festivalPosterMessage.textContent="Save failed: "+(error.code||error.message||"unknown error");}
+ finally{button.disabled=false;}
+});
+document.getElementById("deleteFestivalPosterButton").addEventListener("click",async()=>{
+ if(!festivalPosterRecord)return;
+ if(!confirm("Remove the Festival Poster from the Customer homepage?"))return;
+ const button=document.getElementById("deleteFestivalPosterButton");button.disabled=true;
+ try{await deleteDoc(doc(db,"festivalPosters","main"));festivalPosterRecord=null;document.getElementById("festivalPosterTitle").value="";document.getElementById("festivalPosterEyebrow").value="";document.getElementById("festivalPosterMessage").value="";document.getElementById("festivalPosterImage").value="";document.getElementById("festivalPosterService").value="";document.getElementById("festivalPosterEnabled").checked=true;document.getElementById("festivalPosterCurrentImage").textContent="No festival poster saved.";festivalPosterMessage.textContent="Festival poster removed.";}catch(error){festivalPosterMessage.textContent="Remove failed: "+(error.code||error.message||"unknown error");}finally{button.disabled=false;}
+});
 
 const bannerMessage = document.getElementById("bannerMessage");
 const saveBannersButton = document.getElementById("saveBannersButton");
