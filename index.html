@@ -195,7 +195,57 @@ button{cursor:pointer}
 .welcomeVideoFrame video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
 .welcomeVideoAction{position:absolute;z-index:3;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));display:flex;justify-content:center;padding:0 18px}
 
-.sm-live-chat[hidden]{display:none!important}.sm-live-chat{position:fixed;inset:0;z-index:20000;background:#07152a88;display:flex;align-items:flex-end;justify-content:center;padding:12px}.sm-live-chat-panel{width:min(100%,560px);height:min(78vh,680px);background:#fff;border-radius:20px 20px 14px 14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 50px #001b4560}.sm-live-chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 17px;background:linear-gradient(120deg,#062d83,#0878ed);color:#fff}.sm-live-chat-head strong,.sm-live-chat-head small{display:block}.sm-live-chat-head small{color:#e4edff;margin-top:4px}.sm-live-chat-head button{border:0;border-radius:50%;width:34px;height:34px;background:#ffffff25;color:#fff;font-size:18px}.sm-live-chat-status{padding:8px 14px;background:#f1f6ff;color:#53627a;font-size:12px}.sm-live-chat-messages{flex:1;overflow:auto;padding:14px;background:#f6f8fc;display:flex;flex-direction:column;gap:9px}.sm-live-chat-bubble{max-width:86%;padding:10px 12px;border-radius:14px;background:#fff;color:#26364f;box-shadow:0 2px 7px #14294a12;overflow-wrap:anywhere;white-space:pre-wrap;align-self:flex-start}.sm-live-chat-bubble.customer{align-self:flex-end;background:#e3efff;color:#123e7d}.sm-live-chat-bubble small{display:block;margin-top:5px;font-size:10px;color:#71809a}.sm-live-chat-form{display:flex;align-items:flex-end;gap:8px;padding:10px;border-top:1px solid #e5eaf2;background:#fff}.sm-live-chat-form textarea{flex:1;resize:none;max-height:100px;margin:0}.sm-live-chat-form button{width:auto;padding:12px 17px;background:#0755c9;color:#fff;border:0;border-radius:10px;font-weight:800}.nav span:last-child{color:#08734b}@media(min-width:700px){.sm-live-chat{align-items:center}.sm-live-chat-panel{height:min(78vh,680px);border-radius:20px}}</style>
+.sm-live-chat[hidden]{display:none!important}.sm-live-chat{position:fixed;inset:0;z-index:20000;background:#07152a88;display:flex;align-items:flex-end;justify-content:center;padding:12px}.sm-live-chat-panel{width:min(100%,560px);height:min(78vh,680px);background:#fff;border-radius:20px 20px 14px 14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 50px #001b4560}.sm-live-chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 17px;background:linear-gradient(120deg,#062d83,#0878ed);color:#fff}.sm-live-chat-head strong,.sm-live-chat-head small{display:block}.sm-live-chat-head small{color:#e4edff;margin-top:4px}.sm-live-chat-head button{border:0;border-radius:50%;width:34px;height:34px;background:#ffffff25;color:#fff;font-size:18px}.sm-live-chat-status{padding:8px 14px;background:#f1f6ff;color:#53627a;font-size:12px}.sm-live-chat-messages{flex:1;overflow:auto;padding:14px;background:#f6f8fc;display:flex;flex-direction:column;gap:9px}.sm-live-chat-bubble{max-width:86%;padding:10px 12px;border-radius:14px;background:#fff;color:#26364f;box-shadow:0 2px 7px #14294a12;overflow-wrap:anywhere;white-space:pre-wrap;align-self:flex-start}.sm-live-chat-bubble.customer{align-self:flex-end;background:#e3efff;color:#123e7d}.sm-live-chat-bubble small{display:block;margin-top:5px;font-size:10px;color:#71809a}.sm-live-chat-form{display:flex;align-items:flex-end;gap:8px;padding:10px;border-top:1px solid #e5eaf2;background:#fff}.sm-live-chat-form textarea{flex:1;resize:none;max-height:100px;margin:0}.sm-live-chat-form button{width:auto;padding:12px 17px;background:#0755c9;color:#fff;border:0;border-radius:10px;font-weight:800}.nav span:last-child{color:#08734b}@media(min-width:700px){.sm-live-chat{align-items:center}.sm-live-chat-panel{height:min(78vh,680px);border-radius:20px}}
+/* Sheba Mate Soft Premium category + banner refresh */
+.banner{
+ border:1px solid #e5eaf8;
+ border-radius:22px;
+ background:linear-gradient(135deg,#eaf4ff 0%,#fff8fb 52%,#f0fff8 100%);
+ box-shadow:0 8px 22px rgba(80,112,165,.16),0 0 0 3px rgba(255,255,255,.72),0 0 18px rgba(154,190,238,.18);
+}
+.banner img{border-radius:21px}
+.bannerText{background:linear-gradient(90deg,rgba(255,255,255,.58),rgba(255,255,255,.08));}
+.categories{gap:11px}
+.cat{
+ min-height:88px;
+ border:1px solid rgba(255,255,255,.95);
+ border-radius:19px;
+ padding:13px 5px 11px;
+ color:#253653;
+ background:linear-gradient(145deg,#fff 0%,#f5f8ff 100%);
+ box-shadow:0 5px 13px rgba(80,105,150,.12),inset 0 1px 0 rgba(255,255,255,.95);
+ transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.cat b{font-size:28px;line-height:1.15;margin-bottom:7px;filter:drop-shadow(0 2px 3px rgba(40,60,100,.12))}
+.cat:nth-child(6n+1){background:linear-gradient(145deg,#fafdff,#e7f3ff);border-color:#cfe6ff;box-shadow:0 5px 14px rgba(89,166,235,.17),inset 0 1px 0 #fff}
+.cat:nth-child(6n+2){background:linear-gradient(145deg,#fffafd,#ffedf3);border-color:#f8d5e2;box-shadow:0 5px 14px rgba(235,145,177,.16),inset 0 1px 0 #fff}
+.cat:nth-child(6n+3){background:linear-gradient(145deg,#fbfffd,#e7faf1);border-color:#ccefe0;box-shadow:0 5px 14px rgba(91,190,148,.16),inset 0 1px 0 #fff}
+.cat:nth-child(6n+4){background:linear-gradient(145deg,#fdfbff,#f1eaff);border-color:#e0d4fb;box-shadow:0 5px 14px rgba(158,126,220,.16),inset 0 1px 0 #fff}
+.cat:nth-child(6n+5){background:linear-gradient(145deg,#fffdfa,#fff0e5);border-color:#f6ddc8;box-shadow:0 5px 14px rgba(222,153,105,.15),inset 0 1px 0 #fff}
+.cat:nth-child(6n){background:linear-gradient(145deg,#fdfff9,#f0f8df);border-color:#deedbd;box-shadow:0 5px 14px rgba(157,190,93,.16),inset 0 1px 0 #fff}
+.cat[aria-pressed="true"]{
+ border-color:#8daee8;
+ box-shadow:0 0 0 2px rgba(111,151,221,.17),0 7px 17px rgba(80,115,180,.2),inset 0 1px 0 #fff;
+ transform:translateY(-2px);
+}
+.cat:active{transform:translateY(1px) scale(.985)}
+.categoryBanner{
+ border:1px solid #e3eaf7;
+ border-radius:20px;
+ background:linear-gradient(115deg,#e8f2ff,#fdf0f5 55%,#eaf9f2);
+ box-shadow:0 7px 19px rgba(85,112,158,.16),0 0 15px rgba(163,190,230,.15);
+}
+.categoryBanner img{border-radius:19px 0 0 19px}
+.categoryBannerCopy{
+ background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(246,249,255,.88));
+ color:#29466e;
+}
+.categoryBannerText{text-shadow:none}
+.categoryBannerText::after{background:linear-gradient(90deg,#a8c9f3,#e8bfd2);box-shadow:0 0 8px rgba(170,194,232,.35)}
+.categoryBannerLights,.categoryBannerGarland{opacity:.42}
+@media(prefers-reduced-motion:reduce){.cat{transition:none}}
+
+</style>
 <!-- ShebaMate AI Voice redeploy marker 2026-12-22 -->
 </head>
 <body>
