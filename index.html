@@ -400,6 +400,26 @@ h2,.promoPosterHeading,.motionBannerHeading{color:#153f83;text-shadow:0 2px 10px
 .serviceSearchSuggestion:active,.serviceSearchSuggestion:focus{background:#edf5ff;outline:0}
 .serviceSearchSuggestion small{display:block;margin-top:2px;color:#728096;font-size:11px;font-weight:500}
 .serviceSearchEmpty{padding:12px;color:#718096;font-size:13px}
+
+/* Premium payment method selector */
+.paymentMethodPremium{background:linear-gradient(145deg,#fff 0%,#f6f8ff 100%);border:1px solid #dce5f5!important;border-radius:20px!important;box-shadow:0 10px 26px #12356b14, inset 0 1px 0 #fff;position:relative;overflow:hidden}
+.paymentMethodPremium:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#f4c45c,#e58a25,#1d65c8)}
+.paymentMethodTitle{display:flex;flex-direction:column;gap:5px;color:#102d59!important;font-size:19px!important;font-weight:900!important;letter-spacing:.1px}
+.paymentMethodTitle span{font-size:9px;letter-spacing:1.7px;color:#8b96aa;font-weight:800}
+.paymentMethodPremium #upiAdvanceLabel{display:inline-block;margin:2px 0 6px;padding:7px 11px;border-radius:10px;background:#e9f7ef;color:#176b43!important;font-size:12px}
+.paymentMethodPremium>small{display:block;color:#788398;line-height:1.5;margin:0 0 14px}
+.paymentChoicePremium{position:relative;display:flex!important;align-items:center!important;gap:11px!important;min-height:70px;margin:10px 0!important;padding:12px 13px!important;border:1.5px solid #e1e7f0;border-radius:15px;background:linear-gradient(120deg,#fff,#f9fbff);box-shadow:0 4px 12px #142e5709;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s}
+.paymentChoicePremium:has(input:checked){border-color:#d89b32;background:linear-gradient(115deg,#fffaf0,#fff 72%);box-shadow:0 0 0 3px #e8b64b20,0 8px 18px #19345a12;transform:translateY(-1px)}
+.paymentChoiceIcon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#fff2d8,#ffe3ad);font-size:21px;box-shadow:inset 0 1px 0 #fff}
+.upiChoicePremium .paymentChoiceIcon{background:linear-gradient(145deg,#e5f0ff,#cfe2ff)}
+.paymentChoiceCopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.paymentChoiceCopy strong{font-size:13px;color:#172b4d;font-weight:900}
+.paymentChoiceCopy small{font-size:10px;color:#8993a5;line-height:1.35}
+.paymentChoicePremium input[type=radio]{width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:#c58a25}
+.paymentChoiceCheck{display:none;width:19px;height:19px;flex:0 0 19px;align-items:center;justify-content:center;border-radius:50%;background:#c58a25;color:#fff;font-size:12px;font-weight:900}
+.paymentChoicePremium:has(input:checked) .paymentChoiceCheck{display:flex}
+@media(prefers-reduced-motion:reduce){.paymentChoicePremium{transition:none}}
+
 </style>
 <!-- ShebaMate AI Voice redeploy marker 2026-12-22 -->
 </head>
@@ -462,10 +482,10 @@ h2,.promoPosterHeading,.motionBannerHeading{color:#153f83;text-shadow:0 2px 10px
 <div class="bookingField"><label class="bookingFieldHead" for="time"><span class="bookingFieldIcon" aria-hidden="true">🕒</span>Select Time</label><div class="dateTimeWrap"><input id="time" type="time" required aria-label="Select Time"></div></div>
 <div class="bookingField"><label class="bookingFieldHead" for="address"><span class="bookingFieldIcon" aria-hidden="true">📍</span>Your Address</label><textarea id="address" placeholder="Your Address" maxlength="500" required></textarea></div>
 <div class="bookingField"><label class="bookingFieldHead" for="extra"><span class="bookingFieldIcon" aria-hidden="true">📝</span>Additional Information</label><textarea id="extra" placeholder="Additional Information" maxlength="1000"></textarea></div>
-<div id="upiPaymentBox" class="item" hidden style="margin:12px 0;padding:14px;border:1px solid #d8deea;border-radius:12px">
-<h3 style="margin-top:0">Payment Method</h3><p id="upiAdvanceLabel" style="font-weight:800;color:#14532d">Booking advance: ₹49</p><small>Pay ₹49 now. The remaining service balance is payable after the service.</small>
-<label id="cashPaymentChoice" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="radio" name="paymentMethod" value="cash_on_service" checked> Cash on Service</label>
-<label id="upiPaymentChoice" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="radio" name="paymentMethod" value="upi"> Pay by UPI</label>
+<div id="upiPaymentBox" class="item paymentMethodPremium" hidden style="margin:12px 0;padding:18px;border:1px solid #d8deea;border-radius:18px">
+<h3 class="paymentMethodTitle" style="margin-top:0">Payment Method <span>CHOOSE HOW TO PAY</span></h3><p id="upiAdvanceLabel" style="font-weight:800;color:#14532d">Booking advance: ₹49</p><small>Pay ₹49 now. The remaining service balance is payable after the service.</small>
+<label id="cashPaymentChoice" class="paymentChoicePremium cashChoicePremium" style="display:flex;gap:8px;align-items:center;margin:8px 0"><span class="paymentChoiceIcon" aria-hidden="true">💵</span><span class="paymentChoiceCopy"><strong>Cash on Service</strong><small>Pay after your service is completed</small></span><input type="radio" name="paymentMethod" value="cash_on_service" checked><span class="paymentChoiceCheck" aria-hidden="true">✓</span></label>
+<label id="upiPaymentChoice" class="paymentChoicePremium upiChoicePremium" style="display:flex;gap:8px;align-items:center;margin:8px 0"><span class="paymentChoiceIcon" aria-hidden="true">📲</span><span class="paymentChoiceCopy"><strong>Pay by UPI</strong><small>Quick & secure digital payment</small></span><input type="radio" name="paymentMethod" value="upi"><span class="paymentChoiceCheck" aria-hidden="true">✓</span></label>
 <p id="paymentUnavailableMessage" hidden style="color:#b42318;font-weight:700">Payment options are temporarily unavailable. Please try again later.</p>
 <div id="upiPaymentDetails" hidden style="text-align:center;margin-top:12px">
 <p id="upiPayeeName" style="font-weight:700"></p><img id="upiQrCode" alt="UPI payment QR code" width="220" height="220" style="max-width:100%;background:#fff;padding:8px;border-radius:8px">
