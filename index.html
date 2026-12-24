@@ -386,6 +386,16 @@ h2,.promoPosterHeading,.motionBannerHeading{color:#153f83;text-shadow:0 2px 10px
 .festivalPosterButton .promoPosterShade{background:linear-gradient(0deg,#27102be8 0%,#32132b55 54%,#32132b12 100%)}
 .festivalPosterButton .promoPosterCopy{z-index:2}
 .festivalPosterSection{margin-bottom:18px}
+/* Premium service search with live suggestions */
+.serviceSearchWrap{position:relative;margin:0 0 14px;z-index:8}
+.serviceSearchBox{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:0 14px;min-height:50px;border:1px solid #cbd6e7;border-radius:15px;background:#fff;box-shadow:0 4px 14px #263d6010;color:#52627c}
+.serviceSearchBox>span{font-size:19px}.serviceSearchBox input{flex:1;min-width:0;width:100%;margin:0!important;padding:13px 0!important;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;font-size:15px!important;color:#172f50}
+.serviceSearchBox button{border:0;background:#edf2f8;color:#52627c;border-radius:50%;width:28px;height:28px;font-size:15px}
+.serviceSearchSuggestions{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:280px;overflow:auto;background:#fff;border:1px solid #d7e0ed;border-radius:14px;box-shadow:0 12px 28px #172f5026;padding:6px;z-index:30}
+.serviceSearchSuggestion{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;border:0;border-radius:10px;background:#fff;text-align:left;color:#17345f;font-weight:700}
+.serviceSearchSuggestion:active,.serviceSearchSuggestion:focus{background:#edf5ff;outline:0}
+.serviceSearchSuggestion small{display:block;margin-top:2px;color:#728096;font-size:11px;font-weight:500}
+.serviceSearchEmpty{padding:12px;color:#718096;font-size:13px}
 </style>
 <!-- ShebaMate AI Voice redeploy marker 2026-12-22 -->
 </head>
@@ -430,6 +440,10 @@ h2,.promoPosterHeading,.motionBannerHeading{color:#153f83;text-shadow:0 2px 10px
 <div class="categoryBanner" id="categoryBanner" hidden></div>
 <div id="featuredBannerMount"></div>
 <h2 id="servicesHeading">Our Services</h2>
+<div class="serviceSearchWrap" id="serviceSearchWrap">
+ <label class="serviceSearchBox" for="serviceSearchInput"><span aria-hidden="true">🔎</span><input id="serviceSearchInput" type="search" placeholder="Search services..." autocomplete="off" aria-label="Search services" aria-controls="serviceSearchSuggestions" aria-expanded="false"><button type="button" id="serviceSearchClear" aria-label="Clear search" hidden>✕</button></label>
+ <div id="serviceSearchSuggestions" class="serviceSearchSuggestions" role="listbox" hidden></div>
+</div>
 <div class="services" id="services"></div>
 <div id="serviceDetail" class="serviceDetail" role="dialog" aria-modal="true" aria-label="Service details"><div class="serviceDetailInner"><div class="serviceDetailBody"><button type="button" class="serviceDetailClose" onclick="closeServiceDetails()">✕ Close</button><div id="serviceDetailContent"></div></div></div></div>
 <div class="ad" id="adBanner">📢 Special Offers – Book Your Service Today!</div>
@@ -912,12 +926,14 @@ function normalizeCategoryValue(value){
 }
 function getFilteredServices(){
   const available = services.map((service,index)=>({service,index})).filter(({service})=>isServiceAvailableInSelectedArea(service));
-  if (!activeCategory) return available;
+  const query=normalizeCategoryValue(document.getElementById("serviceSearchInput")?.value||"");
+  const searched= query ? available.filter(({service})=>normalizeCategoryValue([service.name,service.category,service.categoryKey].filter(Boolean).join(" ")).includes(query)) : available;
+  if (!activeCategory) return searched;
   const selected = categories.find(category => category.key === activeCategory);
   if (!selected) return [];
   const selectedName = normalizeCategoryValue(selected.name);
   const selectedKey = normalizeCategoryValue(selected.key);
-  return available.filter(({ service }) => {
+  return searched.filter(({ service }) => {
     if (service.categoryKey) return service.categoryKey === activeCategory;
     const legacyCategory = normalizeCategoryValue(service.category);
     return !!legacyCategory && (legacyCategory === selectedName || legacyCategory === selectedKey);
@@ -1013,6 +1029,47 @@ function startMotionBannerAutoSlide(){
  }
  window.shebaMateMotionBannerTimer=setInterval(advance,4500);
 }
+function updateServiceSearchSuggestions(){
+ const input=document.getElementById("serviceSearchInput");
+ const host=document.getElementById("serviceSearchSuggestions");
+ const clear=document.getElementById("serviceSearchClear");
+ if(!input||!host)return;
+ const query=normalizeCategoryValue(input.value);
+ clear.hidden=!input.value;
+ if(!query){host.hidden=true;input.setAttribute("aria-expanded","false");return;}
+ const matches=services.map((service,index)=>({service,index}))
+  .filter(({service})=>isServiceAvailableInSelectedArea(service))
+  .filter(({service})=>normalizeCategoryValue([service.name,service.category,service.categoryKey].filter(Boolean).join(" ")).includes(query))
+  .slice(0,7);
+ host.innerHTML=matches.length?matches.map(({service,index})=>'<button type="button" class="serviceSearchSuggestion" role="option" data-search-service="'+index+'"><span aria-hidden="true">'+escapeHTML(service.icon||"🧹")+'</span><span>'+escapeHTML(service.name||"Service")+'<small>Starting at ₹'+(Number(service.price)||0)+'</small></span></button>').join(""):'<div class="serviceSearchEmpty">No matching services found</div>';
+ host.hidden=false;input.setAttribute("aria-expanded","true");
+}
+document.getElementById("serviceSearchInput")?.addEventListener("input",()=>{
+ updateServiceSearchSuggestions();
+ const q=document.getElementById("serviceSearchInput").value.trim();
+ document.getElementById("servicesHeading").textContent=q?"Search Results":"Our Services";
+ renderServices();
+});
+document.getElementById("serviceSearchInput")?.addEventListener("focus",updateServiceSearchSuggestions);
+document.getElementById("serviceSearchSuggestions")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-search-service]");
+ if(!button)return;
+ const index=Number(button.dataset.searchService);
+ document.getElementById("serviceSearchSuggestions").hidden=true;
+ document.getElementById("serviceSearchInput").setAttribute("aria-expanded","false");
+ openServiceDetails(index);
+});
+document.getElementById("serviceSearchClear")?.addEventListener("click",()=>{
+ const input=document.getElementById("serviceSearchInput");input.value="";updateServiceSearchSuggestions();
+ document.getElementById("servicesHeading").textContent=activeCategory?(categories.find(c=>c.key===activeCategory)?.name+" Services"):"Our Services";
+ renderServices();input.focus();
+});
+document.addEventListener("click",event=>{
+ if(!event.target.closest("#serviceSearchWrap")){
+  const host=document.getElementById("serviceSearchSuggestions"),input=document.getElementById("serviceSearchInput");
+  if(host)host.hidden=true;if(input)input.setAttribute("aria-expanded","false");
+ }
+});
 function renderServices(){
  const container=document.getElementById("services");
  const visible=getFilteredServices();
